@@ -29,7 +29,7 @@ local RANG = {
   ecu = { "akku_u", "xc_ecu", "adc3" }, pumpe = { "jc_pumpe", "xc_pumpe", "adc4" },
   status = { "jc_status", "xc_status", "temp2" }, ml = { "jc_ml", "se_ml", "kraftstoff_ml" },
   proz = { "xc_proz", "kraftstoff_proz" }, fluss = { "jc_fluss" }, schub = { "jc_schub" },
-  hoehe = { "jc_hoehe", "hoehe", "gps_hoehe", "d_hoehe" }, speed = { "jc_speed", "airspeed", "gps_speed" },
+  hoehe = { "jc_hoehe", "hoehe", "rb35_hoehe", "gps_hoehe", "d_hoehe" }, speed = { "jc_speed", "airspeed", "gps_speed" },
   welle = { "jc_welle" }, strom = { "strom", "jc_strom" }, gasQ = { "xc_gas" },
   rssi = { "rssi", "rx_rssi1", "d_rssi" }, rx = { "rx_batt", "rx_batt1" },
 }

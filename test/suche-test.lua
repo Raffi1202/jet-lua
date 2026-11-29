@@ -139,6 +139,26 @@ w = { cfg = {}, suche = "auto" }
 suche(w)
 pruef(w.cfg.rpm == jc.rpm, "6: auch mit 80 Sensoren Drehzahl von 0x1B")
 
+-- 8. Höhe vom RB-35S (AppID 0x0F30, Teilwert 0 = Flughöhe; Teilwert 1 = Vario), Rang vor GPS-Höhe
+local rbH = sensor("Höhe", 0x0F30, 0, 0x0A, UNIT_METER, 42)
+local rbV = sensor("Vario", 0x0F30, 1, 0x0A, UNIT_METER_PER_SECOND, 1.5)
+local gpsH = sensor("GPS Höhe", 0x0820, 0, 0x03, UNIT_METER, 40)
+SENS = { rbV, rbH }
+w = { cfg = {}, suche = "auto" }
+suche(w)
+pruef(w.cfg.hoehe == rbH, "8: Höhe vom RB-35S (0x0F30, Teilwert 0) erwartet, nicht Vario")
+SENS = { gpsH, rbV, rbH }
+w = { cfg = {}, suche = "auto" }
+suche(w)
+pruef(w.cfg.hoehe == rbH, "8: RB-35S-Höhe vor GPS-Höhe erwartet")
+local handH = sensor("Meine Höhe", 0x0F30, 0, 0x0B, UNIT_METER, 10)
+SENS = { rbV, rbH, handH }
+for _, art in ipairs({ "menue", "neu" }) do
+  w = { cfg = { hoehe = handH }, suche = art }
+  suche(w)
+  pruef(w.cfg.hoehe == handH, "8: von Hand zugewiesene Höhe muss bleiben (" .. art .. ")")
+end
+
 -- 7. Update von 0.1.0: Datei ohne Formatnummer -> einmal neu zuordnen, alte RX-Grenzen 7,40/7,00 V aus
 local DATEI = "# Jet: Einstellungen\nrxW=740\nrxA=700\negtW=720\nd_laeufe=3.00\n"
 io = { open = function(_, m) if m == "w" then return nil end

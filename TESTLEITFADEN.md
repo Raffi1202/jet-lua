@@ -18,8 +18,10 @@ Klappt etwas nicht, melde es (ganz unten steht wie). Ein Testfall dauert meisten
 - Die Anleitung `docs/Jet - Anleitung.pdf`. Die Testfälle verweisen auf ihre Kapitel.
 
 **Sicherheit:** Jet hat noch nie eine echte Turbinen-ECU gesehen. Verlass dich beim ersten Lauf nicht auf seine
-Anzeige und seine Alarme, sondern auf die GSU bzw. die Anzeige deiner ECU. Läufe nur mit gesichertem Modell, Feuerlöscher
-und im Freien. Der Flugtest (Testfall 17) ist freiwillig.
+Anzeige und seine Alarme, sondern auf die GSU bzw. die Anzeige deiner ECU. Jet zeigt nur an und sagt an: Es steuert
+die Turbine nicht und ersetzt weder deinen Abschalt-Schalter noch die Failsafe-Einstellung der ECU. Fällt die Telemetrie
+aus, kommen auch keine Grenzwert-Alarme. Läufe nur mit gesichertem Modell, Feuerlöscher und im Freien. Der Flugtest
+(Testfall 17) ist freiwillig; mach ihn erst, wenn die Bodenläufe (Testfälle 8 bis 10) ohne Befund waren.
 
 **Vorher sichern:** Erstelle in der FrSky Suite eine Sicherung deines Senders. Jet ändert keine Modelleinstellungen
 und legt keine Sensoren an. Seine Daten liegen im Ordner `scripts/jet`, die Dateien für Lua-Studio in `scripts/studio`.

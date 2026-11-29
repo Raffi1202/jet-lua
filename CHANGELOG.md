@@ -4,6 +4,10 @@ The version number is in `src/jet/main.lua` (`local VERSION`). It is the same in
 here. The top section appears as release note in the FrSky Suite. From 0.4.0 on the changelog is in English;
 **older entries in German**.
 
+## 0.8.2 (2026-11-29)
+
+- Sensor search: the altitude of the FrSky RB-35S (AppID 0x0F30, first value) is now found and assigned to «Altitude» (order: JetCat, vario, RB-35S, GPS, D-series). A sensor assigned by hand stays.
+
 ## 0.8.1 (2026-11-29)
 
 - Light theme: text on a filled blue or red pill or button is white (e.g. the blue START pill), on green, orange and yellow it stays dark. Dark theme unchanged.

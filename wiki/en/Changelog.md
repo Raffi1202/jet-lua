@@ -4,6 +4,7 @@
 
 The full list is in [CHANGELOG.md](../../CHANGELOG.md) (German). Releases: [GitHub Releases](https://github.com/Raffi1202/jet-lua/releases).
 
+- **0.8.2** (pre-release): sensor search finds the altitude of the RB-35S (AppID 0x0F30).
 - **0.8.1** (pre-release): light theme: text on a blue or red pill is white (e.g. START).
 - **0.8.0**: light / dark theme like the radio, setting «Theme» (Like radio / Light / Dark).
 - **0.7.1**: setting «Reverse throttle» for throttle reverse (full throttle = stick back).
