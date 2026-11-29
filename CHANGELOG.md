@@ -4,6 +4,10 @@ The version number is in `src/jet/main.lua` (`local VERSION`). It is the same in
 here. The top section appears as release note in the FrSky Suite. From 0.4.0 on the changelog is in English;
 **older entries in German**.
 
+## 0.8.1 (2026-11-29)
+
+- Light theme: text on a filled blue or red pill or button is white (e.g. the blue START pill), on green, orange and yellow it stays dark. Dark theme unchanged.
+
 ## 0.8.0 (2026-11-29)
 
 - Light and dark theme: Jet follows the radio theme (System › General › Theme: Light / Dark) and switches within about one second. New setting «Theme» (group Display, below «Sprache / Language»): «Like radio» (default), «Light», «Dark». The dark look stays exactly as before.

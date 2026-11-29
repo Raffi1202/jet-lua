@@ -10,7 +10,8 @@ local SCHRIFT   -- vorhandene Schriften mit gemessener Höhe, klein nach gross
 -- Zwei Tabellen mit denselben Schlüsseln (0.8.0): dunkel = wie bisher, hell = gemeinsame helle Tabelle aller Luas.
 -- Rollen: weiss = Haupttext und Markierung (hell: dunkel), auf = Schrift auf farbiger Fläche (immer weiss),
 -- dunkel = Schrift auf gefüllter Pille / auf Orange (immer schwarz), abdunkeln = hinter Rückfragen,
--- grau = kein Wert / inaktiv, neben = Beschriftung und Hinweistext (dunkel gleich grau, hell wie titel).
+-- grau = kein Wert / inaktiv, neben = Beschriftung und Hinweistext (dunkel gleich grau, hell wie titel),
+-- aufBlauRot (0.8.1) = Schrift auf gefüllter blauer oder roter Pille / Knopf (dunkel schwarz wie bisher, hell weiss).
 local function farben(hell)
   local R = lcd.RGB
   if hell then
@@ -19,7 +20,7 @@ local function farben(hell)
       weiss = R(24, 29, 36), titel = R(84, 94, 108), grau = R(150, 160, 172), neben = R(84, 94, 108),
       spur = R(228, 233, 239), gelb = R(190, 140, 0), hblau = R(29, 98, 216), blau = R(29, 98, 216),
       orange = R(214, 118, 0), rot = R(212, 36, 36), gruen = R(22, 150, 70), akzent = R(84, 94, 108),
-      dunkel = R(0, 0, 0), wahl = R(219, 231, 250), auf = R(255, 255, 255), abdunkeln = R(24, 29, 36, 0.35),
+      dunkel = R(0, 0, 0), wahl = R(219, 231, 250), auf = R(255, 255, 255), abdunkeln = R(24, 29, 36, 0.35), aufBlauRot = R(255, 255, 255),
     }
   end
   return {
@@ -27,7 +28,7 @@ local function farben(hell)
     weiss = R(255, 255, 255), titel = R(214, 222, 236), grau = R(150, 164, 190), neben = R(150, 164, 190),
     spur = R(38, 82, 150), gelb = R(245, 197, 24), hblau = R(168, 212, 242), blau = R(64, 150, 240),
     orange = R(242, 140, 30), rot = R(239, 60, 60), gruen = R(64, 220, 110), akzent = R(190, 204, 226),
-    dunkel = R(0, 0, 0), wahl = R(42, 62, 102), auf = R(255, 255, 255), abdunkeln = R(0, 0, 0, 0.6),
+    dunkel = R(0, 0, 0), wahl = R(42, 62, 102), auf = R(255, 255, 255), abdunkeln = R(0, 0, 0, 0.6), aufBlauRot = R(0, 0, 0),
   }
 end
 local DUNKEL, HELL
@@ -275,7 +276,8 @@ function Z.knopf(w, L, id, x, y, b, h, t, farbe, voll, gr, textFarbe, arg)
     local d = max(1, floor(1.5 * s))
     Z.rund(x + d, y + d, b - 2 * d, h - 2 * d, 6 * s - d, C.kachel)
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr or 15, voll and C.dunkel or (textFarbe or farbe), CENTERED, b - 10 * s, true)
+  local vf = (farbe == C.blau or farbe == C.rot) and C.aufBlauRot or C.dunkel
+  Z.text(L, x + b / 2, y + h / 2, t, gr or 15, voll and vf or (textFarbe or farbe), CENTERED, b - 10 * s, true)
   if id then Z.ziel(w, id, x, y, b, h, arg) end
 end
 
@@ -291,7 +293,7 @@ local function pille(L, x, ym, t, farbe, voll, maxB)
     Z.rund(x - b, ym - ph / 2, b, ph, ph / 2, farbe)
     Z.rund(x - b + 2, ym - ph / 2 + 2, b - 4, ph - 4, ph / 2 - 2, C.kachel)
   end
-  Z.text(L, x - b / 2, ym, t, 13, voll and C.dunkel or farbe, CENTERED, b, true)
+  Z.text(L, x - b / 2, ym, t, 13, voll and ((farbe == C.blau or farbe == C.rot) and C.aufBlauRot or C.dunkel) or farbe, CENTERED, b, true)
   return b
 end
 

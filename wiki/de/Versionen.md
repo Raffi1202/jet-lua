@@ -4,7 +4,8 @@
 
 Die ganze Liste steht in [CHANGELOG.md](../../CHANGELOG.md). Releases: [GitHub Releases](https://github.com/Raffi1202/jet-lua/releases).
 
-- **0.8.0** (Vorabversion): Design hell / dunkel wie die Funke, Einstellung «Design» (Wie Funke / Hell / Dunkel).
+- **0.8.1** (Vorabversion): hell: Schrift auf blauer oder roter Pille weiss (z. B. START).
+- **0.8.0**: Design hell / dunkel wie die Funke, Einstellung «Design» (Wie Funke / Hell / Dunkel).
 - **0.7.1**: Einstellung «Gas umkehren» für Gas Reverse (Vollgas = Knüppel hinten).
 - **0.7.0**: ein Layout für alle Modelle (`Standard.jet.lua`).
 - **0.6.1**: restlicher Symbol-Code entfernt, einheitliche Referenzdatei.

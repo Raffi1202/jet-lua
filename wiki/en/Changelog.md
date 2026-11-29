@@ -4,7 +4,8 @@
 
 The full list is in [CHANGELOG.md](../../CHANGELOG.md) (German). Releases: [GitHub Releases](https://github.com/Raffi1202/jet-lua/releases).
 
-- **0.8.0** (pre-release): light / dark theme like the radio, setting «Theme» (Like radio / Light / Dark).
+- **0.8.1** (pre-release): light theme: text on a blue or red pill is white (e.g. START).
+- **0.8.0**: light / dark theme like the radio, setting «Theme» (Like radio / Light / Dark).
 - **0.7.1**: setting «Reverse throttle» for throttle reverse (full throttle = stick back).
 - **0.7.0**: one layout for all models (`Standard.jet.lua`).
 - **0.6.1**: leftover symbol code removed, common reference file.
