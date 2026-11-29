@@ -239,6 +239,9 @@ Ideen und Wünsche bitte mit der Vorlage **«Wunsch / Idee»**.
 *The widget, the menu and the manual are also in English (`docs/Jet - Manual.pdf`). Set the language in the widget menu
 (Display › Sprache / Language) or leave it «as the radio». Work through the test cases above in order; they follow the
 manual's chapters. Test case 16 (new in 0.2.0) checks the Lua-Studio settings file; it passed a radio test on an X18RS with 0.2.1. New in 0.4.0 (simulator only so far): test case 7 checks «Alarm also with turbine off» and the warning for contradicting sources, test case 18 the memory after a model change (needs the MemLog tool). Jet has run in the simulator and on one X18RS with simulated telemetry, and has never seen a real turbine ECU, so do not rely on its alarms
-during your first runs. If you have a real turbine, please note the status codes (what Jet shows and what the ECU or GSU
+during your first runs; rely on the GSU or your ECU's display. Jet only displays and announces: it does not control the
+turbine and replaces neither your cut-off switch nor the ECU failsafe. If telemetry is lost, limit alarms do not come
+either. Runs only with a secured model, a fire extinguisher and outdoors. The flight test (test case 17) is optional; do it
+only after the ground runs (test cases 8 to 10) went without findings. If you have a real turbine, please note the status codes (what Jet shows and what the ECU or GSU
 shows at the same time) and the RPM in Ethos compared with the ECU. Report problems with the issue template «Fehler / Bug»,
 attach a photo and the Debug log from FrSky Suite.*
