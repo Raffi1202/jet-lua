@@ -1,0 +1,71 @@
+{
+ "skripte": [
+  [
+   "src/jet",
+   "jet"
+  ]
+ ],
+ "widget": "jet",
+ "abbild": false,
+ "ersetze": [
+  [
+   "scripts/jet/kern.lua",
+   "local TEST = nil",
+   "local TEST = { modell = \"JET DEMO\", zustand = true, tele = false, cfg = { sprache = 1, tank = 3000 } }"
+  ]
+ ],
+ "schritte": [
+  {
+   "taste": "SYS"
+  },
+  {
+   "tipp": [
+    651,
+    170
+   ]
+  },
+  {
+   "wisch": [
+    400,
+    400,
+    400,
+    120
+   ]
+  },
+  {
+   "tipp": [
+    585,
+    241
+   ]
+  },
+  {
+   "tipp": [
+    400,
+    237
+   ]
+  },
+  {
+   "taste": "RTN"
+  },
+  {
+   "taste": "RTN"
+  },
+  {
+   "taste": "RTN"
+  },
+  {
+   "zustand": {
+    "hell": true
+   },
+   "max": 3000
+  },
+  {
+   "zustand": {
+    "zustand": "keine"
+   }
+  },
+  {
+   "bild": "docs/bilder-simulator/Jet - Sim hell 800x480 03 ohne Telemetrie.png"
+  }
+ ]
+}

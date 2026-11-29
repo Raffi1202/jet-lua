@@ -4,6 +4,13 @@ The version number is in `src/jet/main.lua` (`local VERSION`). It is the same in
 here. The top section appears as release note in the FrSky Suite. From 0.4.0 on the changelog is in English;
 **older entries in German**.
 
+## 0.8.0 (2026-11-29)
+
+- Light and dark theme: Jet follows the radio theme (System › General › Theme: Light / Dark) and switches within about one second. New setting «Theme» (group Display, below «Sprache / Language»): «Like radio» (default), «Light», «Dark». The dark look stays exactly as before.
+- Colours by role: main text and markers turn dark on light, text on coloured areas (header at warning/alarm, blue hint) stays white. Light colour table shared by all our Luas.
+- Light theme: light colours from a Studio file (e.g. white) are darkened once when the file loads, so they stay readable on white (shared rule of all Luas). A slot with its own background colour keeps its text colours; on a dark own background its title and side text use the dark colours. Dark theme unchanged.
+- Stored in the model data file (key `design`, Studio `design`), no change to the widget storage; updating from 0.7.1 keeps all settings, «Theme» is «Like radio».
+
 ## 0.7.1 (2026-11-24)
 
 - New setting «Reverse throttle» (group Switches, directly below «Throttle channel», off by default) for pilots who fly throttle reverse (full throttle = stick back). Jet then uses 100 % − channel for «Throttle %» everywhere (display, Studio value `gas_proz`). «Throttle %» from the ECU telemetry stays as the ECU reports it. Jet has no flight detection by throttle (run time follows RPM and status).

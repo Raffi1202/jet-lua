@@ -1,0 +1,107 @@
+{
+ "skripte": [
+  [
+   "src/jet",
+   "jet"
+  ]
+ ],
+ "widget": "jet",
+ "abbild": false,
+ "ersetze": [],
+ "schritte": [
+  {
+   "taste": "SYS"
+  },
+  {
+   "tipp": [
+    651,
+    170
+   ]
+  },
+  {
+   "wisch": [
+    400,
+    400,
+    400,
+    120
+   ]
+  },
+  {
+   "tipp": [
+    585,
+    241
+   ]
+  },
+  {
+   "tipp": [
+    400,
+    237
+   ]
+  },
+  {
+   "taste": "RTN"
+  },
+  {
+   "taste": "RTN"
+  },
+  {
+   "taste": "RTN"
+  },
+  {
+   "taste": "DISP"
+  },
+  {
+   "tipp": [
+    400,
+    290
+   ]
+  },
+  {
+   "bild": "docs/bilder-simulator/Jet - Sim hell 800x480 02 Menue.png"
+  },
+  {
+   "tipp": [
+    610,
+    97
+   ]
+  },
+  {
+   "wisch": [
+    400,
+    360,
+    400,
+    150
+   ]
+  },
+  {
+   "wisch": [
+    400,
+    360,
+    400,
+    150
+   ]
+  },
+  {
+   "wisch": [
+    400,
+    360,
+    400,
+    150
+   ]
+  },
+  {
+   "wisch": [
+    400,
+    360,
+    400,
+    150
+   ]
+  },
+  {
+   "bild": "docs/bilder-simulator/Jet - Sim hell 800x480 01 Widget-Liste.png"
+  },
+  {
+   "taste": "RTN"
+  }
+ ]
+}

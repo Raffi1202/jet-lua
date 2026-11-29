@@ -55,7 +55,7 @@ return function(w, now, datei)
     zustand = w.zustand, stufe = w.stufe, meldung = (w.nAktiv or 0) > 0 and w.meldText or "", aktiv = aktiv,
     werte = w.v, dauer = w.dauer, grenzen = w.g, cfg = w.cfg, dialog = w.dialog or "", hinweis = w.hinweis or "",
     sprache = w.sp, fenster = L and { L.W, L.H } or nil, fehler = w.fehler or "", gelesen = w.gelesen,
-    speicherKB = floor(collectgarbage("count")), extra = w.testExtra,
+    speicherKB = floor(collectgarbage("count")), extra = w.testExtra, hell = w.hell or false,
   }
   local f = io.open(datei, "w")
   if not f then return false end

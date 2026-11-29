@@ -47,7 +47,7 @@
 <body>
 
 <h1>Jet</h1>
-<div class="unter">Display for turbines · Manual · Version 0.7.1 · 24 Nov 2026</div>
+<div class="unter">Display for turbines · Manual · Version 0.8.0 · 29 Nov 2026</div>
 
 <div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 12 Englisch.png" alt="Jet on the radio"></div>
 
@@ -78,7 +78,7 @@ a list of your runs. The pictures in this manual show the German display except 
   <li>The model's sensors already discovered (Model › Telemetry › Discover sensors).</li>
   <li>Your tank size in ml, the type and cell count of your ECU battery.</li>
   <li>A computer with FrSky Suite and a USB cable.</li>
-  <li>The file <code>Jet-0.7.1.zip</code>. It is inside <code>Jet-0.7.1-share.zip</code>. Unzip only the outer ZIP, not the inner one.</li>
+  <li>The file <code>Jet-0.8.0.zip</code>. It is inside <code>Jet-0.8.0-share.zip</code>. Unzip only the outer ZIP, not the inner one.</li>
 </ul>
 
 <h2>2. Install</h2>
@@ -87,7 +87,7 @@ a list of your runs. The pictures in this manual show the German display except 
   <li>The radio shows a choice. Select <b>Ethos Suite</b>.</li>
   <li>Open <b>FrSky Suite</b> on the computer. The radio appears at the top.</li>
   <li>Click <b>Lua library</b>, then <b>Install from local ZIP</b>.</li>
-  <li>Select <code>Jet-0.7.1.zip</code>. The Suite copies everything to the right place.</li>
+  <li>Select <code>Jet-0.8.0.zip</code>. The Suite copies everything to the right place.</li>
   <li>Unplug the cable and restart the radio.</li>
 </ol>
 <p class="klein">Without the Suite: connect the radio as «USB storage» and copy the folder <code>jet</code> from the ZIP into
@@ -198,6 +198,13 @@ below it the four gauges and eight fields: STATUS, field 1 to 6 and RUNS. Tappin
 Everything else works as in full screen.</p>
 <div class="bild"><img src="../bilder-simulator/Jet - Sim 784x316 33 Kompakt Normal.png" alt="Compact view"></div>
 <p class="klein">Compact view on X20 and X18RS (784 × 316). On X14 and X18 / Twin X Lite it is smaller.</p>
+
+<h3>Light or dark theme</h3>
+<p>Jet follows the radio theme (System › General › Theme: Light / Dark). If you change it on the radio, Jet follows
+within about one second. Under Display › <b>Theme</b> you can also fix Jet to «Light» or «Dark».
+The colours mean the same in both themes: green good, orange warning, red alarm, blue hint, grey no value.
+In the light theme Jet darkens light colours from a Studio file (for example white) so they stay readable on white. A slot with its own background colour keeps its colours.</p>
+<div class="bild schmal"><img src="../bilder-simulator/Jet - Sim hell 800x480 12 Englisch.png" alt="Light theme"></div>
 
 <h2>6. Warnings and alarms</h2>
 <p>Every watched value has two limits: warning (orange) and alarm (red, frame, tone and announcement).
@@ -348,7 +355,8 @@ number at «Run no. to delete») and <b>Delete whole list</b>, each with a confi
   <tr><td>RPM gauge up to (0 = auto)</td><td>0</td><td>0 to 300,000, step 1000. End of the RPM arc; 0 = highest measured RPM.</td></tr>
   <tr><td rowspan="2">Alarm also with turbine off</td><td>all</td><td>on</td><td>Switches all ticks below on or off at once. Above it the hint «Unticked: silent while turbine off».</td></tr>
   <tr><td>EGT, Fuel, ECU battery, Receiver battery, RSSI, Altitude, Speed</td><td>on</td><td>Off: warning and alarm of this value stay silent while «Turbine off at» is off. Error codes and shutdown reasons always come. See chapter 6.</td></tr>
-  <tr><td>Display</td><td>Sprache / Language</td><td>as the radio</td><td>Deutsch or English for display, menu and announcements. The menu changes the next time you open it.</td></tr>
+  <tr><td rowspan="2">Display</td><td>Sprache / Language</td><td>as the radio</td><td>Deutsch or English for display, menu and announcements. The menu changes the next time you open it.</td></tr>
+  <tr><td>Theme</td><td>Like radio</td><td>Light or dark like the radio (System › General › Theme), switches within about 1 s; or fixed «Light» or «Dark». From 0.8.0.</td></tr>
 </table>
 <p class="klein">On first start Jet sets «Turbine off at» and «Announce at» to SF↑ and SG↓ if these switches exist. The top of the menu also holds:
 Find sensors (empty only), Version, Detected, Reassign turbine values (after the question «Reassign turbine values?» it replaces every turbine value whose sensor is not on the turbine ID 0x1B, for example when another device sends the same RPM ID), End run, Run no. to delete, Delete run, Delete whole list.</p>
@@ -426,7 +434,7 @@ itself. Jet reads the file when the model is loaded.</p>
   <div><img src="../bilder-simulator/Jet - Sim 480x320 06 Alarm.png" alt="480x320"><div class="t">480 × 320 (X18): shortened titles</div></div>
   <div><img src="../bilder-simulator/Jet - Sim 800x480 12 Englisch.png" alt="English"><div class="t">English: language in the menu or as the radio</div></div>
 </div>
-<p class="klein">Jet version 0.7.1 · 24 Nov 2026</p>
+<p class="klein">Jet version 0.8.0 · 29 Nov 2026</p>
 
 </body>
 </html>

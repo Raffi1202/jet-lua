@@ -37,7 +37,7 @@ function S.zeichne(w, L, Z)
     local zh = (h - 40 * s) / 5
     for j, r in ipairs(zeilen) do
       local yy = y0 + 40 * s + (j - 1) * zh
-      Z.text(L, x + 12 * s, yy + zh * 0.25, r[1], 12, C.grau, LEFT, b - 24 * s)
+      Z.text(L, x + 12 * s, yy + zh * 0.25, r[1], 12, C.neben, LEFT, b - 24 * s)
       Z.wert(L, x + b - 12 * s, yy + zh * 0.62, r[2], n > 2 and 22 or 28, r[3], RIGHT, b - 24 * s, true)
     end
   end

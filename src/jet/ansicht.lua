@@ -6,8 +6,9 @@
 local A = {}
 local floor, max, min = math.floor, math.max, math.min
 
+-- Farben der Studio-Datei: im wakeup vorgerechnet und fürs geltende Design gesetzt (t.c, studio.lua M.design)
 local function rgb(t, sonst)
-  if t then return lcd.RGB(t[1], t[2], t[3]) end
+  if t then return t.c or lcd.RGB(t[1], t[2], t[3]) end
   return sonst
 end
 
@@ -34,8 +35,8 @@ local function farbeVon(q, st, x, C)
   return rgb(q.farbe, C.hblau)
 end
 
-local function kachel(Z, L, q, st)
-  local C, s = Z.C, L.s
+local function kachel(Z, L, q, st, C)
+  local s = L.s
   local rand = st == 2 and rgb(q.farbeAlarm, C.rot) or C.rand
   local r = floor(6 * s)
   Z.rund(q.x, q.y, q.b, q.h, r, rand)
@@ -76,7 +77,7 @@ end
 A.imTitel = imTitel
 
 local function zeichnePlatz(w, L, Z, q, ST, i)
-  local C = Z.C
+  local C = q.C or Z.C           -- 0.8.0: Tabelle des Platzes (dunkler eigener Hintergrund im hellen Design: dunkle)
   -- 0.5.2: die reservierte Läufe-Taste im Vollbild 800 × 480 (x 8–240, y 432–472) überdeckt keinen Platz: Platz kürzen
   if L.W == 800 and L.H == 480 and q.x < 240 and q.y + q.h > 428 and q.x + q.b > 8 then
     local k = q.kurzQ
@@ -96,7 +97,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i)
     q = k
   end
   local x0, y0, b, h = q.x, q.y, q.b, q.h
-  if q.art == "leer" then kachel(Z, L, q, nil) return end
+  if q.art == "leer" then kachel(Z, L, q, nil, C) return end
   local x, eh, dez, name = ST.wert(w, q.w, q.art, q.s, w.sp)
   local u = q.art == "lua" and ST.WERTE[q.s].u
   local st = u and w.st[u] or w.studio.st[q.w]
@@ -104,7 +105,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i)
   local xa = x                                          -- angezeigte Zahl; Empfang am dBm-Empfänger wie Seite 1
   if q.s == "empfang" and w.v.dbm and x then xa, eh = x - 120, "dBm" end
   local fg = farbeVon(q, st, x, C)
-  kachel(Z, L, q, st)
+  kachel(Z, L, q, st, C)
   local titel = q.titel or name
   local th = min(18, max(9, h * 0.2))                   -- Titelhöhe in Pixeln
   local pad = max(4, floor(6 * L.s))

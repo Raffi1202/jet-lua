@@ -129,6 +129,9 @@ M.gruppen = {
   { { "Anzeige", "Display" }, {
     { "sprache", "w", "Sprache / Language", 0,
       { { { "wie der Sender", "as the radio" }, 0 }, { "Deutsch", 1 }, { "English", 2 } } },
+    -- 0.8.0: Design wie die Funke (System › Allgemein › Design) oder fest hell / dunkel (Werk: wie Funke)
+    { "design", "w", { "Design", "Theme" }, 0,
+      { { { "Wie Funke", "Like radio" }, 0 }, { { "Hell", "Light" }, 1 }, { { "Dunkel", "Dark" }, 2 } } },
   } },
 }
 
@@ -169,7 +172,7 @@ M.folge = {
   "ansage", "warnAnsage", "wdh", "kraftStufen", "laufAns", "sgKraft", "sgZeit", "sgHoehe", "ton", "vibration",
   "t1", "t2", "t3", "t4", "f1", "f2", "f3", "f4", "f5", "f6", "maxRpm",
   "sprache",
-  "egtMA", "kraftMA", "ecuMA", "rxMA", "rssiMA", "hoeheMA", "speedMA", "gasInv",
+  "egtMA", "kraftMA", "ecuMA", "rxMA", "rssiMA", "hoeheMA", "speedMA", "gasInv", "design",
 }
 
 -- Speicherformat der Quellen im Widget-Speicher: Nummer -> Zahl der Quellen in diesem Format.

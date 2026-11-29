@@ -122,6 +122,7 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Alarm auch bei Turbine aus | alle | ein | Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus». |
 | Alarm auch bei Turbine aus | EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed | ein | Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6. |
 | Anzeige | Sprache / Language | wie der Sender | Deutsch oder English für Anzeige, Menü und Ansagen. Das Menü wechselt beim nächsten Öffnen. |
+| Anzeige | Design | Wie Funke | Hell oder dunkel wie die Funke (System › Allgemein › Design), Wechsel nach höchstens etwa 1 s; oder fest «Hell» bzw. «Dunkel». Ab 0.8.0. |
 
 «Turbine aus bei» und «Ansage bei» setzt Jet beim ersten Start auf SF↑ und SG↓, wenn es diese Schalter gibt. Oben im Menü stehen ausserdem: Sensoren suchen (nur leere), Version, Erkannt, Turbinenwerte neu zuordnen (ersetzt nach der Rückfrage «Turbinenwerte neu zuordnen?» alle Turbinenwerte, deren Sensor nicht auf der Turbinen-ID 0x1B liegt, zum Beispiel wenn ein anderes Gerät dieselbe Drehzahl-ID sendet), Lauf beenden, Lauf Nr. zum Löschen, Lauf löschen, Ganze Liste löschen.
 

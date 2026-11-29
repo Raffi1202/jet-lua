@@ -78,7 +78,7 @@ storage = { read = function() return nil end, write = function() end }
 local masken = {}
 -- Zeichenbefehle als C-Funktionen: am Sender sind lcd.* C-Funktionen, ihre Befehle zählen nicht in Lua.
 -- getTextSize gibt immer 70 × 14 (eine Lua-Zeile).
-lcd = stumm({ getWindowSize = function() return W, H end, isVisible = function() return true end,
+lcd = stumm({ getWindowSize = function() return W, H end, darkMode = function() return os.getenv("JET_HELL") == nil end, isVisible = function() return true end,
   RGB = math.max, getTextSize = function() return 70, 14 end, color = CF, font = CF, drawText = CF, drawLine = CF,
   drawRectangle = CF, drawFilledRectangle = CF, drawFilledCircle = CF, drawAnnulusSector = CF, drawMask = CF, invalidate = CF,
   loadMask = function(p) masken[#masken + 1] = p return { p = p } end })

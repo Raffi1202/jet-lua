@@ -27,6 +27,7 @@
 -- Jede verworfene Angabe gibt eine Zeile print("Studio-Symbol: …") (Name der Meldung aus Gründen der Gleichheit belassen).
 
 local S = {}
+local hellAkt = false   -- Jet 0.8.0: helles Design (S.design)
 
 local JE_AUFRUF = 8          -- Einträge je Prüf-Aufruf (Format 2, Regel 7.1)
 local MAX_DEKO = 24
@@ -68,7 +69,10 @@ local function farbeVon(f)
   local r, g, b = f[1], f[2], f[3]
   if not (ganz(r) and ganz(g) and ganz(b)) or r < 0 or r > 255 or g < 0 or g > 255 or b < 0 or b > 255 then return nil end
   local ok, c = pcall(lcd.RGB, r, g, b)
-  return ok and c or nil
+  if not ok then return nil end
+  -- Jet 0.8.0: helle Fassung (gemeinsame Regel, studio.lua hellRGB) gleich mitrechnen, nicht im paint
+  local okh, ch = pcall(function() return lcd.RGB(S.hellRGB(r, g, b)) end)
+  return c, okh and ch or c
 end
 
 function S.freigeben()
@@ -101,7 +105,9 @@ local function pruefeElement(e, br, ho)
   if type(e) ~= "table" or not ARTEN[e.art] then return nil, "art unbekannt" end
   local x, y = e.x, e.y
   if not ganz(x) or not ganz(y) or x < 0 or y < 0 or x >= br or y >= ho then return nil, "x/y ausserhalb" end
-  local g = { a = e.art, x = x, y = y, f = farbeVon(e.farbe) }
+  local g = { a = e.art, x = x, y = y }
+  g.fd, g.fh = farbeVon(e.farbe)
+  g.f = (hellAkt and g.fh) or g.fd                -- Jet 0.8.0: Farbe des geltenden Designs
   if e.art == "symbol" then return nil end        -- 0.8.0: Symbole still überlesen (kein Zähler, keine Meldung)
   local b, h = e.b, e.h
   if not ganz(b) or not ganz(h) then return nil, "b/h fehlt" end
@@ -254,6 +260,21 @@ function S.deko(a, ox, oy, standardFarbe, sk)
 end
 
 function S.zaehler() return geladen, fehlend, verworfen end
+
+-- Jet 0.8.0: Design setzen (im wakeup): Schmuckfarben aller geprüften und umgerechneten Listen umstellen,
+-- neue Elemente bekommen es beim Prüfen. paint liest weiter nur g.f.
+function S.design(hell)
+  hellAkt = hell and true or false
+  weiss = hellAkt and lcd.RGB(24, 29, 36) or lcd.RGB(255, 255, 255)   -- Ersatzfarbe ohne standardFarbe: Textfarbe des Designs
+  local function setze(l)
+    for i = 1, #l do
+      local g = l[i]
+      if g.fd then g.f = (hellAkt and g.fh) or g.fd end
+    end
+  end
+  for _, l in pairs(dekoListen) do if type(l) == "table" then setze(l) end end
+  for _, l in pairs(skaliert) do setze(l) end
+end
 
 function S.nochZuZeichnen() return wartet end
 

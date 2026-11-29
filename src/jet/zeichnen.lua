@@ -7,15 +7,43 @@ Z.C = nil       -- Farben
 local SCHRIFT   -- vorhandene Schriften mit gemessener Höhe, klein nach gross
 
 -- Farben wie Heli RF: grün = gut, orange = Warnung, rot = Alarm, blau = Hinweis, grau = kein Wert.
-local function farben()
+-- Zwei Tabellen mit denselben Schlüsseln (0.8.0): dunkel = wie bisher, hell = gemeinsame helle Tabelle aller Luas.
+-- Rollen: weiss = Haupttext und Markierung (hell: dunkel), auf = Schrift auf farbiger Fläche (immer weiss),
+-- dunkel = Schrift auf gefüllter Pille / auf Orange (immer schwarz), abdunkeln = hinter Rückfragen,
+-- grau = kein Wert / inaktiv, neben = Beschriftung und Hinweistext (dunkel gleich grau, hell wie titel).
+local function farben(hell)
   local R = lcd.RGB
-  Z.C = {
+  if hell then
+    return {
+      bg = R(236, 240, 244), kachel = R(255, 255, 255), rand = R(203, 210, 218), linie = R(218, 224, 231),
+      weiss = R(24, 29, 36), titel = R(84, 94, 108), grau = R(150, 160, 172), neben = R(84, 94, 108),
+      spur = R(228, 233, 239), gelb = R(190, 140, 0), hblau = R(29, 98, 216), blau = R(29, 98, 216),
+      orange = R(214, 118, 0), rot = R(212, 36, 36), gruen = R(22, 150, 70), akzent = R(84, 94, 108),
+      dunkel = R(0, 0, 0), wahl = R(219, 231, 250), auf = R(255, 255, 255), abdunkeln = R(24, 29, 36, 0.35),
+    }
+  end
+  return {
     bg = R(8, 16, 34), kachel = R(21, 34, 62), rand = R(44, 62, 100), linie = R(36, 52, 88),
-    weiss = R(255, 255, 255), titel = R(214, 222, 236), grau = R(150, 164, 190), dunkelgrau = R(75, 85, 99),
+    weiss = R(255, 255, 255), titel = R(214, 222, 236), grau = R(150, 164, 190), neben = R(150, 164, 190),
     spur = R(38, 82, 150), gelb = R(245, 197, 24), hblau = R(168, 212, 242), blau = R(64, 150, 240),
     orange = R(242, 140, 30), rot = R(239, 60, 60), gruen = R(64, 220, 110), akzent = R(190, 204, 226),
-    dunkel = R(0, 0, 0), wahl = R(42, 62, 102),
+    dunkel = R(0, 0, 0), wahl = R(42, 62, 102), auf = R(255, 255, 255), abdunkeln = R(0, 0, 0, 0.6),
   }
+end
+local DUNKEL, HELL
+
+-- Farbtabelle wählen; der Kern merkt sie je Widget (w.C) und setzt sie im paint nur noch ein
+function Z.design(hell)
+  if not DUNKEL then DUNKEL = farben(false) end
+  Z.CD = DUNKEL                  -- dunkle Tabelle auch im hellen Design (Studio-Plätze mit dunklem eigenem Hintergrund)
+  if hell then
+    if not HELL then HELL = farben(true) end
+    Z.C = HELL
+  else
+    if not DUNKEL then DUNKEL = farben(false) end
+    Z.C = DUNKEL
+  end
+  return Z.C
 end
 
 local function schriften()
@@ -34,7 +62,7 @@ end
 
 -- Aufteilung für eine Fenstergrösse (wird im Kern je Grösse einmal gerechnet und gemerkt).
 function Z.layout(W, H)
-  if not Z.C then farben() end
+  if not Z.C then Z.design(false) end
   if not SCHRIFT then schriften() end
   -- Kompaktansicht: flaches Fenster (Ethos-Layout mit Kopf- und Fussleiste, X18RS 784 × 316 gemessen 20.11.2026)
   -- oder ein Fenster unter 400 × 250. Alles wird dann mit 0,72 der Fenstergrösse gezeichnet (wie im Konzept).
@@ -274,6 +302,7 @@ function Z.kopf(w, L)
   local v, c, T = w.v, w.cfg, w.T
   local grund = w.stufe == 2 and C.rot or (w.stufe == 1 and C.orange or C.bg)
   Z.rechteck(0, 0, W, kh, grund)
+  local tf = grund == C.bg and C.weiss or C.auf      -- Schrift auf farbigem Kopf bleibt weiss
   local a = w.akt
   local zx, x
   -- Studio-Hinweis in der eigenen Kopfzeile (verdeckt nie Werte): normal anstelle des Modellnamens, kompakt
@@ -284,15 +313,15 @@ function Z.kopf(w, L)
     -- schmale Leiste: Modellname und Senderakku stehen in der Ethos-Kopfzeile, hier nur Flugzeit, Pillen, Empfang
     local zb = Z.breite(L, "00:00", 34) + 16 * s
     if hw then Z.text(L, 12 * s, kh / 2, hw, 16, C.orange, LEFT, W * 0.6 - 12 * s, true)
-    else Z.text(L, 12 * s, kh / 2, Z.zeit(a and a[2] or 0), 34, C.weiss, LEFT, zb, true) end
+    else Z.text(L, 12 * s, kh / 2, Z.zeit(a and a[2] or 0), 34, tf, LEFT, zb, true) end
     zx = 12 * s + zb - 60 * s
     x = W - 12 * s
   else
     local name = tostring(w.modell or w.name)
     zx = W * 0.42
     if hw then Z.text(L, 12 * s, kh / 2, hw, 16, C.orange, LEFT, zx - 60 * s - 12 * s, true)
-    else Z.text(L, 12 * s, kh / 2, name, 30, C.weiss, LEFT, zx - 60 * s - 12 * s, true) end
-    Z.text(L, zx, kh / 2, Z.zeit(a and a[2] or 0), 34, C.weiss, CENTERED, 120 * s)
+    else Z.text(L, 12 * s, kh / 2, name, 30, tf, LEFT, zx - 60 * s - 12 * s, true) end
+    Z.text(L, zx, kh / 2, Z.zeit(a and a[2] or 0), 34, tf, CENTERED, 120 * s)
     x = W - 12 * s
   end
   if w.sAusruf and not w.sHinweis then x = x - 22 end   -- Platz für das «!» der Studio-Datei oben rechts
@@ -311,7 +340,7 @@ function Z.senderakku(L, v, grund, x, kh)
   end
   local voll = v.sender and max(0, min(1, (v.sender - lo) / (hi - lo))) or 0
   local fa = (v.sender == nil) and C.grau or (voll > 0.25 and C.gruen or C.rot)
-  if grund ~= C.bg and fa == C.rot then fa = C.weiss end
+  if grund ~= C.bg and fa == C.rot then fa = C.auf end
   Z.rund(x - bb, kh / 2 - bh / 2 + 3 * s, bb, bh - 3 * s, 3 * s, fa)
   Z.rund(x - bb + 2 * s, kh / 2 - bh / 2 + 5 * s, bb - 4 * s, bh - 7 * s, 2 * s, C.bg)
   Z.rechteck(x - bb / 2 - 5 * s, kh / 2 - bh / 2, 10 * s, 4 * s, fa)
@@ -371,7 +400,7 @@ function Z.hinweis(w, L)
   local h = max(36 * s, 26)
   local b = min(W - 16, Z.breite(L, w.hinweis, 16) + 40 * s)
   Z.rund((W - b) / 2, H - h - 10 * s, b, h, 8 * s, C.blau)
-  Z.text(L, W / 2, H - h / 2 - 10 * s, w.hinweis, 16, C.weiss, CENTERED, b - 16 * s, true)
+  Z.text(L, W / 2, H - h / 2 - 10 * s, w.hinweis, 16, C.auf, CENTERED, b - 16 * s, true)
 end
 
 -- Rückfragen: Titel, Zeile, Text Ja, Ziel Ja, Text Nein, Ziel Nein (Namen aus texte.lua)
@@ -387,7 +416,7 @@ function Z.dialog(w, L)
     return
   end
   local C, s, W, H, T = Z.C, L.s, L.W, L.H, w.T
-  lcd.color(lcd.RGB(0, 0, 0, 0.6))
+  lcd.color(C.abdunkeln)
   lcd.drawFilledRectangle(0, 0, W, H)
   local b, h = min(W - 16, max(470 * s, 400)), min(H - 8, max(200 * s, 140))
   local x, y = (W - b) / 2, (H - h) / 2
@@ -409,7 +438,7 @@ end
 function Z.statusListe(w, L)
   local C, s, W, H, T = Z.C, L.s, L.W, L.H, w.T
   local GF = { C.grau, C.blau, C.gruen, C.rot }
-  lcd.color(lcd.RGB(0, 0, 0, 0.6))
+  lcd.color(C.abdunkeln)
   lcd.drawFilledRectangle(0, 0, W, H)
   local b, h = min(W - 16, max(520 * s, 400)), min(H - 8, max(330 * s, 200))
   local x, y = (W - b) / 2, (H - h) / 2
@@ -421,7 +450,7 @@ function Z.statusListe(w, L)
   local y0 = y + max(50 * s, 30)
   local l = w.wechsel or {}
   local zh = (ky - y0 - 4 * s) / 5
-  if #l == 0 then Z.text(L, W / 2, (y0 + ky) / 2, T.keineWechsel, 16, C.grau, CENTERED, b - 40 * s) end
+  if #l == 0 then Z.text(L, W / 2, (y0 + ky) / 2, T.keineWechsel, 16, C.neben, CENTERED, b - 40 * s) end
   for i = #l, 1, -1 do
     local e = l[i]
     local yy = y0 + (#l - i) * zh + zh / 2

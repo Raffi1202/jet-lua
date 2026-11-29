@@ -47,7 +47,7 @@
 <body>
 
 <h1>Jet</h1>
-<div class="unter">Anzeige für Turbinen · Anleitung · Version 0.7.1 · Stand 24.11.2026</div>
+<div class="unter">Anzeige für Turbinen · Anleitung · Version 0.8.0 · Stand 29.11.2026</div>
 
 <div class="bild schmal">
   <img src="../bilder-simulator/Jet - Sim 800x480 04 Normal.png" alt="Jet auf dem Sender">
@@ -80,7 +80,7 @@ sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
   <li>Am Modell die Sensoren schon gesucht (Modell › Telemetrie › Sensoren suchen).</li>
   <li>Die Grösse deines Tanks in ml, die Art und Zellenzahl deines ECU-Akkus.</li>
   <li>Einen Computer mit der FrSky Suite und ein USB-Kabel.</li>
-  <li>Die Datei <code>Jet-0.7.1.zip</code>. Sie liegt neben dieser Anleitung in <code>Jet-0.7.1-share.zip</code>. Entpacke nur die äussere ZIP, die innere nicht.</li>
+  <li>Die Datei <code>Jet-0.8.0.zip</code>. Sie liegt neben dieser Anleitung in <code>Jet-0.8.0-share.zip</code>. Entpacke nur die äussere ZIP, die innere nicht.</li>
 </ul>
 
 <h2>2. Installieren</h2>
@@ -89,7 +89,7 @@ sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
   <li>Am Sender erscheint eine Auswahl. Wähle <b>Ethos Suite</b>.</li>
   <li>Öffne am Computer die <b>FrSky Suite</b>. Der Sender wird oben angezeigt.</li>
   <li>Klicke auf <b>Lua-Bibliothek</b>, dann auf <b>Von lokaler ZIP installieren</b>.</li>
-  <li>Wähle die Datei <code>Jet-0.7.1.zip</code>. Die Suite kopiert alles an den richtigen Ort.</li>
+  <li>Wähle die Datei <code>Jet-0.8.0.zip</code>. Die Suite kopiert alles an den richtigen Ort.</li>
   <li>Ziehe das Kabel ab und starte den Sender neu.</li>
 </ol>
 <p class="klein">Ohne Suite: Sender als «USB-Speicher» anschliessen und den Ordner <code>jet</code> aus der ZIP in den
@@ -200,6 +200,16 @@ darunter die vier Tachos und acht Felder: STATUS, Feld 1 bis 6 und LÄUFE. Antip
 Alles andere geht wie im Vollbild.</p>
 <div class="bild"><img src="../bilder-simulator/Jet - Sim 784x316 33 Kompakt Normal.png" alt="Kompaktansicht"></div>
 <p class="klein">Kompaktansicht auf X20 und X18RS (784 × 316). Auf X14 und X18 / Twin X Lite ist sie entsprechend kleiner.</p>
+
+<h3>Design hell oder dunkel</h3>
+<p>Jet folgt dem Design der Funke (System › Allgemein › Design: Hell / Dunkel). Stellst du die Funke um, wechselt Jet
+nach höchstens etwa einer Sekunde mit. Unter Anzeige › <b>Design</b> stellst du Jet auch fest auf «Hell» oder «Dunkel».
+Die Farben bedeuten in beiden Designs dasselbe: grün gut, orange Warnung, rot Alarm, blau Hinweis, grau kein Wert.
+Helle Farben aus einer Studio-Datei (zum Beispiel Weiss) dunkelt Jet im hellen Design ab, damit sie auf Weiss lesbar bleiben. Ein Platz mit eigener Hintergrundfarbe behält seine Farben.</p>
+<div class="halb">
+  <div><img src="../bilder-simulator/Jet - Sim hell 800x480 04 Normal.png" alt="Design hell"><div class="t">Design hell</div></div>
+  <div><img src="../bilder-simulator/Jet - Sim hell 800x480 06 Alarm.png" alt="Design hell bei Alarm"><div class="t">Hell bei Alarm: Kopf rot, Schrift weiss</div></div>
+</div>
 
 <h2>6. Warnungen und Alarme</h2>
 <p>Jeder überwachte Wert hat zwei Grenzen: Warnung (orange) und Alarm (rot, Rahmen, Ton und Ansage).
@@ -352,7 +362,8 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><td>Tacho Drehzahl bis (0 = auto)</td><td>0</td><td>0 bis 300 000, Schritt 1000. Endwert des Drehzahlbogens; 0 = höchste gemessene Drehzahl.</td></tr>
   <tr><td rowspan="2">Alarm auch bei Turbine aus</td><td>alle</td><td>ein</td><td>Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus».</td></tr>
   <tr><td>EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed</td><td>ein</td><td>Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6.</td></tr>
-  <tr><td>Anzeige</td><td>Sprache / Language</td><td>wie der Sender</td><td>Deutsch oder English für Anzeige, Menü und Ansagen. Das Menü wechselt beim nächsten Öffnen.</td></tr>
+  <tr><td rowspan="2">Anzeige</td><td>Sprache / Language</td><td>wie der Sender</td><td>Deutsch oder English für Anzeige, Menü und Ansagen. Das Menü wechselt beim nächsten Öffnen.</td></tr>
+  <tr><td>Design</td><td>Wie Funke</td><td>Hell oder dunkel wie die Funke (System › Allgemein › Design), Wechsel nach höchstens etwa 1 s; oder fest «Hell» bzw. «Dunkel». Ab 0.8.0.</td></tr>
 </table>
 <p class="klein">«Turbine aus bei» und «Ansage bei» setzt Jet beim ersten Start auf SF↑ und SG↓, wenn es diese Schalter gibt. Oben im Menü stehen ausserdem: Sensoren suchen (nur leere), Version, Erkannt, Turbinenwerte neu zuordnen (ersetzt nach der Rückfrage «Turbinenwerte neu zuordnen?» alle Turbinenwerte, deren Sensor nicht auf der Turbinen-ID 0x1B liegt, zum Beispiel wenn ein anderes Gerät dieselbe Drehzahl-ID sendet), Lauf beenden, Lauf Nr. zum Löschen, Lauf löschen, Ganze Liste löschen.</p>
 
@@ -429,7 +440,7 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
   <div><img src="../bilder-simulator/Jet - Sim 480x320 06 Alarm.png" alt="480x320"><div class="t">480 × 320 (X18): gekürzte Titel</div></div>
   <div><img src="../bilder-simulator/Jet - Sim 800x480 12 Englisch.png" alt="Englisch"><div class="t">Englisch: Sprache im Menü oder wie der Sender</div></div>
 </div>
-<p class="klein">Jet Version 0.7.1 · 24.11.2026</p>
+<p class="klein">Jet Version 0.8.0 · 29.11.2026</p>
 
 </body>
 </html>

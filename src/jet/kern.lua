@@ -1177,6 +1177,8 @@ local function studioWecke(w, now)
         local okS, SY = pcall(lade, "studio_symbole.lua")
         if okS and type(SY) == "table" then
           w.sym = SY
+          SY.hellRGB = STUDIO.hellRGB                   -- helle Fassung der Schmuckfarben (0.8.0)
+          pcall(SY.design, w.hell)
           local okA = pcall(SY.start, J.roh)
           w.symOffen = okA
           if not okA then symFrei(w) end
@@ -1226,8 +1228,29 @@ end
 -- ---------------------------------------------------------------- Ablauf
 local function seiteDa(w, s) return s ~= 2 or w.nTurb > 1 end
 
+-- Design (0.8.0): 0 = wie die Funke (lcd.darkMode, höchstens 1× je Sekunde gelesen), 1 = hell, 2 = dunkel.
+-- Wechselt es, wird die Farbtabelle gewählt (w.C, je Widget) und neu gezeichnet; paint setzt nur Z.C = w.C.
+local function designPruefen(w, now)
+  if w.tDesign and now - w.tDesign < 1 and now >= w.tDesign then return end
+  w.tDesign = now
+  local d, hell = w.cfg.design, false
+  if d == 1 then hell = true
+  elseif d ~= 2 and lcd.darkMode then
+    local ok, dunkel = pcall(lcd.darkMode)
+    hell = ok and dunkel == false
+  end
+  if hell ~= (w.hell or false) or (w.C == nil and Z) then
+    w.hell = hell
+    if Z then w.C = Z.design(hell) w.CD = Z.CD end
+    if w.studio and STUDIO then STUDIO.design(w.studio, hell, w.C, w.CD) end   -- Farben der Studio-Datei
+    if w.sym and w.sym.design then pcall(w.sym.design, hell) end
+    lcd.invalidate()
+  end
+end
+
 function K.wecke(w)
   local now = os.clock()
+  designPruefen(w, now)
   if w.tL == nil then w.tL, w.tE, w.tB = now - DT_LESEN, now - 3, now - 1 end
   local lesenJetzt = now - w.tL >= DT_LESEN
   -- Studio-Datei: eigene Aufrufe ohne Lesen und Rechnen (Befehlsgrenze am Sender je Aufruf); kommt länger als 1 s
@@ -1313,6 +1336,7 @@ function K.wecke(w)
   if now - w.tB >= DT_BILD then
     w.tB = now
     if Z == nil then Z = lade("zeichnen.lua") end
+    if w.C == nil then w.tDesign = nil designPruefen(w, now) end   -- Farbtabelle vor dem ersten paint
     if SEITE[w.seite] == nil then
       for i = 1, SEITEN do SEITE[i] = nil end
       collectgarbage()
@@ -1332,11 +1356,12 @@ function K.zeichne(w)
     w.L = L
   end
   Z.punkt = w.sp == 2            -- Englisch: Dezimalpunkt, Tausender mit Komma
+  if w.C then Z.C = w.C end      -- Design dieses Widgets (designPruefen im wakeup)
   Z.grund(L)
   w.nZiele = 0
   if W < 300 or H < 150 then                    -- zu klein für Tachos und Felder: nur Name und Laufzeit
     local a = w.akt
-    Z.text(L, W / 2, H * 0.32, tostring(w.name), 16, Z.C.grau, CENTERED, W - 8)
+    Z.text(L, W / 2, H * 0.32, tostring(w.name), 16, Z.C.neben, CENTERED, W - 8)
     Z.text(L, W / 2, H * 0.68, Z.zeit(a and a[2] or 0), 34, Z.C.weiss, CENTERED, W - 8, true)
     return
   end

@@ -181,12 +181,49 @@ local function kuerze(t, n)
   return t:sub(1, e)
 end
 M.kuerze = kuerze
-local function farbe(f)
+-- Helles Design (0.8.0, gemeinsame Regel aller Luas): Farben aus der Studio-Datei, die auf weisser Kachel
+-- verschwänden, werden einmal beim Laden umgerechnet. L = Helligkeit 0 … 1. Fast weiss/grau → Textfarbe,
+-- sonst ab L 0,6 gleicher Farbton auf L 0,45 abgedunkelt; dunklere Farben bleiben.
+local function hellRGB(r, g, b)
+  local l = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+  if l >= 0.85 and math.max(r, g, b) - math.min(r, g, b) <= 24 then return 24, 29, 36 end
+  if l >= 0.6 then
+    local k = 0.45 / l
+    return math.floor(r * k + 0.5), math.floor(g * k + 0.5), math.floor(b * k + 0.5)
+  end
+  return r, g, b
+end
+M.hellRGB = hellRGB
+
+-- Farbe {r,g,b} prüfen; cd = Farbe dunkles Design, ch = helles Design (Hintergrund bleibt in beiden gleich),
+-- c = Farbe des geltenden Designs (M.design). Alles im wakeup gerechnet, paint liest nur t.c.
+local function farbe(f, grund, J)
   if type(f) ~= "table" or #f ~= 3 then return nil end
   for i = 1, 3 do
     if not ganz(f[i]) or f[i] < 0 or f[i] > 255 then return nil end
   end
-  return { f[1], f[2], f[3] }
+  local t = { f[1], f[2], f[3] }
+  if lcd and lcd.RGB then
+    t.cd = lcd.RGB(f[1], f[2], f[3])
+    t.ch = grund and t.cd or lcd.RGB(hellRGB(f[1], f[2], f[3]))
+    t.c = t.cd
+  end
+  if J and J.farben then J.farben[#J.farben + 1] = t end
+  return t
+end
+
+-- Design der geladenen Studio-Datei setzen (bei Designwechsel, nach dem Laden und nach dem Umrechnen einer
+-- Ansicht, im wakeup). C = Farbtabelle des Designs, CD = dunkle Tabelle: Plätze mit dunklem eigenem Hintergrund
+-- zeichnen im hellen Design mit CD (q.C), alle anderen mit C. paint liest nur t.c und q.C.
+function M.design(S, hell, C, CD)
+  if type(S) ~= "table" then return end
+  for _, t in ipairs(S.farben or {}) do t.c = (hell and t.ch) or t.cd end
+  for _, a in pairs(S.ansichten or {}) do
+    for _, q in ipairs(a.plaetze or {}) do
+      q.C = (hell and q.dunkelGrund and CD) or C
+      if q.kurzQ then q.kurzQ.C = q.C end
+    end
+  end
 end
 
 -- Wert-Schlüssel nach 6.6. Rückgabe: Art ("lua", "sensor", "kanal", "leer") und Teile, sonst nil.
@@ -411,7 +448,7 @@ local function pruefePlatz(J, wo, p, br, ho, kurven)
   end
   for _, n in ipairs({ "farbe", "farbeWarn", "farbeAlarm", "hintergrund" }) do
     if p[n] ~= nil then
-      q[n] = farbe(p[n])
+      q[n] = farbe(p[n], n == "hintergrund", J)
       if not q[n] then fehler(J, wo .. "." .. n, "ungültig, Standard") end
     end
   end
@@ -428,12 +465,23 @@ local function pruefePlatz(J, wo, p, br, ho, kurven)
     local st = {}
     if ok then
       for i, e in ipairs(p.stufen) do
-        local fb = type(e) == "table" and farbe(e.farbe)
+        local fb = type(e) == "table" and farbe(e.farbe, false, J)
         if not (fb and endlich(e.ab) and (i == 1 or e.ab > st[i - 1].ab)) then ok = false break end
         st[i] = { ab = e.ab, farbe = fb }
       end
     end
     if ok then q.stufen = st else fehler(J, wo .. ".stufen", "ungültig, Liste verworfen") end
+  end
+  -- Helles Design (0.8.0): eigener Hintergrund → Schriftfarben des Platzes bleiben wie in der Datei;
+  -- dunkler eigener Hintergrund (L < 0,5) → Platz mit der dunklen Tabelle zeichnen (Titel, Nebentext, Standardfarben)
+  local hg = q.hintergrund
+  if hg then
+    for _, n in ipairs({ "farbe", "farbeWarn", "farbeAlarm" }) do
+      local t = q[n]
+      if t then t.ch = t.cd end
+    end
+    if q.stufen then for _, e in ipairs(q.stufen) do e.farbe.ch = e.farbe.cd end end
+    q.dunkelGrund = (0.299 * hg[1] + 0.587 * hg[2] + 0.114 * hg[3]) / 255 < 0.5
   end
   return q
 end
@@ -584,7 +632,7 @@ function M.schritt(w, F)
     return nil
   elseif J.stufe == 35 then                              -- Grenzen der .funke.lua
     if abschnitt(J, J.fu, "grenzen", M.JE_GRENZEN, grenzeEintrag, J.funkeGrenzen, F, true) then
-      J.stufe, J.ai, J.ansichten = 4, 0, {}
+      J.stufe, J.ai, J.ansichten, J.farben = 4, 0, {}, {}
     end
     return nil
   elseif J.stufe == 4 then                               -- je Aufruf eine Ansicht
@@ -899,6 +947,8 @@ function M.anwendenSchritt(w, J, F)
   for k, v in pairs(cv) do c[k] = v end
   S.fehler = J.fehler                               -- mit den Fehlern aus Schritt 2 (Grenze über dem Menübereich)
   J.anw = nil
+  S.farben = J.farben
+  M.design(S, w.hell, w.C, w.CD)
   w.studio = S
   return true
 end
