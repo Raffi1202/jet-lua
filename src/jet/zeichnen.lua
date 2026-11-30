@@ -19,7 +19,7 @@ local FRECT, FKREIS = lcd.drawFilledRectangle, lcd.drawFilledCircle
 -- die Aufrufer übergeben sie direkt (kein Nachschlagen im paint, Befehlsgrenze).
 -- Schrift auf Flächen: dunkel = schwarz (auf Grün, Orange, Akzent, Grau), aufRot = auf Rot (dunkel schwarz, hell weiss),
 -- auf = auf farbigem Kopf (Orange schwarz, Rot wie aufRot), abdunkeln = hinter Rückfragen.
-local function farben(hell)
+local function farben0(hell)
   local R = lcd.RGB
   local gruen, orange, rot = R(139, 194, 24), R(238, 93, 0), R(230, 32, 24)
   if hell then
@@ -40,6 +40,12 @@ local function farben(hell)
     orange = orange, rot = rot, gruen = gruen, sGruen = gruen, sOrange = orange, sRot = rot,
     dunkel = R(0, 0, 0), auf = R(0, 0, 0), aufRot = R(0, 0, 0), abdunkeln = R(0, 0, 0, 0.6),
   }
+end
+-- Namen der gemeinsamen Kopfleiste (kopf.lua, Vorlage Glider): panel = Leiste, dim = Nebentext, text = Haupttext
+local function farben(hell)
+  local C = farben0(hell)
+  C.panel, C.dim, C.text = C.kachel, C.neben, C.weiss
+  return C
 end
 local DUNKEL, HELL
 
@@ -87,6 +93,7 @@ function Z.layout(W, H)
   L.kh = floor((kompakt and 36 or 44) * s)   -- 0.10.0: Statusleiste 44, Kompakt-Leiste 36 wie Glider
   L.gp = max(3, floor(8 * s))      -- Abstand zwischen Kacheln
   L.y0 = L.kh + L.gp
+  L.sb = L.kh                      -- 0.11.0: Höhe der Kopfleiste für kopf.lua
   if not kompakt then              -- 0.10.0 (Bauart 1): Meldezeile unter dem Kopf wie Glider
     L.top = L.kh + floor(6 * s)
     L.mh = floor(26 * s)
@@ -355,13 +362,6 @@ end
 local ZUSTAND_FARBE = { ok = "gruen", warnung = "orange", alarm = "rot" }
 local ZUSTAND_SCHRIFT = { ok = "sGruen", warnung = "sOrange", alarm = "sRot" }
 
--- Seitenzähler: Seite 2 (Turbinen) gibt es nur bei mehr als einer Turbine, dann zählt die Flugliste als 2/2
-local function zaehler(w)
-  local zwei = (w.nTurb or 1) > 1
-  local nr = (w.seite == 3 and not zwei) and 2 or w.seite
-  return nr, zwei and 3 or 2
-end
-
 -- Meldezeile (Vorlage Glider): Alarm rot, Warnung orange (Grund im Klartext), sonst Hinweis bzw. Studio-Hinweis
 local function meldung(w)
   local C = Z.C
@@ -369,39 +369,6 @@ local function meldung(w)
   if w.hinweis then return w.hinweis, C.akzent, C.dunkel end
   local hw = w.sHinweis or w.sDauer
   if hw then return hw, C.spur, C.sOrange end
-end
-
--- Senderakku als Zeichen (Vorlage Glider kopf.lua): Rahmen, Kappe, Füllung nach Spannung; gibt die linke Kante zurück
-local function senderakku(L, v, x, mitte)
-  local C, s = Z.C, L.s
-  local bb, bh = 16 * s, 26 * s
-  local lo, hi = 6.4, 8.4
-  if system and system.voltageRange then
-    local okr, l, h = pcall(system.voltageRange)
-    if okr and type(l) == "number" and type(h) == "number" and h > l then lo, hi = l, h end
-  end
-  local voll = v.sender and max(0, min(1, (v.sender - lo) / (hi - lo))) or 0
-  local fa = v.sender == nil and C.grau or (voll > 0.25 and C.gruen or C.rot)
-  local y = mitte - bh / 2 + 3 * s
-  Z.rund(x - bb, y, bb, bh - 3 * s, 3 * s, fa)
-  Z.rund(x - bb + 2 * s, y + 2 * s, bb - 4 * s, bh - 7 * s, 2 * s, C.kachel)
-  Z.rechteck(x - bb / 2 - 4 * s, y - 3 * s, 8 * s, 3 * s, fa)
-  local fh = (bh - 11 * s) * voll
-  if fh >= 1 then Z.rechteck(x - bb + 4 * s, y + bh - 7 * s - fh, bb - 8 * s, fh, fa) end
-  return x - bb
-end
-
--- Empfangsbalken aus RSSI (0 … 100), 4 Stufen (Vorlage Glider kopf.lua); gibt die linke Kante zurück
-local function balken(L, v, x, mitte)
-  local C, s = Z.C, L.s
-  local r, st = v.rssi, 0
-  if r then st = (r >= 75 and 4) or (r >= 55 and 3) or (r >= 40 and 2) or (r > 0 and 1) or 0 end
-  for i = 4, 1, -1 do
-    local h = (5 + 4 * i) * s
-    Z.rechteck(x - 6 * s, mitte + 11 * s - h, 5 * s, h, i <= st and C.gruen or C.rand)
-    x = x - 8 * s
-  end
-  return x + 2 * s
 end
 
 -- «!» der Studio-Datei, rechte Kante x, Mitte ym
@@ -412,55 +379,14 @@ local function ausruf(L, x, ym)
   Z.text(L, x - r, ym, "!", 14, C.dunkel, CENTERED, nil, true)
 end
 
--- Statusleiste und Meldezeile (0.10.0, Bauart 1, Code nach Glider Z.kopf): links Zustand, Turbine und bis zu zwei
--- eigene Schalter als Pillen, rechts Modellname, Empfang und Seite, darunter Alarm, Warnung oder Hinweis.
--- Kompaktansicht: schmale Leiste wie Glider (Laufzeit, Pillen, Empfang; Meldung ersetzt die Pillen).
-function Z.kopf(w, L)
-  if L.kompakt then return Z.leiste(w, L) end
-  local C, s, W, T, v = Z.C, L.s, L.W, w.T, w.v
-  local sb = L.kh
-  Z.rechteck(0, 0, W, sb, C.kachel)
-  local ph = max(22, floor(28 * s))
-  local py = floor((sb - ph) / 2)
-  local gr = ph * 0.92 / (1.25 * s)
-  local ab = max(4, floor(6 * s))
-  local x = 8 * s
-  local function pille(t, farbe, voll, mind, tf)
-    local b = max(mind or 0, Z.breite(L, t, gr) + ph * 0.8)
-    Z.pille(L, x, py, b, ph, t, farbe, voll, gr, tf)
-    x = x + b + ab
-  end
-  local zf = C[ZUSTAND_FARBE[w.zustand] or "grau"]
-  local voll = not (w.stufe == 2 and w.blink)        -- Alarm blinkt: gefüllt / nur Rand
-  pille(T[w.zustand] or "", zf, voll, 112 * s, C[ZUSTAND_SCHRIFT[w.zustand] or "grau"])
-  local p = w.pille or 1                             -- Turbine: AUS grau, START Akzent, LÄUFT grün, ABSCHALTUNG rot
-  pille(({ T.pAus, T.pStart, T.pLaeuft, T.pAbsch })[p], C.statusF[p], p == 2 or p == 3, nil, C.statusS[p])
-  local c = w.cfg
-  if not L.klein then
-    for i = 1, 2 do
-      local n = c["sw" .. i .. "Name"]
-      local a = v["sw" .. i]
-      if c["sw" .. i] and type(n) == "string" and n ~= "" and a ~= nil then pille(n, a and C.akzent or C.grau, a, nil, C.weiss) end
-    end
-  end
-
-  -- rechts (Aufbau wie Glider kopf.lua): ganz rechts der Seitenzähler, davor Senderakku und Empfangsbalken als Zeichen
-  -- (bleiben wie bis 0.9.0), dann Laufzeit und Modellname als Text; zu eng: zuerst der Modellname weg
-  local nr, n = zaehler(w)
-  local mitte = sb / 2
-  local xr = W - 10 * s
-  xr = xr - Z.text(L, xr, mitte, (L.klein and "" or (T["seite" .. w.seite] .. " ")) .. nr .. "/" .. n, 16, C.neben, RIGHT) - 14 * s
-  xr = senderakku(L, v, xr, mitte) - 14 * s
-  xr = balken(L, v, xr, mitte) - 14 * s
-  local a = w.akt
-  local zt = Z.zeit(a and a[2] or 0)
-  local rest = xr - x - 8 * s                       -- Platz rechts neben den Pillen
-  local zb = Z.text(L, xr, mitte, zt, 16, C.weiss, RIGHT, max(40, rest))
-  rest = rest - zb - 16 * s
-  if not L.klein and rest > 40 then Z.text(L, xr - zb - 16 * s, mitte, tostring(w.modell or w.name), 16, C.weiss, RIGHT, rest) end
-
+-- Kopfleiste und Meldezeile im Vollbild: kopf.lua (gemeinsam für alle Luas, 0.11.0). Hier bleibt nur, was Jet
+-- zusätzlich zeigt: Abschaltung ohne aktiven Grenzwert (rot) und Hinweise der Studio-Datei (grau), wenn kopf.lua
+-- (KOPF.meldung) in der Meldezeile nichts zeigt.
+function Z.meldungRest(w, L)
+  if (w.nAktiv or 0) > 0 or w.hinweis then return end
   local mt, mf, tf = meldung(w)
   if mt then
+    local s, W = L.s, L.W
     Z.rund(L.gp, L.top, W - 2 * L.gp, L.mh, 8 * s, mf)
     Z.text(L, W / 2, L.top + L.mh / 2, mt, 16, tf, CENTERED, W - 2 * L.gp - 16 * s)
   end

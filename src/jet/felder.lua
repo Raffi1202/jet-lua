@@ -21,6 +21,15 @@ local INHALT = {
   { { "Empfängerakku", "Receiver battery" }, 17 },
 }
 M.INHALT = INHALT
+-- Kopfleiste (0.11.0): Codes wie in kopf.lua, in allen Luas gleich und nie umnummeriert. Jet hat keine Flugphase und
+-- keine Motor-Pille (Codes 2, 3); Code 4 = Turbinenstatus, eigene Pillen 10/11 = Schalter 1/2 der Statusleiste.
+-- Feld 7 ist bei Jet die Laufzeit des aktuellen Laufs, Feld 10 die Laufnummer.
+local KOPF_P = { { { "aus", "off" }, 0 }, { { "Zustand", "State" }, 1 }, { { "Turbinenstatus", "Turbine status" }, 4 },
+  { { "Schalter 1", "Switch 1" }, 10 }, { { "Schalter 2", "Switch 2" }, 11 } }
+local KOPF_F = { { { "aus", "off" }, 0 }, { "VFR", 1 }, { "RSSI", 2 }, { "LQ", 3 },
+  { { "Empfängerakku", "Receiver battery" }, 4 }, { { "Senderakku", "Radio battery" }, 5 },
+  { { "Empfangsbalken", "Signal bars" }, 6 }, { { "Laufzeit", "Run time" }, 7 }, { { "Uhrzeit", "Clock" }, 8 },
+  { { "Modellname", "Model name" }, 9 }, { { "Laufnummer", "Run number" }, 10 } }
 
 M.gruppen = {
   { { "Sensoren", "Sensors" }, {
@@ -132,6 +141,13 @@ M.gruppen = {
     -- 0.8.0: Design wie die Funke (System › Allgemein › Design) oder fest hell / dunkel (Werk: wie Funke)
     { "design", "w", { "Design", "Theme" }, 0,
       { { { "Wie Funke", "Like radio" }, 0 }, { { "Hell", "Light" }, 1 }, { { "Dunkel", "Dark" }, 2 } } },
+    -- 0.11.0 Kopfleiste (kopf.lua, Vorlage Glider): links bis 3 Pillen, rechts bis 3 Felder, Seitenzähler immer
+    { "kp1", "w", { "Kopfleiste Pille 1", "Header pill 1" }, 1, KOPF_P },
+    { "kp2", "w", { "Kopfleiste Pille 2", "Header pill 2" }, 4, KOPF_P },
+    { "kp3", "w", { "Kopfleiste Pille 3", "Header pill 3" }, 0, KOPF_P },
+    { "kf1", "w", { "Kopfleiste Feld 1", "Header field 1" }, 1, KOPF_F },
+    { "kf2", "w", { "Kopfleiste Feld 2", "Header field 2" }, 6, KOPF_F },
+    { "kf3", "w", { "Kopfleiste Feld 3", "Header field 3" }, 5, KOPF_F },
   } },
 }
 
@@ -173,6 +189,7 @@ M.folge = {
   "t1", "t2", "t3", "t4", "f1", "f2", "f3", "f4", "f5", "f6", "maxRpm",
   "sprache",
   "egtMA", "kraftMA", "ecuMA", "rxMA", "rssiMA", "hoeheMA", "speedMA", "gasInv", "design",
+  "kp1", "kp2", "kp3", "kf1", "kf2", "kf3",                                         -- 0.11.0 Kopfleiste (nur Datei)
 }
 
 -- Speicherformat der Quellen im Widget-Speicher: Nummer -> Zahl der Quellen in diesem Format.

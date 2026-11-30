@@ -123,8 +123,17 @@ end
 -- Ausgangsdatei daten/models_test.txt: alle Einstellungen belegt, Zähler, volle Laufliste, offener Lauf
 F0 = assert(loadfile("felder.lua"))()
 local DATEI = pfad(F0.datei())             -- daten/<Modellpfad>.txt, wie das Widget sie sucht
+-- Kopfleiste (0.11.0): Werk und die teuersten Einstellungen (alle Textfelder, Uhrzeit, drei Pillen); kompakt ohne Kopfleiste
+local KOPF_FAELLE = {
+  { "Werk", { 1, 4, 0 }, { 1, 6, 5 } },
+  { "Zustand Turbine Schalter1 | RSSI LQ VFR", { 1, 4, 10 }, { 2, 3, 1 } },
+  { "Turbine Zustand Schalter2 | Modell Uhrzeit Laufzeit", { 4, 1, 11 }, { 9, 8, 7 } },
+  { "Werk | RX-Akku Uhrzeit Laufnummer", { 1, 4, 0 }, { 4, 8, 10 } },
+}
+local KOPF = KOPF_FAELLE[1]
 local function ausgangsdatei()             -- vor jedem Fall neu: jeder Fall startet mit derselben vollen Datei
   local z = { "# TEST: Lasttest", "dver=" .. F0.DVER }
+  for i = 1, 3 do z[#z + 1] = "kp" .. i .. "=" .. KOPF[2][i] z[#z + 1] = "kf" .. i .. "=" .. KOPF[3][i] end
   for _, g in ipairs(F0.gruppen) do
     for _, f in ipairs(g[2]) do
       local n, typ, std, mn, mx = f[1], f[2], f[4], f[5], f[6]
@@ -150,7 +159,7 @@ end
 local function zustand(seite)
   return { modell = "TEST", erkannt = 1, seite = seite, lief = true,
     v = { rpm = 98400, soll = 98500, egt = 768, ecu = 6.1, pumpe = 0.92, status = 13, ml = 240, proz = 8, fluss = 290,
-      schub = 118, hoehe = 84, speed = 212, rssi = 30, rx = 4.1, aus = false },
+      schub = 118, hoehe = 84, speed = 212, rssi = 30, rx = 4.1, aus = false, vfr = 97, sw1 = true, sw2 = false },
     akt = { 121, 252, 1080, 655, 121000, 64, 131, 268, 7.8, ml0 = 3000 },
     turb = { { 97900, 728, 61, 7.8, 13, 900 }, { 98100, 605, 63, 8.0, 13, 950 }, { 98600, 618, 62, 7.9, 13, 980 } } }
 end
@@ -202,10 +211,14 @@ local function fall(g, dunkel, seite)
   M.init()
   local R = assert(_G.WIDGET, "registerWidget nicht aufgerufen")
   local name = string.format("%dx%d%s %s Seite %d", g[1], g[2], g[3] and " kompakt" or "", dunkel and "dunkel" or "hell", seite)
+    .. (g[3] and "" or (" Kopf " .. KOPF[1]))
   local w = R.create()
   assert(hakenDa, "Testhaken «" .. TESTZEILE .. "» fehlt in kern.lua")
   local nR = messe(R.read, w)
   if nR > maxRead then maxRead = nR end
+  -- Schalter-Pillen der Kopfleiste brauchen eine Quelle (die Datei kennt keine): Ersatzquelle mit Wert
+  local sq = { value = function() return 1024 end }
+  w.cfg.sw1, w.cfg.sw2 = w.cfg.sw1 or sq, w.cfg.sw2 or sq
   local mW, mP, mE, iW = 0, 0, 0, 0
   for i = 1, 150 do
     T = T + 0.2
@@ -244,9 +257,14 @@ local function fall(g, dunkel, seite)
   return w
 end
 
-for _, g in ipairs(GROESSEN) do
-  for _, dunkel in ipairs({ true, false }) do
-    for _, s in ipairs(SEITEN) do fall(g, dunkel, s) end
+for kf, kopf in ipairs(KOPF_FAELLE) do
+  KOPF = kopf
+  for _, g in ipairs(GROESSEN) do
+    if kf == 1 or not g[3] then              -- Kompaktansicht hat keine Kopfleiste: nur einmal
+      for _, dunkel in ipairs({ true, false }) do
+        for _, s in ipairs(SEITEN) do fall(g, dunkel, s) end
+      end
+    end
   end
 end
 
@@ -260,7 +278,8 @@ local neuDa = io_open(DATEI .. ".neu", "r")
 if neuDa then neuDa:close() print_("FEHLER  " .. DATEI .. ".neu liegt nach dem Speichern noch da") fehler = fehler + 1 end
 if not studioGeladen then print_("FEHLER  Studio-Datei " .. STUDIODATEI .. " wurde nicht geladen") fehler = fehler + 1 end
 
-print_("--- Höchstwerte über alle Fälle (" .. #GROESSEN .. " Grössen × hell/dunkel × Seiten " .. table.concat(SEITEN, ",") .. ")")
+print_("--- Höchstwerte über alle Fälle (" .. #GROESSEN .. " Grössen × hell/dunkel × Seiten " .. table.concat(SEITEN, ",")
+  .. " × " .. #KOPF_FAELLE .. " Kopfleisten)")
 zeile("read (Einstellungen + Läufe aus der Datei)", maxRead, GRENZE.read)
 zeile("write (Modell speichern)", maxWrite, GRENZE.write)
 zeile("wakeup (inkl. Datei schreiben, Studio laden)", maxWake, GRENZE.wakeup)

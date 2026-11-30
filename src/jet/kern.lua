@@ -4,6 +4,8 @@
 -- Absturzsicher: jeder Wert wird geprüft (nil, Text, NaN, unendlich, riesig), jede Ethos-Abfrage läuft in pcall.
 local K = {}
 local Z = nil          -- zeichnen.lua
+local KOPF = nil       -- kopf.lua (gemeinsame Kopfleiste aller Luas, Vorlage Glider, 0.11.0)
+local VFR = nil        -- vfr.lua: VFR-Quelle selbst suchen (nicht gespeichert, 0.11.0)
 local SEITE = {}       -- geladene Seite (immer nur die sichtbare)
 local SEITEN = 3       -- 1 Anzeige, 2 Turbinen (nur bei 2–4 Turbinen), 3 Flugliste
 
@@ -500,6 +502,7 @@ local function lesen(w, now, dt)
   v.rpm, v.soll, v.egt, v.ecu, v.pumpe, v.status = s(c.rpm), s(c.soll), s(c.egt), s(c.ecu), s(c.pumpe), s(c.status)
   v.ml, v.proz, v.fluss, v.schub, v.hoehe, v.speed = s(c.ml), s(c.proz), s(c.fluss), s(c.schub), s(c.hoehe), s(c.speed)
   v.welle, v.strom, v.gasS, v.rssi, v.rx = s(c.welle), s(c.strom), s(c.gasQ), s(c.rssi), s(c.rx)
+  v.vfr = w.qVfr and s(w.qVfr) or nil              -- 0.11.0: Kopfleiste Feld VFR (Quelle sucht vfr.lua)
   v.aus, v.ansageSw, v.sw1, v.sw2 = aktiv(c.swAus), aktiv(c.swAnsage), aktiv(c.sw1), aktiv(c.sw2)
   v.gasP = prozent(c.gas)
   -- «Gas umkehren» (Gas Reverse): nur der Gaskanal; Gas % aus der ECU-Telemetrie (gasQ) kommt schon richtig
@@ -660,6 +663,19 @@ local UEBERWACHT = {
   { "hoehe", "hoehe", false, "hoehe", "UNIT_METER", 0 },
   { "speed", "speed", false, "speed", "UNIT_KPH", 0 },
 }
+
+-- Werte der Kopfleiste (Datenvertrag in kopf.lua): die Leiste rechnet im paint nichts aus (0.11.0)
+local function kopfDaten(w)
+  local a = w.akt
+  w.kopfZeit = a and a[2] or 0
+  local nr = a and a[1] or (#w.liste + (w.listeRoh and #w.listeRoh or 0))
+  w.kopfNr = (nr and nr > 0) and nr or nil
+  w.meldText = w.grund or ""
+  -- Seitenzähler: Seite 2 (Turbinen) gibt es nur bei mehr als einer Turbine, dann zählt die Flugliste als 2/2
+  local zwei = (w.nTurb or 1) > 1
+  w.kopfSeite = (w.seite == 3 and not zwei) and 2 or w.seite
+  w.seiten = zwei and 3 or 2
+end
 
 local function warnungen(w, now)
   local v, g, st, c = w.v, w.g, w.st, w.cfg
@@ -1368,6 +1384,7 @@ function K.wecke(w)
     turbinen(w, now)
     lauf(w, now, dt)
     warnungen(w, now)
+    kopfDaten(w)
     ansagen(w, now)
     if w.sHinweis and now >= w.sHinweisBis then w.sHinweis, w.infoOffen = nil, true end
     if not seiteDa(w, w.seite) then w.seite = 1 end
@@ -1422,6 +1439,11 @@ function K.wecke(w)
           w.autoOffen = false
         end
       end
+    elseif frei and w.v.tele and not w.qVfr and (w.vfrJob ~= false or now - (w.tVfr or 0) >= 10)
+      and not (Z and ansichtWartet(w)) then
+      -- 0.11.0: VFR-Quelle für die Kopfleiste in Schritten suchen (vfr.lua laden ist ein eigener Schritt)
+      schwer = true
+      if VFR == nil then VFR = lade("vfr.lua") else VFR(w, now) end
     elseif w.autoOffen and w.v.tele and not (TEST and (TEST.v or TEST.ohne or TEST.tele ~= nil)) and now - (w.tAuto or -100) >= 5 then
       w.tAuto = now
       w.nAuto = (w.nAuto or 0) + 1
@@ -1432,7 +1454,22 @@ function K.wecke(w)
   if lcd.isVisible and not lcd.isVisible() then return end
   if now - w.tB >= DT_BILD then
     w.tB = now
-    if Z == nil then Z = lade("zeichnen.lua") end
+    if Z == nil then Z = lade("zeichnen.lua")
+    elseif KOPF == nil then
+      KOPF = lade("kopf.lua")                      -- eigener Aufruf (Befehlsgrenze); Jet-eigene Pillen anmelden
+      KOPF.status = function(w, T, C, L)           -- Code 4: Turbine AUS grau, START Akzent, LÄUFT grün, ABSCHALTUNG rot
+        local p = w.pille or 1
+        local t = (p == 1 and T.pAus) or (p == 2 and T.pStart) or (p == 3 and T.pLaeuft) or T.pAbsch
+        return t, C.statusF[p], p == 2 or p == 3, C.statusS[p]
+      end
+      for i = 1, 2 do                              -- Codes 10, 11: Schalter 1 und 2 der Statusleiste
+        KOPF.eigen[9 + i] = function(w, T, C, L)
+          local n, a = w.cfg["sw" .. i .. "Name"], w.v["sw" .. i]
+          if L.klein or not w.cfg["sw" .. i] or type(n) ~= "string" or n == "" or a == nil then return nil end
+          return n, a and C.akzent or C.grau, a, C.weiss
+        end
+      end
+    end
     if w.C == nil then w.tDesign = nil designPruefen(w, now) end   -- Farbtabelle vor dem ersten paint
     if SEITE[w.seite] == nil then
       for i = 1, SEITEN do SEITE[i] = nil end
@@ -1452,7 +1489,7 @@ function K.wecke(w)
 end
 
 function K.zeichne(w)
-  if Z == nil then return end
+  if Z == nil or KOPF == nil then return end
   local W, H = lcd.getWindowSize()
   local L = w.L
   if L == nil or L.W ~= W or L.H ~= H then
@@ -1482,7 +1519,16 @@ function K.zeichne(w)
   elseif S then
     S.zeichne(w, L, Z)
   end
-  Z.kopf(w, L)
+  if L.kompakt then
+    Z.leiste(w, L)                                 -- Kompaktansicht: schmale Leiste wie Glider kompakt.lua
+  else
+    local s0 = w.seite                             -- kopf.lua zeigt w.seite: Jet zählt die Flugliste ohne Seite 2 als 2
+    w.seite = w.kopfSeite or s0
+    KOPF.zeichne(w, L, Z)
+    w.seite = s0
+    KOPF.meldung(w, L, Z)
+    Z.meldungRest(w, L)
+  end
   Z.studioHinweis(w, L)
   if w.dialog then
     w.zielAb = w.nZiele + 1      -- bei offener Rückfrage zählen nur ihre eigenen Knöpfe

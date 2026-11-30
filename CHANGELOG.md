@@ -4,6 +4,15 @@ The version number is in `src/jet/main.lua` (`local VERSION`). It is the same in
 here. The top section appears as release note in the FrSky Suite. From 0.4.0 on the changelog is in English;
 **older entries in German**.
 
+## 0.11.0 (2026-11-30)
+
+- Selectable header bar (same in all our Luas, kopf.lua from Glider): up to 3 pills on the left, up to 3 fields on the right, page counter always on the far right. Menu: Display › Header pill 1–3 and Header field 1–3.
+- Pills: off, state, turbine status, switch 1, switch 2. Fields: off, VFR, RSSI, LQ, receiver battery, radio battery (symbol), signal bars (symbol), run time, clock, model name, run number.
+- Default: state · turbine status | VFR · signal bars · radio battery. Run time and model name are now selectable fields.
+- VFR: Jet finds the VFR sensor itself (VFR 0xF010, otherwise RX VFR 0xF011), in steps of 10 sensors (vfr.lua). It is not stored, so the storage format stays unchanged; until the sensor is found, the field shows a dash.
+- Every call stays below 10,000 Lua instructions in the worst case, header bar included (4 header settings measured: read 6,054, wakeup 7,247, paint 9,845, configure 8,408, write 3,258).
+- Storage unchanged: settings, counters and runs from 0.10.0 are kept; the new header settings start with the default.
+
 ## 0.10.0 (2026-11-30)
 
 - Header as in Glider (same in all our Luas): status bar with pills on the left (state OK / WARNING / ALARM / NO DATA, turbine OFF / START / RUNNING / SHUTDOWN, own switches: filled when on, grey outline when off), on the right model name, run time, signal bars, radio battery and the page counter with the page name («Turbine 1/3»; page 2 only with more than one turbine).

@@ -123,6 +123,7 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Felder | Tacho Drehzahl bis (0 = auto) | 0 | 0 bis 300 000, Schritt 1000. Endwert des Drehzahlbogens; 0 = höchste gemessene Drehzahl. |
 | Anzeige | Sprache / Language | wie der Sender | Deutsch oder English für Anzeige, Menü und Ansagen. Das Menü wechselt beim nächsten Öffnen. |
 | Anzeige | Design | Wie Funke | Hell oder dunkel wie die Funke (System › Allgemein › Design), Wechsel nach höchstens etwa 1 s; oder fest «Hell» bzw. «Dunkel». Ab 0.8.0. |
+| Anzeige | Kopfleiste Pille 1–3, Feld 1–3 | Zustand · Turbinenstatus · aus; VFR · Empfangsbalken · Senderakku | Kopfleiste wählbar: Pillen aus, Zustand, Turbinenstatus, Schalter 1/2; Felder aus, VFR, RSSI, LQ, Empfängerakku, Senderakku, Empfangsbalken, Laufzeit, Uhrzeit, Modellname, Laufnummer. Seitenzähler immer ganz rechts. Ab 0.11.0. |
 
 «Turbine aus bei» und «Ansage bei» setzt Jet beim ersten Start auf SF↑ und SG↓, wenn es diese Schalter gibt. Oben im Menü stehen ausserdem: Sensoren suchen (nur leere), Version, Erkannt, Turbinenwerte neu zuordnen (ersetzt nach der Rückfrage «Turbinenwerte neu zuordnen?» alle Turbinenwerte, deren Sensor nicht auf der Turbinen-ID 0x1B liegt, zum Beispiel wenn ein anderes Gerät dieselbe Drehzahl-ID sendet), Lauf beenden, Lauf Nr. zum Löschen, Lauf löschen, Ganze Liste löschen.
 

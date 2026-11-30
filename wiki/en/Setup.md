@@ -123,6 +123,7 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 | Fields | RPM gauge up to (0 = auto) | 0 | 0 to 300,000, step 1000. End of the RPM arc; 0 = highest measured RPM. |
 | Display | Sprache / Language | as the radio | Deutsch or English for display, menu and announcements. The menu changes the next time you open it. |
 | Display | Theme | Like radio | Light or dark like the radio (System › General › Theme), switches within about 1 s; or fixed «Light» or «Dark». From 0.8.0. |
+| Display | Header pill 1–3, field 1–3 | State · turbine status · off; VFR · signal bars · radio battery | Selectable header bar: pills off, state, turbine status, switch 1/2; fields off, VFR, RSSI, LQ, receiver battery, radio battery, signal bars, run time, clock, model name, run number. Page counter always on the far right. From 0.11.0. |
 
 On first start Jet sets «Turbine off at» and «Announce at» to SF↑ and SG↓ if these switches exist. The top of the menu also holds: Find sensors (empty only), Version, Detected, Reassign turbine values (after the question «Reassign turbine values?» it replaces every turbine value whose sensor is not on the turbine ID 0x1B, for example when another device sends the same RPM ID), End run, Run no. to delete, Delete run, Delete whole list.
 
