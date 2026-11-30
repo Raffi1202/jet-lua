@@ -4,6 +4,7 @@
 
 Die ganze Liste steht in [CHANGELOG.md](../../CHANGELOG.md). Releases: [GitHub Releases](https://github.com/Raffi1202/jet-lua/releases).
 
+- **0.11.0**: Kopfleiste wählbar (Menü Anzeige › Kopfleiste Pille 1–3, Feld 1–3): Pillen Zustand, Turbinenstatus, Schalter 1/2; Felder VFR, RSSI, LQ, Empfängerakku, Senderakku, Empfangsbalken, Laufzeit, Uhrzeit, Modellname, Laufnummer. Werk: Zustand · Turbinenstatus | VFR · Empfangsbalken · Senderakku. VFR-Sensor findet Jet selbst. Einstellungen und Läufe bleiben.
 - **0.10.0**: Kopf wie Glider: Statusleiste mit Pillen (Zustand, Turbine, eigene Schalter), rechts Modell, Laufzeit, Empfang, Senderakku und Seitenzähler; Warnung und Alarm in einer eigenen Meldezeile mit dem Grund. Laden und Speichern in Häppchen, sicheres Speichern, alle Aufrufe unter 10 000 Befehlen (Einstellungen und Läufe bleiben).
 - **0.9.0** (Vorabversion): einheitliches Aussehen aller Luas mit den Farben von Ethos 26.2, kein Blau mehr (Akzentfarbe), «Max»/«Min» statt «Höchst»/«Tiefst», Wert und Einheit mit Leerzeichen, Grund von Warnung/Alarm in der Kopfzeile, Menü neu geordnet (Einstellungen bleiben).
 - **0.8.2** (Vorabversion): Sensorsuche findet die Höhe des RB-35S (AppID 0x0F30).
