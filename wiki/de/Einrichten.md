@@ -20,7 +20,7 @@ Das Menü des Widgets erreichst du später jederzeit über Modell › Bildschirm
 
 ## 4. Sensoren zuweisen
 
-- Schalte Empfänger und ECU ein, damit die Telemetrie läuft. Beim ersten Mal sucht Jet die Sensoren selbst; unten erscheint kurz in der Akzentfarbe «… Sensoren automatisch zugewiesen».
+- Schalte Empfänger und ECU ein, damit die Telemetrie läuft. Beim ersten Mal sucht Jet die Sensoren selbst; in der Meldezeile erscheint kurz in der Akzentfarbe «… Sensoren automatisch zugewiesen».
 
 - Öffne das Menü. Oben steht bei **Erkannt** der Hersteller, den Jet an den Sensoren erkannt hat, z. B. «JetCat». Steht dort «noch nichts», öffne die Gruppe **Hersteller** und wähle ihn bei **Hersteller** selbst.
 
@@ -105,7 +105,7 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Alarm auch bei Turbine aus | EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed | ein | Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6. |
 | Schalter | Turbine aus bei | SF↑ | Schalterstellung, in der die Turbine aus ist. Abschalten in dieser Stellung gilt als gewollt, ohne Alarm, ausser die ECU meldet einen Fehlercode. |
 | Schalter | Ansage bei | SG↓ | Schalterstellung für die Ansage. |
-| Schalter | Schalter 1 / Schalter 2 | leer | Eigene Schalter, die in der Kopfzeile erscheinen, solange sie eingeschaltet sind. |
+| Schalter | Schalter 1 / Schalter 2 | leer | Eigene Schalter als Pille in der Statusleiste: eingeschaltet gefüllt, ausgeschaltet grau umrandet. |
 | Schalter | Schalter 1 Name / Schalter 2 Name | STABI / FAHRWERK | Höchstens 12 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich. |
 | Schalter | Gaskanal | leer | Kanal des Gases, für das Feld «Gas %», wenn kein Gas-Sensor zugewiesen ist. |
 | Schalter | Gas umkehren | aus | Für «Gas Reverse» (Vollgas = Knüppel hinten): Jet zeigt 100 % − Kanal. Nur für den Gaskanal; «Gas %» von der ECU bleibt, wie die ECU es meldet. Ab 0.7.1. |

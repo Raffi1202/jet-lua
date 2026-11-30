@@ -10,10 +10,10 @@ The picture shows the German display. The English titles are given in brackets.
 
 | No. | Field (place) | What it shows |
 |---|---|---|
-| 1 | Model name (header left) | Name of the model in the radio. The header turns orange on a warning and red on an alarm or a shutdown. From 0.9.0 the reason is then shown in plain text instead of the model name (e.g. high EGT, low fuel, or the reason of a shutdown), and the affected tile has a red border. |
-| 2 | Run time (header centre) | Duration of the current run in minutes:seconds. It runs while the turbine turns. |
-| 3 | Turbine pill (header right) | State of the turbine: OFF grey, START in the accent colour, RUNNING green, SHUTDOWN red. Your own switches appear to the left as a green pill while they are on (e.g. «STABI», «FAHRWERK»). |
-| 4 | Bars, battery icon (far right) | Signal strength (RSSI) in four steps and the radio battery. |
+| 1 | Pills (status bar left) | State: OK green, WARNING orange, ALARM red (blinking), NO DATA grey. Next to it the turbine pill: OFF grey, START in the accent colour, RUNNING green, SHUTDOWN red. Then your own switches as a pill, filled in the accent colour when on, grey outline when off (e.g. «STABI», «FAHRWERK»; not on 480 × 320). |
+| 2 | Model name, run time (status bar right) | Name of the model in the radio and the duration of the current run in minutes:seconds (it runs while the turbine turns). If space is short, the model name goes first. |
+| 3 | Message row (below the status bar) | Appears only when needed: red on an alarm or a shutdown, orange on a warning, each with the reason in plain text (e.g. high EGT, low fuel, or the reason of a shutdown); the affected tile has a red border. Otherwise it shows short hints in the accent colour and hints about the Studio file. |
+| 4 | Bars, battery icon, page counter (far right) | Signal strength (RSSI) in four steps, the radio battery and the page, e.g. «Turbine 1/3». Page 2 (turbines) exists only with more than one turbine. |
 | 5 | DREHZAHL (RPM), gauge 1 | RPM. The arc reaches the highest set or actual RPM in this run (starts again at each start) (or «RPM gauge up to»). Below in grey SET (JetCat only) or MAX. |
 | 6 | EGT, gauge 2 | Exhaust gas temperature in °C, arc 350–800 °C. Below MAX = highest value in this run (starts again at each start). |
 | 7 | KRAFTSTOFF (FUEL), gauge 3 | Remaining fuel in %, below it remaining ml. The % comes from the ECU; without it Jet calculates from ml and tank size. |
@@ -35,7 +35,7 @@ A short grey dash instead of a number means: this value is not arriving right no
 
 ### Compact view
 
-If you choose the layout with top and bottom bars (chapter 3), Jet notices this and shows a compact view: a narrow bar at the top with run time, pills and signal (model name and radio battery are in the Ethos header), below it the four gauges and eight fields: STATUS, field 1 to 6 and RUNS. Tapping RUNS opens the run list. Everything else works as in full screen.
+If you choose the layout with top and bottom bars (chapter 3), Jet notices this and shows a compact view: a narrow bar at the top as in Glider: run time on the left, then the pills state and turbine, signal on the right (model name and radio battery are in the Ethos header). Warnings, alarms and hints replace the pills in this bar, below it the four gauges and eight fields: STATUS, field 1 to 6 and RUNS. Tapping RUNS opens the run list. Everything else works as in full screen.
 
 ![Compact view](../../docs/bilder-simulator/Jet%20-%20Sim%20784x316%2033%20Kompakt%20Normal.png)
 
@@ -73,9 +73,9 @@ Swipe left (twice with several turbines) or tap «n runs». The runs are on the 
 
 ![Run list](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2025%20Flugliste.png)
 
-- Delete one run: tap the run, **DELETE RUN n**, then **YES, DELETE**. «Run n deleted» appears at the bottom. Later numbers move up.
+- Delete one run: tap the run, **DELETE RUN n**, then **YES, DELETE**. «Run n deleted» appears in the message row. Later numbers move up.
 
-- Delete all runs: **CLEAR LIST**, then **YES, DELETE**. «Run list cleared» appears at the bottom. The counter starts again at 1.
+- Delete all runs: **CLEAR LIST**, then **YES, DELETE**. «Run list cleared» appears in the message row. The counter starts again at 1.
 
 - **CANCEL** leaves everything as it is.
 
@@ -85,7 +85,7 @@ The list keeps the last 20 runs and stays when you switch off. A run that was st
 
 ### End a run by hand
 
-In the menu at the top, tap **End** next to **End run**. «End run?» appears with «It goes into the run list.». **YES, END** ends it and «Run ended» appears at the bottom. A new run starts only after the turbine has stood still once.
+In the menu at the top, tap **End** next to **End run**. «End run?» appears with «It goes into the run list.». **YES, END** ends it and «Run ended» appears in the message row. A new run starts only after the turbine has stood still once.
 
 ### Announcement on a switch
 

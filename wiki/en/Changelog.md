@@ -2,8 +2,9 @@
 
 # Changelog
 
-The full list is in [CHANGELOG.md](../../CHANGELOG.md) (German). Releases: [GitHub Releases](https://github.com/Raffi1202/jet-lua/releases).
+The full list is in [CHANGELOG.md](../../CHANGELOG.md) (English from 0.4.0, older entries German). Releases: [GitHub Releases](https://github.com/Raffi1202/jet-lua/releases).
 
+- **0.10.0**: header as in Glider: status bar with pills (state, turbine, own switches), on the right model, run time, signal, radio battery and page counter; warning and alarm in their own message row with the reason. Loading and saving in small steps, safe saving, every call below 10,000 instructions (settings and runs are kept).
 - **0.9.0** (pre-release): uniform look of all Luas with the Ethos 26.2 colours, no blue any more (accent colour), «Max»/«Min» labels, space between value and unit, reason of warning/alarm in the header, menu reordered (settings stay).
 - **0.8.2** (pre-release): sensor search finds the altitude of the RB-35S (AppID 0x0F30).
 - **0.8.1** (pre-release): light theme: text on a blue or red pill is white (e.g. START).

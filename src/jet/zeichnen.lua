@@ -5,6 +5,11 @@ local floor, max, min = math.floor, math.max, math.min
 
 Z.C = nil       -- Farben
 local SCHRIFT   -- vorhandene Schriften mit gemessener Höhe, klein nach gross
+local SFO, SHO = {}, {}   -- dieselben Schriften und Höhen als einfache Listen (paint: weniger Befehle, 0.10.0)
+-- 0.10.0 (Befehlsgrenze 10 000): Zeichenbefehle einmal als lokale Werte holen statt bei jedem Aufruf über lcd.
+local tostring = tostring
+local FONT, TSIZE, COLOR = lcd.font, lcd.getTextSize, lcd.color   -- drawText bleibt lcd.drawText (Test fängt Texte ab)
+local FRECT, FKREIS = lcd.drawFilledRectangle, lcd.drawFilledCircle
 
 -- Farben wie Ethos 26.2 (0.9.0, Auftrag «Einheitliches Erscheinungsbild»), eine Tabelle je Design, gleiche Schlüssel.
 -- Rollen: bg = Seite, kachel = Kachel, spur/wahl = Fläche, leerer Balken, Auswahl, rand/linie = Rand,
@@ -63,7 +68,7 @@ local function schriften()
       lcd.font(f)
       local _, h = lcd.getTextSize("0")
       local n = #SCHRIFT
-      if n == 0 or h > SCHRIFT[n][2] then SCHRIFT[n + 1] = { f, h } end
+      if n == 0 or h > SCHRIFT[n][2] then SCHRIFT[n + 1] = { f, h } SFO[n + 1], SHO[n + 1] = f, h end
     end
   end
 end
@@ -79,9 +84,15 @@ function Z.layout(W, H)
   local klasse = W >= 700 and "L" or (W >= 560 and "M" or "S")
   local L = { W = W, H = H, s = s, klasse = klasse, klein = klasse == "S", kompakt = kompakt }
   L.tipp = 32                      -- Pixel: antippbare Flächen sind nie niedriger
-  L.kh = floor((kompakt and 47 or 56) * s)   -- Kopfzeile (kompakt: schmale Leiste, 33 px bei 784 × 316)
+  L.kh = floor((kompakt and 36 or 44) * s)   -- 0.10.0: Statusleiste 44, Kompakt-Leiste 36 wie Glider
   L.gp = max(3, floor(8 * s))      -- Abstand zwischen Kacheln
   L.y0 = L.kh + L.gp
+  if not kompakt then              -- 0.10.0 (Bauart 1): Meldezeile unter dem Kopf wie Glider
+    L.top = L.kh + floor(6 * s)
+    L.mh = floor(26 * s)
+    L.y0 = L.top + L.mh + L.gp
+  end
+  L.kr, L.kd1, L.kd2 = floor(6 * s), max(1, floor(1.5 * s)), max(2, floor(3 * s))   -- Kachel: Ecke, Rand, Alarmrand
   L.fi = {}
   return L
 end
@@ -103,60 +114,90 @@ end
 function Z.text(L, x, ym, t, gr, farbe, ausr, maxB, fett)
   if t == nil then return 0, 0 end
   t = tostring(t)
-  local i = stufe(L, gr)
-  lcd.font(SCHRIFT[i][1])
-  local b = lcd.getTextSize(t)
-  if maxB then
+  local i = L.fi[gr] or stufe(L, gr)
+  FONT(SFO[i])
+  local b = TSIZE(t)
+  if maxB and b > maxB then
     while b > maxB and i > 1 do
       i = i - 1
-      lcd.font(SCHRIFT[i][1])
-      b = lcd.getTextSize(t)
+      FONT(SFO[i])
+      b = TSIZE(t)
     end
   end
-  lcd.color(farbe)
-  local y = floor(ym - SCHRIFT[i][2] / 2)
-  lcd.drawText(floor(x), y, t, ausr or LEFT)
-  if fett then lcd.drawText(floor(x) + 1, y, t, ausr or LEFT) end
-  return b, SCHRIFT[i][2]
+  COLOR(farbe)
+  local hh = SHO[i]
+  x = floor(x)
+  local y = floor(ym - hh / 2)
+  ausr = ausr or LEFT
+  lcd.drawText(x, y, t, ausr)
+  if fett then lcd.drawText(x + 1, y, t, ausr) end
+  return b, hh
 end
 
 function Z.breite(L, t, gr)
-  lcd.font(SCHRIFT[stufe(L, gr)][1])
-  return (lcd.getTextSize(t))
+  FONT(SFO[L.fi[gr] or stufe(L, gr)])
+  return (TSIZE(t))
 end
 
 function Z.rechteck(x, y, b, h, farbe)
   if b < 1 or h < 1 then return end
-  lcd.color(farbe)
-  lcd.drawFilledRectangle(floor(x), floor(y), floor(b + 0.5), floor(h + 0.5))
+  COLOR(farbe)
+  FRECT(floor(x), floor(y), floor(b + 0.5), floor(h + 0.5))
 end
 
 -- Rechteck mit runden Ecken (Ethos kennt keines: zwei Rechtecke und vier Kreise).
+local rundG          -- dasselbe für schon ganzzahlige Masse (Z.kachel)
 function Z.rund(x, y, b, h, r, farbe)
-  x, y, b, h, r = floor(x), floor(y), floor(b), floor(h), floor(r)
+  return rundG(floor(x), floor(y), floor(b), floor(h), floor(r), farbe)
+end
+function rundG(x, y, b, h, r, farbe)
   if b < 1 or h < 1 then return end
-  lcd.color(farbe)
-  if r * 2 + 1 > h then r = floor((h - 1) / 2) end
-  if r * 2 + 1 > b then r = floor((b - 1) / 2) end
+  COLOR(farbe)
+  local m = h < b and h or b
+  if r * 2 + 1 > m then r = floor((m - 1) / 2) end
   if r < 2 then
-    lcd.drawFilledRectangle(x, y, b, h)
+    FRECT(x, y, b, h)
     return
   end
-  lcd.drawFilledRectangle(x + r, y, b - 2 * r, h)
-  lcd.drawFilledRectangle(x, y + r, b, h - 2 * r)
-  lcd.drawFilledCircle(x + r, y + r, r)
-  lcd.drawFilledCircle(x + b - r - 1, y + r, r)
-  lcd.drawFilledCircle(x + r, y + h - r - 1, r)
-  lcd.drawFilledCircle(x + b - r - 1, y + h - r - 1, r)
+  FRECT(x + r, y, b - 2 * r, h)
+  FRECT(x, y + r, b, h - 2 * r)
+  local x2, y2 = x + b - r - 1, y + h - r - 1
+  x, y = x + r, y + r
+  FKREIS(x, y, r)
+  FKREIS(x2, y, r)
+  FKREIS(x, y2, r)
+  FKREIS(x2, y2, r)
+end
+
+-- 0.10.0: dasselbe runde Rechteck vorbereitet (Z.rundVor einmal, Z.rundP in jedem Bild): spart Rundung und Prüfung.
+function Z.rundVor(x, y, b, h, r)
+  x, y, b, h, r = floor(x), floor(y), floor(b), floor(h), floor(r)
+  if b < 1 or h < 1 then return { 0 } end
+  local m = h < b and h or b
+  if r * 2 + 1 > m then r = floor((m - 1) / 2) end
+  if r < 2 then return { 1, x, y, b, h } end
+  return { 2, x + r, y, b - 2 * r, h, x, y + r, b, h - 2 * r, x + r, y + r, x + b - r - 1, y + h - r - 1, r }
+end
+function Z.rundP(p, farbe)
+  local a = p[1]
+  if a == 0 then return end
+  COLOR(farbe)
+  FRECT(p[2], p[3], p[4], p[5])
+  if a == 1 then return end
+  FRECT(p[6], p[7], p[8], p[9])
+  local x, y, x2, y2, r = p[10], p[11], p[12], p[13], p[14]
+  FKREIS(x, y, r)
+  FKREIS(x2, y, r)
+  FKREIS(x, y2, r)
+  FKREIS(x2, y2, r)
 end
 
 -- Kachel wie Heli RF; randFarbe gesetzt = dicker Rahmen (Alarm)
 function Z.kachel(L, x, y, b, h, randFarbe)
-  local s, C = L.s, Z.C
-  local r = 6 * s
-  Z.rund(x, y, b, h, r, randFarbe or C.rand)
-  local d = randFarbe and max(2, floor(3 * s)) or max(1, floor(1.5 * s))
-  Z.rund(x + d, y + d, b - 2 * d, h - 2 * d, r - d, C.kachel)
+  local r, d = L.kr, randFarbe and L.kd2 or L.kd1       -- Ecke und Randstärke (Z.layout, 0.10.0)
+  x, y, b, h = floor(x), floor(y), floor(b), floor(h)
+  rundG(x, y, b, h, r, randFarbe or Z.C.rand)
+  rundG(x + d, y + d, b - 2 * d, h - 2 * d, r - d, Z.C.kachel)
 end
 
 -- Kreisbogen; Winkel in Grad, 0 = oben, im Uhrzeigersinn. Geht auch über 360 hinaus.
@@ -300,130 +341,181 @@ function Z.knopf(w, L, id, x, y, b, h, t, farbe, voll, gr, textFarbe, arg)
   if id then Z.ziel(w, id, x, y, b, h, arg) end
 end
 
--- Pille (Schalter, Motor): gefüllt oder nur Rand
-local function pille(L, x, ym, t, farbe, voll, maxB)
-  local C, s = Z.C, L.s
-  local ph = max(18, floor(26 * s))
-  local b = Z.breite(L, t, 13) + 18 * s
-  if maxB and b > maxB then return 0 end
-  if voll then
-    Z.rund(x - b, ym - ph / 2, b, ph, ph / 2, farbe)
-  else
-    Z.rund(x - b, ym - ph / 2, b, ph, ph / 2, farbe)
-    Z.rund(x - b + 2, ym - ph / 2 + 2, b - 4, ph - 4, ph / 2 - 2, C.kachel)
+-- Pille wie Glider (Z.pille): gefüllt (Schrift schwarz, auf Rot aufRot) oder nur Rand (Schrift tf, sonst farbe)
+function Z.pille(L, x, y, b, h, t, farbe, voll, gr, tf)
+  local C = Z.C
+  Z.rund(x, y, b, h, h / 2, farbe)
+  if not voll then
+    local d = max(1, floor(2 * L.s))
+    Z.rund(x + d, y + d, b - 2 * d, h - 2 * d, h / 2 - d, C.kachel)
   end
-  Z.text(L, x - b / 2, ym, t, 13, voll and (farbe == C.rot and C.aufRot or C.dunkel) or C.weiss, CENTERED, b, true)
-  return b
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (farbe == C.rot and C.aufRot or C.dunkel) or tf or farbe, CENTERED, b - h * 0.3)
 end
 
--- Kopfzeile wie Heli RF: Modellname, Laufzeit, Turbinen-Pille, eigene Schalter, Empfangsbalken, Senderakku.
--- Hintergrund orange bei Warnung, rot bei Alarm.
-function Z.kopf(w, L)
-  local C, s, W, kh = Z.C, L.s, L.W, L.kh
-  local v, c, T = w.v, w.cfg, w.T
-  local grund = w.stufe == 2 and C.rot or (w.stufe == 1 and C.orange or C.bg)
-  Z.rechteck(0, 0, W, kh, grund)
-  local tf = grund == C.bg and C.weiss or (grund == C.rot and C.aufRot or C.dunkel)   -- Schrift auf farbigem Kopf
-  local a = w.akt
-  local zx, x
-  -- Studio-Hinweis in der eigenen Kopfzeile (verdeckt nie Werte): normal anstelle des Modellnamens, kompakt
-  -- anstelle der Flugzeit (bleibende Zeile im Wechsel mit der Flugzeit alle 3 s)
+local ZUSTAND_FARBE = { ok = "gruen", warnung = "orange", alarm = "rot" }
+local ZUSTAND_SCHRIFT = { ok = "sGruen", warnung = "sOrange", alarm = "sRot" }
+
+-- Seitenzähler: Seite 2 (Turbinen) gibt es nur bei mehr als einer Turbine, dann zählt die Flugliste als 2/2
+local function zaehler(w)
+  local zwei = (w.nTurb or 1) > 1
+  local nr = (w.seite == 3 and not zwei) and 2 or w.seite
+  return nr, zwei and 3 or 2
+end
+
+-- Meldezeile (Vorlage Glider): Alarm rot, Warnung orange (Grund im Klartext), sonst Hinweis bzw. Studio-Hinweis
+local function meldung(w)
+  local C = Z.C
+  if w.stufe > 0 and w.grund then return w.grund, w.stufe == 2 and C.rot or C.orange, w.stufe == 2 and C.aufRot or C.dunkel end
+  if w.hinweis then return w.hinweis, C.akzent, C.dunkel end
   local hw = w.sHinweis or w.sDauer
-  if L.kompakt then
-    if hw and not w.sHinweis and os.time() % 6 < 3 then hw = nil end
-    -- schmale Leiste: Modellname und Senderakku stehen in der Ethos-Kopfzeile, hier nur Flugzeit, Pillen, Empfang
-    local zb = Z.breite(L, "00:00", 34) + 16 * s
-    if w.stufe > 0 and w.grund then Z.text(L, 12 * s, kh / 2, w.grund, 20, tf, LEFT, W * 0.6 - 12 * s, true)   -- Alarmgrund
-    elseif hw then Z.text(L, 12 * s, kh / 2, hw, 16, C.sOrange, LEFT, W * 0.6 - 12 * s, true)
-    else Z.text(L, 12 * s, kh / 2, Z.zeit(a and a[2] or 0), 34, tf, LEFT, zb, true) end
-    zx = 12 * s + zb - 60 * s
-    x = W - 12 * s
-  else
-    local name = w.stufe > 0 and w.grund or tostring(w.modell or w.name)   -- Warnung/Alarm: Grund statt Modellname
-    if w.stufe > 0 and w.grund then hw = nil end
-    zx = W * 0.42
-    if hw then Z.text(L, 12 * s, kh / 2, hw, 16, C.sOrange, LEFT, zx - 60 * s - 12 * s, true)
-    else Z.text(L, 12 * s, kh / 2, name, 30, tf, LEFT, zx - 60 * s - 12 * s, true) end
-    Z.text(L, zx, kh / 2, Z.zeit(a and a[2] or 0), 34, tf, CENTERED, 120 * s)
-    x = W - 12 * s
-  end
-  if w.sAusruf and not w.sHinweis then x = x - 22 end   -- Platz für das «!» der Studio-Datei oben rechts
-  if not L.kompakt then x = Z.senderakku(L, v, grund, x, kh) end
-  Z.empfangUndPillen(w, L, x, kh, zx)
-  Z.rechteck(0, kh, W, max(1, floor(2 * s)), C.linie)
+  if hw then return hw, C.spur, C.sOrange end
 end
 
-function Z.senderakku(L, v, grund, x, kh)
+-- Senderakku als Zeichen (Vorlage Glider kopf.lua): Rahmen, Kappe, Füllung nach Spannung; gibt die linke Kante zurück
+local function senderakku(L, v, x, mitte)
   local C, s = Z.C, L.s
-  local bb, bh = 22 * s, 32 * s
+  local bb, bh = 16 * s, 26 * s
   local lo, hi = 6.4, 8.4
-  if system.voltageRange then
+  if system and system.voltageRange then
     local okr, l, h = pcall(system.voltageRange)
     if okr and type(l) == "number" and type(h) == "number" and h > l then lo, hi = l, h end
   end
   local voll = v.sender and max(0, min(1, (v.sender - lo) / (hi - lo))) or 0
-  local fa = (v.sender == nil) and C.grau or (voll > 0.25 and C.gruen or C.rot)
-  if grund ~= C.bg and fa == C.rot then fa = grund == C.rot and C.aufRot or C.dunkel end
-  Z.rund(x - bb, kh / 2 - bh / 2 + 3 * s, bb, bh - 3 * s, 3 * s, fa)
-  Z.rund(x - bb + 2 * s, kh / 2 - bh / 2 + 5 * s, bb - 4 * s, bh - 7 * s, 2 * s, C.bg)
-  Z.rechteck(x - bb / 2 - 5 * s, kh / 2 - bh / 2, 10 * s, 4 * s, fa)
+  local fa = v.sender == nil and C.grau or (voll > 0.25 and C.gruen or C.rot)
+  local y = mitte - bh / 2 + 3 * s
+  Z.rund(x - bb, y, bb, bh - 3 * s, 3 * s, fa)
+  Z.rund(x - bb + 2 * s, y + 2 * s, bb - 4 * s, bh - 7 * s, 2 * s, C.kachel)
+  Z.rechteck(x - bb / 2 - 4 * s, y - 3 * s, 8 * s, 3 * s, fa)
   local fh = (bh - 11 * s) * voll
-  if fh >= 1 then Z.rechteck(x - bb + 4 * s, kh / 2 + bh / 2 - 4 * s - fh, bb - 8 * s, fh, fa) end
-  return x - bb - 12 * s
+  if fh >= 1 then Z.rechteck(x - bb + 4 * s, y + bh - 7 * s - fh, bb - 8 * s, fh, fa) end
+  return x - bb
 end
 
--- Empfangsbalken, dann von rechts nach links Motor und eigene Schalter (bis zur Grenze zx + 60 * s)
-function Z.empfangUndPillen(w, L, x, kh, zx)
-  local C, s, v, c, T = Z.C, L.s, w.v, w.cfg, w.T
-  -- Empfangsbalken aus RSSI (0 … 100)
-  local stufen = 0
-  if v.rssi then
-    local r = v.rssi
-    stufen = (r >= 75 and 4) or (r >= 55 and 3) or (r >= 40 and 2) or (r > 0 and 1) or 0
-  end
+-- Empfangsbalken aus RSSI (0 … 100), 4 Stufen (Vorlage Glider kopf.lua); gibt die linke Kante zurück
+local function balken(L, v, x, mitte)
+  local C, s = Z.C, L.s
+  local r, st = v.rssi, 0
+  if r then st = (r >= 75 and 4) or (r >= 55 and 3) or (r >= 40 and 2) or (r > 0 and 1) or 0 end
   for i = 4, 1, -1 do
-    local h = (6 + 5 * i) * s
-    Z.rechteck(x - 7 * s, kh / 2 + 13 * s - h, 6 * s, h, i <= stufen and C.gruen or C.linie)
-    x = x - 9 * s
+    local h = (5 + 4 * i) * s
+    Z.rechteck(x - 6 * s, mitte + 11 * s - h, 5 * s, h, i <= st and C.gruen or C.rand)
+    x = x - 8 * s
   end
-  x = x - 8 * s
-  -- Turbinen-Pille (AUS grau, START blau, LÄUFT grün, ABSCHALTUNG rot) und eigene Schalter, von rechts nach links
-  local frei = x - (zx + 60 * s)
-  local p = w.pille or 1
-  local pt = ({ T.pAus, T.pStart, T.pLaeuft, T.pAbsch })[p]
-  local pf = C.statusF[p]
-  local b = pille(L, x, kh / 2, pt, pf, p == 2 or p == 3, frei)
-  x, frei = x - b - 6 * s, frei - b - 6 * s
-  for i = 2, 1, -1 do
-    if v["sw" .. i] then
-      local b2 = pille(L, x, kh / 2, tostring(c["sw" .. i .. "Name"] or ""), C.gruen, true, frei)
-      if b2 == 0 then break end
-      x, frei = x - b2 - 6 * s, frei - b2 - 6 * s
+  return x + 2 * s
+end
+
+-- «!» der Studio-Datei, rechte Kante x, Mitte ym
+local function ausruf(L, x, ym)
+  local C, r = Z.C, 9
+  lcd.color(C.orange)
+  lcd.drawFilledCircle(floor(x - r), floor(ym), r)
+  Z.text(L, x - r, ym, "!", 14, C.dunkel, CENTERED, nil, true)
+end
+
+-- Statusleiste und Meldezeile (0.10.0, Bauart 1, Code nach Glider Z.kopf): links Zustand, Turbine und bis zu zwei
+-- eigene Schalter als Pillen, rechts Modellname, Empfang und Seite, darunter Alarm, Warnung oder Hinweis.
+-- Kompaktansicht: schmale Leiste wie Glider (Laufzeit, Pillen, Empfang; Meldung ersetzt die Pillen).
+function Z.kopf(w, L)
+  if L.kompakt then return Z.leiste(w, L) end
+  local C, s, W, T, v = Z.C, L.s, L.W, w.T, w.v
+  local sb = L.kh
+  Z.rechteck(0, 0, W, sb, C.kachel)
+  local ph = max(22, floor(28 * s))
+  local py = floor((sb - ph) / 2)
+  local gr = ph * 0.92 / (1.25 * s)
+  local ab = max(4, floor(6 * s))
+  local x = 8 * s
+  local function pille(t, farbe, voll, mind, tf)
+    local b = max(mind or 0, Z.breite(L, t, gr) + ph * 0.8)
+    Z.pille(L, x, py, b, ph, t, farbe, voll, gr, tf)
+    x = x + b + ab
+  end
+  local zf = C[ZUSTAND_FARBE[w.zustand] or "grau"]
+  local voll = not (w.stufe == 2 and w.blink)        -- Alarm blinkt: gefüllt / nur Rand
+  pille(T[w.zustand] or "", zf, voll, 112 * s, C[ZUSTAND_SCHRIFT[w.zustand] or "grau"])
+  local p = w.pille or 1                             -- Turbine: AUS grau, START Akzent, LÄUFT grün, ABSCHALTUNG rot
+  pille(({ T.pAus, T.pStart, T.pLaeuft, T.pAbsch })[p], C.statusF[p], p == 2 or p == 3, nil, C.statusS[p])
+  local c = w.cfg
+  if not L.klein then
+    for i = 1, 2 do
+      local n = c["sw" .. i .. "Name"]
+      local a = v["sw" .. i]
+      if c["sw" .. i] and type(n) == "string" and n ~= "" and a ~= nil then pille(n, a and C.akzent or C.grau, a, nil, C.weiss) end
     end
   end
+
+  -- rechts (Aufbau wie Glider kopf.lua): ganz rechts der Seitenzähler, davor Senderakku und Empfangsbalken als Zeichen
+  -- (bleiben wie bis 0.9.0), dann Laufzeit und Modellname als Text; zu eng: zuerst der Modellname weg
+  local nr, n = zaehler(w)
+  local mitte = sb / 2
+  local xr = W - 10 * s
+  xr = xr - Z.text(L, xr, mitte, (L.klein and "" or (T["seite" .. w.seite] .. " ")) .. nr .. "/" .. n, 16, C.neben, RIGHT) - 14 * s
+  xr = senderakku(L, v, xr, mitte) - 14 * s
+  xr = balken(L, v, xr, mitte) - 14 * s
+  local a = w.akt
+  local zt = Z.zeit(a and a[2] or 0)
+  local rest = xr - x - 8 * s                       -- Platz rechts neben den Pillen
+  local zb = Z.text(L, xr, mitte, zt, 16, C.weiss, RIGHT, max(40, rest))
+  rest = rest - zb - 16 * s
+  if not L.klein and rest > 40 then Z.text(L, xr - zb - 16 * s, mitte, tostring(w.modell or w.name), 16, C.weiss, RIGHT, rest) end
+
+  local mt, mf, tf = meldung(w)
+  if mt then
+    Z.rund(L.gp, L.top, W - 2 * L.gp, L.mh, 8 * s, mf)
+    Z.text(L, W / 2, L.top + L.mh / 2, mt, 16, tf, CENTERED, W - 2 * L.gp - 16 * s)
+  end
 end
 
--- Studio-Hinweis (Lua-Studio-Format v1): ein Band unten, 24 Pixel hoch, dunkel, über den Plätzen; danach «!» oben
--- rechts bis zum nächsten Modellwechsel
+-- Schmale Leiste der Kompaktansicht (Vorlage Glider kompakt.lua, leiste): links Laufzeit, rechts Empfang, dazwischen
+-- Zustand und Turbine als Pillen; Alarm, Warnung oder Hinweis ersetzen die Pillen. Modell und Senderakku zeigt Ethos.
+function Z.leiste(w, L)
+  local C, s, W, T, v = Z.C, L.s, L.W, w.T, w.v
+  local sb = L.kh
+  Z.rechteck(0, 0, W, sb, C.kachel)
+  local x = 8 * s
+  local a = w.akt
+  local zt = Z.zeit(a and a[2] or 0)
+  Z.text(L, x, sb / 2, zt, 22, C.weiss, LEFT)
+  x = x + Z.breite(L, zt, 22) + 12 * s
+  local rt = v.rssi and ((L.klein and "" or (T.empfang .. " ")) .. string.format("%.0f %s", v.dbm and v.rssi - 120 or v.rssi, v.dbm and "dBm" or "dB")) or nil
+  local rb = 0
+  if rt then
+    rb = Z.breite(L, rt, 16)
+    Z.text(L, W - 8 * s, sb / 2, rt, 16, C.weiss, RIGHT)
+  end
+  local rest = W - 8 * s - rb - 12 * s                  -- rechte Kante für Pillen und Meldung
+  if w.sAusruf and not (w.sHinweis or w.sDauer) then           -- «!» der Studio-Datei links vom Empfang
+    ausruf(L, rest, sb / 2)
+    rest = rest - 24
+  end
+  local ph = max(18, floor(sb - 10 * s))
+  local py = floor((sb - ph) / 2)
+  local gr = ph * 0.92 / (1.25 * s)
+  local mt, mf, tf = meldung(w)
+  if mt and rest - x > 40 then
+    Z.rund(x, py, rest - x, ph, ph / 2, mf)
+    Z.text(L, x + (rest - x) / 2, sb / 2, mt, 16, tf, CENTERED, rest - x - 12 * s)
+    return
+  end
+  local ab = max(4, floor(6 * s))
+  local function pille(t, fb, voll, mind, tf2)
+    local b = max(mind or 0, Z.breite(L, t, gr) + ph * 0.8)
+    if x + b > rest then b = rest - x end
+    if b < ph * 1.5 then return end
+    Z.pille(L, x, py, b, ph, t, fb, voll, gr, tf2)
+    x = x + b + ab
+  end
+  local zf = C[ZUSTAND_FARBE[w.zustand] or "grau"]
+  pille(T[w.zustand] or "", zf, not (w.stufe == 2 and w.blink), 90 * s, C[ZUSTAND_SCHRIFT[w.zustand] or "grau"])
+  local p = w.pille or 1
+  pille(({ T.pAus, T.pStart, T.pLaeuft, T.pAbsch })[p], C.statusF[p], p == 2 or p == 3, nil, C.statusS[p])
+end
+
+-- «!» der Studio-Datei (bis zum nächsten Modellwechsel), sobald kein Studio-Hinweis mehr steht. Wie Glider:
+-- Vollbild rechts in der Meldezeile (nur wenn sie leer ist), kompakt in der Leiste links vom Empfang (Z.leiste).
 function Z.studioHinweis(w, L)
-  -- Der Text steht in der Kopfzeile (Z.kopf); hier nur das «!» oben rechts, wenn kein Text mehr steht
-  if not w.sAusruf or w.sHinweis or w.sDauer then return end
-  local C, W = Z.C, L.W
-  local r = 9
-  local ym = max(r + 2, floor(L.kh / 2))
-  lcd.color(C.orange)
-  lcd.drawFilledCircle(W - r - 3, ym, r)
-  Z.text(L, W - r - 3, ym, "!", 14, C.dunkel, CENTERED, nil, true)
-end
-
--- Kurzer blauer Hinweis unten über der Seite (3 s)
-function Z.hinweis(w, L)
-  if not w.hinweis then return end
-  local C, s, W, H = Z.C, L.s, L.W, L.H
-  local h = max(36 * s, 26)
-  local b = min(W - 16, Z.breite(L, w.hinweis, 16) + 40 * s)
-  Z.rund((W - b) / 2, H - h - 10 * s, b, h, 8 * s, C.blau)
-  Z.text(L, W / 2, H - h / 2 - 10 * s, w.hinweis, 16, C.dunkel, CENTERED, b - 16 * s, true)
+  if L.kompakt or not w.sAusruf or w.sHinweis or w.sDauer or meldung(w) then return end
+  ausruf(L, L.W - L.gp - 4, L.top + L.mh / 2)
 end
 
 -- Rückfragen: Titel, Zeile, Text Ja, Ziel Ja, Text Nein, Ziel Nein (Namen aus texte.lua)

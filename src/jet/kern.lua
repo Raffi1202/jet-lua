@@ -55,6 +55,23 @@ local function lade(datei)
   return f()
 end
 
+-- felder.lua während Häppchen und Schreibschritten behalten (Verzeichnis nicht in jedem Aufruf neu bauen)
+local FELDER = nil
+local FLUG_HAPPEN = 4          -- Läufe je wakeup (je ~170 Befehle)
+local function felderFuerSchritte()
+  if FELDER == nil then FELDER = lade("felder.lua") end
+  return FELDER
+end
+
+-- Laufliste ganz zerlegen (vor einer Änderung an der Liste, solange noch Rohtext da ist; selten)
+local function listeGanz(w)
+  if w.listeRoh then
+    local ok, F = pcall(felderFuerSchritte)
+    if ok then pcall(F.flugHappen, w, 99) end
+  end
+  w.listeRoh = nil
+end
+
 local function clamp(x, a, b)
   if x < a then return a end
   if x > b then return b end
@@ -741,6 +758,7 @@ local function laufEnde(w)
   w.akt = nil
   w.tB = 0
   if a == nil or a[1] == nil then return end
+  listeGanz(w)                                     -- sonst stimmt die Reihenfolge nicht
   local r = {}
   for i = 1, w.FLUG_N do r[i] = a[i] end
   local l = w.liste
@@ -754,6 +772,7 @@ local function laufLoeschen(w, nr)
   nr = gut(nr)
   if nr == nil then return false end
   nr = floor(nr)
+  listeGanz(w)                                     -- spätere Nummern rücken nach: dafür muss alles zerlegt sein
   local weg = false
   if w.akt and w.akt[1] == nr then
     w.akt, weg = nil, true
@@ -771,7 +790,7 @@ local function laufLoeschen(w, nr)
   if not weg then return false end
   w.dauer.laeufe = max(0, (w.dauer.laeufe or 0) - 1)
   for _, r in ipairs(w.liste) do
-    if r[1] and r[1] > nr then r[1] = r[1] - 1 end
+    if r[1] and r[1] > nr then r[1], r.txt = r[1] - 1, nil end
   end
   if w.akt and w.akt[1] and w.akt[1] > nr then w.akt[1] = w.akt[1] - 1 end
   w.dateiOffen, w.dateiJetzt = true, true
@@ -1082,7 +1101,7 @@ local function testStart(w)
   if not TEST or w.testFertig then return end
   w.testFertig = true
   if TEST.liste then
-    w.liste = {}
+    w.liste, w.listeRoh = {}, nil
     for i, r in ipairs(TEST.liste) do w.liste[i] = r end
     w.dauer.laeufe = TEST.laeufe or #TEST.liste
   end
@@ -1264,8 +1283,57 @@ local function designPruefen(w, now)
   end
 end
 
+-- Datei schreiben in Schritten (ein Schritt je wakeup): 1–3 je ein Drittel der Einstellungen, 4 Zähler und Läufe,
+-- 5 sicher speichern. Ein Fehler bricht ab und meldet ihn; eine Änderung während des Schreibens schreibt danach neu.
+local function schreibeDatei(w, now)
+  local s = w.schreibS or 1
+  if s == 1 then w.dateiOffen, w.dateiJetzt, w.tDatei = false, false, now end
+  if FELDER == nil and pcall(felderFuerSchritte) then  -- felder.lua laden ist ein eigener Schritt (Befehlsgrenze)
+    w.schreibS = s
+    return
+  end
+  local okF, F = pcall(felderFuerSchritte)
+  local ok, erfolg = okF, false
+  if okF and s <= 4 then
+    local z
+    ok, z = pcall(F.zeilen, w, s, w.schreibZ)
+    if ok then
+      w.schreibZ, w.schreibS = z, s + 1
+      return
+    end
+  elseif okF then
+    ok, erfolg = pcall(F.schreibeText, table.concat(w.schreibZ or {}, "\n") .. "\n")
+  end
+  w.schreibS, w.schreibZ = nil, nil
+  if ok and erfolg then
+    w.dateiFehler = nil
+    if w.fehler == "Datei schreiben" then w.fehler = nil end
+  else
+    if not w.dateiFehler then print(tostring(w.name) .. ": Fehler: Datei konnte nicht geschrieben werden") end
+    w.dateiFehler = true
+    w.fehler = "Datei schreiben"
+  end
+end
+
+-- 0.10.0: Studio-Ansicht der aktuellen Seite und Fenstergrösse, die noch nicht für paint vorbereitet ist (sonst nil).
+-- Vor dem ersten paint rechnet sie die Aufteilung selbst (w.L).
+local function ansichtWartet(w)
+  local A = w.seite == 1 and w.studio and STUDIO and w.studio.ansichten
+  if not A then return nil end
+  local L = w.L
+  if L == nil then
+    local W, H = lcd.getWindowSize()
+    L = Z.layout(W, H)
+    w.L = L
+  end
+  A = A[L.W .. "x" .. L.H]
+  if A and not A.bereit then return A end
+  return nil
+end
+
 function K.wecke(w)
   local now = os.clock()
+  local schwer = false   -- 0.10.0: in diesem Aufruf lief schon ein teurer Schritt (dann keine Ansicht vorbereiten)
   designPruefen(w, now)
   if w.tL == nil then w.tL, w.tE, w.tB = now - DT_LESEN, now - 3, now - 1 end
   local lesenJetzt = now - w.tL >= DT_LESEN
@@ -1276,6 +1344,7 @@ function K.wecke(w)
   if (not w.studioFertig or w.studio or w.infoOffen)
     and (not lesenJetzt or (w.gelesenZuletzt and now - (w.tStudio or -100) >= 1)) then
     w.tStudio = now
+    schwer = not w.studio          -- Datei laden ist teuer; der laufende Schritt bei geladener Datei nicht
     studioWecke(w, now)
     lesenJetzt, w.gelesenZuletzt = false, false
   end
@@ -1285,6 +1354,7 @@ function K.wecke(w)
     if dt < 0 or dt > 5 then dt = 0 end
     w.tL = now
     testStart(w)
+    local erst = not w.vorgabe                     -- erster Durchlauf nach read: lädt Status, Zeichnen und Seite
     if not w.vorgabe then
       w.vorgabe = true
       if not w.gelesen then schalterVorgabe(w) end
@@ -1304,20 +1374,31 @@ function K.wecke(w)
     if TEST and TEST.zustand then testZustand(w, now) end
     if w.hinweis and now >= w.hinweisBis then w.hinweis = nil end
     -- Datei schreiben: sofort nach einer Rückfrage, sonst frühestens 2 s nach dem letzten Schreiben
-    if w.dateiOffen and (w.dateiJetzt or now - (w.tDatei or -100) >= 2) then
-      w.dateiOffen, w.dateiJetzt, w.tDatei = false, false, now
-      local ok, F = pcall(lade, "felder.lua")
-      local okS, erfolg = false, false
-      if ok then okS, erfolg = pcall(F.schreibeDatei, w) end
-      if not (okS and erfolg) then
-        if not w.dateiFehler then print(tostring(w.name) .. ": Fehler: Datei konnte nicht geschrieben werden") end
-        w.dateiFehler = true
-        w.fehler = "Datei schreiben"
-      end
+    -- Häppchen der Laufliste, Schreibschritt und Sensorsuche nie im selben Aufruf (Befehlsgrenze, Muster Glider 0.9.2)
+    local frei = false
+    if erst then
+      schwer = true
+      -- nichts weiter in diesem Aufruf (Befehlsgrenze)
+    elseif w.listeRoh then
+      schwer = true
+      if FELDER ~= nil then pcall(FELDER.flugHappen, w, FLUG_HAPPEN)   -- felder.lua laden ist ein eigener Schritt
+      elseif not pcall(felderFuerSchritte) then w.listeRoh = nil end
+    elseif w.schreibS then
+      schwer = true
+      schreibeDatei(w, now)
+    elseif w.dateiOffen and (w.dateiJetzt or now - (w.tDatei or -100) >= 2) and not w.suche then
+      schwer = true
+      schreibeDatei(w, now)
+    else
+      frei = true
     end
+    if not (w.listeRoh or w.schreibS) then FELDER = nil end
     -- Sensorsuche in Schritten (Ethos begrenzt die Befehle je Aufruf): ein Schritt je wakeup, bis sie fertig ist.
     -- Erster Start ohne gespeicherte Einstellungen: automatisch, sobald Telemetrie da ist (alle 5 s, höchstens 10-mal).
-    if w.suche then
+    if w.suche and frei and Z and ansichtWartet(w) then
+      -- 0.10.0: zuerst die Studio-Ansicht vorbereiten (wenige Aufrufe), die Suche macht danach weiter
+    elseif w.suche and frei then
+      schwer = true
       if SUCHE == nil then
         local okL, f = pcall(lade, "suche.lua")
         SUCHE = okL and f or false
@@ -1358,6 +1439,13 @@ function K.wecke(w)
       collectgarbage()
       SEITE[w.seite] = lade("seite" .. w.seite .. ".lua")
     end
+    -- 0.10.0: Studio-Ansicht im wakeup vorbereiten (4 Plätze je Aufruf), nie zusammen mit Studio-Schritt, Häppchen,
+    -- Schreiben oder Suche (Befehlsgrenze); paint zeichnet sie erst, wenn sie bereit ist
+    local A = not schwer and Z and ansichtWartet(w)
+    if A then
+      if ANSICHT == nil then ANSICHT = lade("ansicht.lua")
+      else ANSICHT.vorbereiten(w, w.L, Z, A, STUDIO, 3) end
+    end
     w.blink = floor(now * 2) % 2 == 0
     lcd.invalidate()
   end
@@ -1389,13 +1477,12 @@ function K.zeichne(w)
   local S = SEITE[w.seite]
   local A = w.studio and w.seite == 1 and w.studio.ansichten[W .. "x" .. H]
   if A and STUDIO then                             -- Ansicht der Studio-Datei für genau diese Fenstergrösse
-    if ANSICHT == nil then ANSICHT = lade("ansicht.lua") end
-    ANSICHT.zeichne(w, L, Z, A, STUDIO)
+    -- 0.10.0: erst zeichnen, wenn das wakeup sie vorbereitet hat (bis dahin nur Hintergrund und Kopf, wenige Bilder)
+    if ANSICHT and A.bereit then ANSICHT.zeichne(w, L, Z, A, STUDIO) end
   elseif S then
     S.zeichne(w, L, Z)
   end
   Z.kopf(w, L)
-  Z.hinweis(w, L)
   Z.studioHinweis(w, L)
   if w.dialog then
     w.zielAb = w.nZiele + 1      -- bei offener Rückfrage zählen nur ihre eigenen Knöpfe
@@ -1433,7 +1520,7 @@ local function aktion(w, id, arg, now)
     w.wahl = arg
   elseif id == "loeschen" and w.wahl then
     w.dialog = "loeschen"
-  elseif id == "liste" and (#w.liste > 0 or (w.akt and w.akt[1])) then
+  elseif id == "liste" and (#w.liste > 0 or w.listeRoh or (w.akt and w.akt[1])) then
     w.dialog = "liste"
   elseif id == "ja_loeschen" then
     w.dialog = nil
@@ -1441,7 +1528,7 @@ local function aktion(w, id, arg, now)
     if laufLoeschen(w, nr) then hinweis(w, string.format(T.geloescht, tostring(floor(nr))), now) end
   elseif id == "ja_liste" then
     w.dialog = nil
-    w.liste, w.wahl, w.dauer.laeufe, w.oben = {}, nil, 0, 0
+    w.liste, w.listeRoh, w.wahl, w.dauer.laeufe, w.oben = {}, nil, nil, 0, 0
     if w.akt and w.akt[1] then w.akt, w.laufSperre = nil, true end
     hinweis(w, T.listeWeg, now)
     w.dateiOffen, w.dateiJetzt = true, true
@@ -1483,7 +1570,7 @@ end
 function K.eintraege(w)
   local e = {}
   if w.akt and w.akt[1] then e[1] = w.akt end
-  for i = #w.liste, 1, -1 do e[#e + 1] = w.liste[i] end
+  if not w.listeRoh then for i = #w.liste, 1, -1 do e[#e + 1] = w.liste[i] end end   -- wie seite3.lua (0.10.0)
   return e
 end
 
@@ -1602,9 +1689,18 @@ function K.lies(w)
   local d = w.dauer
   if not (gut(d.laeufe) and d.laeufe >= 0) then d.laeufe = 0 end
   d.laeufe = floor(d.laeufe)
+  w.schreibS, w.schreibZ = nil, nil               -- angefangenes Schreiben gilt nicht mehr
   if w.offen then                                  -- offener Lauf vom letzten Mal: abschliessen
-    w.liste[#w.liste + 1] = w.offen
-    while #w.liste > w.MAX_FLUEGE do table.remove(w.liste, 1) end
+    local roh = w.listeRoh
+    if roh then                                    -- Liste = liste + listeRoh: hinten an den Rohtext
+      roh[#roh + 1] = w.offen.txt
+      while #w.liste + #roh > w.MAX_FLUEGE do
+        if #w.liste > 0 then table.remove(w.liste, 1) else table.remove(roh, 1) end
+      end
+    else
+      w.liste[#w.liste + 1] = w.offen
+      while #w.liste > w.MAX_FLUEGE do table.remove(w.liste, 1) end
+    end
     w.offen = nil
     w.dateiOffen = true
   end
@@ -1622,6 +1718,16 @@ end
 function K.schreibe(w)
   local F = lade("felder.lua")
   F.schreibe(w)
+  -- Ethos speichert das Modell (Menü zu, Modellwechsel, Ausschalten): angefangenes Schreiben der Datei jetzt abschliessen
+  if w.dateiOffen or w.schreibS then
+    w.schreibS, w.schreibZ = nil, nil
+    w.dateiOffen, w.dateiJetzt = false, false
+    local ok, erfolg = pcall(F.schreibeDatei, w)
+    if ok and erfolg then
+      w.dateiFehler = nil
+      if w.fehler == "Datei schreiben" then w.fehler = nil end
+    end
+  end
 end
 
 return K

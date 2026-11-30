@@ -20,7 +20,7 @@ You reach the widget menu any time through Model › Screens › select the scre
 
 ## 4. Assign sensors
 
-- Switch on receiver and ECU so that telemetry runs. The first time, Jet looks for the sensors by itself; a short note in the accent colour «… sensors assigned automatically» appears at the bottom.
+- Switch on receiver and ECU so that telemetry runs. The first time, Jet looks for the sensors by itself; a short note in the accent colour «… sensors assigned automatically» appears in the message row.
 
 - Open the menu. At the top, **Detected** shows the manufacturer Jet recognised from the sensors, e.g. «JetCat». If it says «nothing yet», open the group **Manufacturer** and select it under **Manufacturer** yourself.
 
@@ -92,7 +92,7 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 | Turbine | Tank size | 0 ml | 0 to 50,000 ml in steps of 50. For fuel % from ml. 0 = not set. |
 | Turbine | ECU battery type | LiPo | LiPo, LiFe, Li-Ion, NiMH. Sets the arc empty–full and the default limits. |
 | Turbine | ECU battery cells | 2 S | 1 to 6 cells. |
-| Turbine | Idle from | 10000 U/min | 500 to 200,000 RPM. Without a status sensor: from here the turbine counts as «running», 2 s below = flameout. |
+| Turbine | Idle from | 10000 rpm | 500 to 200,000 rpm. Without a status sensor: from here the turbine counts as «running», 2 s below = flameout. |
 | Turbine | Run counts from | 30 s | 0 to 600 s. Shorter runs do not go into the list. |
 | Limits (0 = off) | EGT warn above / EGT alarm above | 720 / 750 °C | 0 to 1200 °C, step 5. |
 | Limits (0 = off) | Fuel warn below / Fuel alarm below | 30 / 20 % | 0 to 100 %. |
@@ -105,7 +105,7 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 | Alarm also with turbine off | EGT, Fuel, ECU battery, Receiver battery, RSSI, Altitude, Speed | on | Off: warning and alarm of this value stay silent while «Turbine off at» is off. Error codes and shutdown reasons always come. See chapter 6. |
 | Switches | Turbine off at | SF↑ | Switch position in which the turbine is off. Stopping in this position is intended, no alarm, unless the ECU reports an error code. |
 | Switches | Announce at | SG↓ | Switch position for the announcement. |
-| Switches | Switch 1 / Switch 2 | empty | Your own switches, shown in the header while they are on. |
+| Switches | Switch 1 / Switch 2 | empty | Your own switches as a pill in the status bar: filled when on, grey outline when off. |
 | Switches | Switch 1 name / Switch 2 name | STABI / FAHRWERK | At most 12 characters: letters, digits, space, dot, hyphen. |
 | Switches | Throttle channel | empty | Throttle channel, for the field «Throttle %» when no throttle sensor is assigned. |
 | Switches | Reverse throttle | off | For «throttle reverse» (full throttle = stick back): Jet shows 100 % − channel. Only the throttle channel; «Throttle %» from the ECU stays as the ECU reports it. From 0.7.1. |

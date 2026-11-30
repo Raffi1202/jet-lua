@@ -116,6 +116,7 @@ return function(w, F, fertig, suche, aktion, K)
     end
   end
 
+  local wahlCache = {}                           -- Auswahllisten einmal übersetzen (Tachos und Felder teilen sich eine)
   for _, g in ipairs(F.gruppen) do
     local panel = form.addExpansionPanel(tx(g[1]))
     pcall(panel.open, panel, false)
@@ -151,8 +152,16 @@ return function(w, F, fertig, suche, aktion, K)
       elseif art == "t" then
         if form.addTextField then form.addTextField(line, nil, get, set) end
       elseif art == "w" then
-        local wahl = {}
-        for i, a in ipairs(f[5]) do wahl[i] = { tx(a[1]), a[2] } end
+        local wahl = wahlCache[f[5]]
+        if wahl == nil then
+          wahl = {}
+          for i, a in ipairs(f[5]) do
+            local t = a[1]
+            if type(t) == "table" then t = t[sp] or t[1] end
+            wahl[i] = { t, a[2] }
+          end
+          wahlCache[f[5]] = wahl
+        end
         form.addChoiceField(line, nil, wahl, get, set)
       elseif art == "z" then
         local fe = form.addNumberField(line, nil, f[5], f[6], get, set)

@@ -186,14 +186,29 @@ M.DVER = 2
 
 -- Feld zu einem Namen (Verzeichnis einmal aufbauen: Ethos begrenzt die Befehle je Aufruf).
 local INDEX = nil
-function M.feld(name)
+local function index()
   if INDEX == nil then
     INDEX = {}
     for _, g in ipairs(M.gruppen) do
       for _, f in ipairs(g[2]) do INDEX[f[1]] = f end
     end
   end
-  return INDEX[name]
+  return INDEX
+end
+function M.feld(name)
+  return (INDEX or index())[name]
+end
+
+-- Erlaubte Werte einer Auswahl als Menge (einmal je Auswahlliste; Tachos und Felder teilen sich INHALT)
+local ERLAUBT = {}
+local function erlaubt(liste)
+  local e = ERLAUBT[liste]
+  if e == nil then
+    e = {}
+    for _, a in ipairs(liste) do e[a[2]] = true end
+    ERLAUBT[liste] = e
+  end
+  return e
 end
 
 -- Darf das Studio diese Einstellung setzen? (Lua-Studio-Format v1, studio/beschreibung.json): keine Quellen, keine
@@ -248,23 +263,23 @@ local function pruefe(f, v)
   elseif art == "t" then
     return M.eigen(v) or f[4]
   elseif art == "w" then
-    if type(v) == "number" then
-      for _, a in ipairs(f[5]) do
-        if a[2] == v then return v end
-      end
-    end
+    if type(v) == "number" and erlaubt(f[5])[v] then return v end
   end
   return f[4]
 end
 M.pruefe = pruefe
 
+local QUELLEN = nil          -- Namen der Quellen in Speicher-Reihenfolge (einmal je Laden von felder.lua)
 local function quellen()
-  local r = {}
-  for _, name in ipairs(M.folge) do
-    local f = M.feld(name)
-    if f and f[2] == "q" then r[#r + 1] = name end
+  if QUELLEN == nil then
+    local ix, r, n = INDEX or index(), {}, 0
+    for _, name in ipairs(M.folge) do
+      local f = ix[name]
+      if f and f[2] == "q" then n = n + 1 r[n] = name end
+    end
+    QUELLEN = r
   end
-  return r
+  return QUELLEN
 end
 M.quellen = quellen
 
@@ -313,12 +328,12 @@ end
 
 local function flug(d)
   local r, i = {}, 0
+  local n = M.FLUG_N
   for teil in (d .. ","):gmatch("([^,]*),") do
     i = i + 1
-    if i <= M.FLUG_N then
-      local x = tonumber(teil)
-      if x and x == x and x > -1e7 and x < 1e7 then r[i] = x end
-    end
+    if i > n then break end
+    local x = tonumber(teil)
+    if x and x > -1e7 and x < 1e7 then r[i] = x end   -- NaN fällt bei den Vergleichen durch
   end
   if r[1] and r[1] >= 1 then
     r[1] = math.floor(r[1])
@@ -329,7 +344,20 @@ end
 
 -- Einstellungen lesen. Gibt true zurück, wenn schon etwas gespeichert war (sonst läuft die automatische Suche).
 function M.lies(w)
-  local c = M.standard()
+  -- Werkwerte und Verzeichnis in einem Durchgang (Befehlsgrenze: read kann gleich nach create kommen)
+  local c, ix = {}, INDEX
+  if ix == nil then
+    ix = {}
+    for _, g in ipairs(M.gruppen) do
+      for _, f in ipairs(g[2]) do
+        ix[f[1]] = f
+        if f[2] ~= "q" then c[f[1]] = f[4] end
+      end
+    end
+    INDEX = ix
+  else
+    c = M.standard()
+  end
   w.cfg = c
   w.studioWahl = ""
   local gefunden = false
@@ -359,8 +387,12 @@ function M.lies(w)
     end
   end
   -- Zahlen, dauerhafte Werte und Läufe aus der Datei
-  local text = liesDatei(M.datei())
-  w.dauer, w.liste, w.offen = {}, {}, nil
+  -- Sicheres Speichern: fehlt die Datei (Strom weg zwischen Löschen und Umbenennen), gilt die .neu
+  local ziel = M.datei()
+  local text = liesDatei(ziel) or liesDatei(ziel .. ".neu")
+  -- Läufe nur als Rohtext merken; zerlegt werden sie in Häppchen im wakeup (M.flugHappen)
+  local roh, nRoh = {}, 0
+  w.dauer, w.liste, w.offen, w.listeRoh = {}, {}, nil, nil
   if text then
     gefunden = true
     local dver = tonumber(text:match("dver%s*=%s*(%d+)") or "")
@@ -370,28 +402,36 @@ function M.lies(w)
         text = text:gsub("rxW%s*=%s*740", "rxW=0"):gsub("rxA%s*=%s*700", "rxA=0")   -- alte Werkgrenzen RX-Akku: jetzt aus
       end
     end
+    local dauer = w.dauer
     for z in text:gmatch("[^\r\n]+") do
       local k, v = z:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
-      if k == "f" then
-        local r = flug(v)
-        if r and #w.liste < MAX_FLUEGE then w.liste[#w.liste + 1] = r end
+      local f = k and ix[k]
+      if f then                                    -- Prüfung wie pruefe(), hier eingebettet (Befehlsgrenze)
+        local art = f[2]
+        if art == "b" then
+          c[k] = v == "1"
+        elseif art == "z" then
+          local x = tonumber(v)
+          if x and x == x and x >= f[5] and x <= f[6] then c[k] = math.floor(x) else c[k] = f[4] end
+        elseif art == "w" then
+          local x = tonumber(v)
+          if x and erlaubt(f[5])[x] then c[k] = x else c[k] = f[4] end
+        elseif art == "t" then
+          c[k] = M.eigen(v) or f[4]
+        end
+      elseif k == "f" then
+        -- gültige Laufnummer (>= 1) schon hier, damit die Zahl der Läufe stimmt; der Rest wird später geprüft
+        if nRoh < MAX_FLUEGE and v:find("^%+?0*[1-9]") then nRoh = nRoh + 1 roh[nRoh] = v end
       elseif k == "a" then
         w.offen = flug(v)
+        if w.offen then w.offen.txt = v end
       elseif k and k:sub(1, 2) == "d_" then
         local x = tonumber(v)
-        if x and x == x and x > -1e7 and x < 1e7 then w.dauer[k:sub(3)] = x end
-      elseif k then
-        local f = M.feld(k)
-        if f and f[2] == "b" then
-          c[k] = pruefe(f, v == "1")
-        elseif f and f[2] == "t" then
-          c[k] = pruefe(f, v)
-        elseif f and (f[2] == "z" or f[2] == "w") then
-          c[k] = pruefe(f, tonumber(v))
-        end
+        if x and x == x and x > -1e7 and x < 1e7 then dauer[k:sub(3)] = x end
       end
     end
   end
+  if nRoh > 0 then w.listeRoh = roh end
   return gefunden
 end
 
@@ -409,36 +449,101 @@ function M.schreibe(w)
   pcall(storage.write, "ende", M.FORMAT)
 end
 
--- Zahlen, dauerhafte Werte und Läufe in die Datei. Gibt true zurück, wenn geschrieben.
-function M.schreibeDatei(w)
-  local c = w.cfg
-  local z = { "# " .. tostring(w.name) .. ": Einstellungen, Zähler und Läufe dieses Modells", "dver=" .. M.DVER }
-  for _, name in ipairs(M.folge) do
-    local f = M.feld(name)
-    local v = c[name]
-    if f and f[2] == "b" then
-      z[#z + 1] = name .. "=" .. (v and "1" or "0")
-    elseif f and f[2] == "t" then
-      local e = M.eigen(v)
-      if e then z[#z + 1] = name .. "=" .. e end
-    elseif f and f[2] ~= "q" and type(v) == "number" then
-      z[#z + 1] = name .. "=" .. string.format("%d", math.floor(v))
+-- Läufe aus dem Rohtext (M.lies) in Häppchen zerlegen: n Läufe je Aufruf, angehängt an w.liste. Solange w.listeRoh
+-- da ist, gilt überall «Laufliste = w.liste + w.listeRoh». Ist alles zerlegt, wird w.listeRoh nil.
+function M.flugHappen(w, n)
+  local roh, l = w.listeRoh, w.liste
+  if not roh then return end
+  local nl = #l
+  for _ = 1, n do
+    local v = table.remove(roh, 1)
+    if v == nil then break end
+    local r = flug(v)
+    if r and nl < MAX_FLUEGE then
+      r.txt = v                                    -- fertiger Lauf: Text fürs Schreiben gleich behalten
+      nl = nl + 1
+      l[nl] = r
     end
+  end
+  if #roh == 0 then w.listeRoh = nil end
+end
+
+-- Zeilen der Datei in Schritten (Befehlsgrenze je Aufruf): teil 1–3 je ein Drittel der Einstellungen (in M.folge),
+-- teil 4 Zähler, Läufe (w.liste, dann der noch nicht zerlegte Rohtext) und offener Lauf. Gibt die Zeilen zurück.
+local DRITTEL = math.ceil(#M.folge / 3)
+function M.zeilen(w, teil, z)
+  if z == nil then
+    z = { "# " .. tostring(w.name) .. ": Einstellungen, Zähler und Läufe dieses Modells", "dver=" .. M.DVER }
+  end
+  local n = #z
+  if teil <= 3 then
+    local c, ix, folge = w.cfg, INDEX or index(), M.folge
+    for i = (teil - 1) * DRITTEL + 1, math.min(teil * DRITTEL, #folge) do
+      local name = folge[i]
+      local f, v = ix[name], c[name]
+      local art = f and f[2]
+      if art == "b" then
+        n = n + 1
+        z[n] = name .. (v and "=1" or "=0")
+      elseif art == "t" then
+        local e = M.eigen(v)
+        if e then n = n + 1 z[n] = name .. "=" .. e end
+      elseif art and art ~= "q" and type(v) == "number" then
+        n = n + 1
+        z[n] = name .. "=" .. string.format("%d", math.floor(v))
+      end
+    end
+    return z
   end
   local namen = {}
   for k, x in pairs(w.dauer or {}) do
     if type(k) == "string" and type(x) == "number" and x == x then namen[#namen + 1] = k end
   end
   table.sort(namen)
-  for _, k in ipairs(namen) do z[#z + 1] = "d_" .. k .. "=" .. string.format("%.2f", w.dauer[k]) end
-  for _, r in ipairs(w.liste or {}) do z[#z + 1] = "f=" .. zeile(r) end
-  if w.akt and w.akt[1] then z[#z + 1] = "a=" .. zeile(w.akt) end      -- offener Lauf geht beim Ausschalten nicht verloren
+  for _, k in ipairs(namen) do n = n + 1 z[n] = "d_" .. k .. "=" .. string.format("%.2f", w.dauer[k]) end
+  for _, r in ipairs(w.liste or {}) do
+    local t = r.txt
+    if t == nil then t = zeile(r) r.txt = t end    -- fertige Läufe ändern sich nicht mehr (Löschen setzt txt zurück)
+    n = n + 1
+    z[n] = "f=" .. t
+  end
+  for _, t in ipairs(w.listeRoh or {}) do n = n + 1 z[n] = "f=" .. t end
+  if w.akt and w.akt[1] then n = n + 1 z[n] = "a=" .. zeile(w.akt) end   -- offener Lauf geht beim Ausschalten nicht verloren
+  return z
+end
+
+-- Sicher speichern: erst <datei>.neu, dann die alte Datei löschen und umbenennen. Erfolg, wenn sich das Ziel öffnen
+-- lässt (der Rückgabewert von os.rename ist am Sender unsicher). Beim Lesen gilt die .neu, wenn das Ziel fehlt.
+function M.schreibeText(text)
   if os and os.mkdir then pcall(os.mkdir, "daten") end
-  local ok, f = pcall(io.open, M.datei(), "w")
+  local ziel = M.datei()
+  local neu = ziel .. ".neu"
+  local ok, f = pcall(io.open, neu, "w")
   if not ok or not f then return false end
-  local okw = pcall(f.write, f, table.concat(z, "\n") .. "\n")
+  local okw = pcall(f.write, f, text)
   pcall(f.close, f)
-  return okw
+  if not okw then
+    pcall(os.remove, neu)
+    return false
+  end
+  local okz, g0 = pcall(io.open, ziel, "r")        -- nur entfernen, was da ist (sonst f_unlink-Meldung im Protokoll)
+  if okz and g0 then pcall(g0.close, g0); pcall(os.remove, ziel) end
+  pcall(os.rename, neu, ziel)
+  local okO, g = pcall(io.open, ziel, "r")
+  if okO and g then
+    pcall(g.close, g)
+    return true
+  end
+  return false
+end
+
+-- Zahlen, dauerhafte Werte und Läufe in die Datei, alles in einem Aufruf (Tests). Gibt true zurück, wenn geschrieben.
+function M.schreibeDatei(w)
+  local z = M.zeilen(w, 1)
+  M.zeilen(w, 2, z)
+  M.zeilen(w, 3, z)
+  M.zeilen(w, 4, z)
+  return M.schreibeText(table.concat(z, "\n") .. "\n")
 end
 
 return M

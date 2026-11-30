@@ -36,23 +36,13 @@ Deutsch und Englisch.
   je Wert abwählbar: «Alarm auch bei Turbine aus»). Ohne
   diese Datei läuft alles wie bisher.
 
-> **Stand 0.3.1:** Sendertest an der X18RS bestanden (0.1.5/0.1.6 ohne Studio-Datei, 0.2.1 mit Studio-Datei: geladen,
-> volle Ansicht mit 16 Plätzen flüssig, Sensor-Plätze mit Werten, Abschaltung mit Grund, kaputte Datei → Standard;
-> simulierte JetCat-Telemetrie). 0.2.2 ändert nur die Doku.
-> **Seit 0.6.0 zeigt Jet keine Symbole mehr** (Entscheid 22.11.2026: weniger Speicher und Rechenzeit). Symbole in älteren Studio-Dateien werden still überlesen, Schmuck (Linien, Rahmen, Texte) bleibt.
->
-> 0.3.0 (Studio-Format 2 mit Symbolen) hat den Sendertest an der X18RS bestanden (Symbole, fette Einheiten, flüssig, kein
-> «Max instructions», Abschaltung −10, EGT-Alarm 780 °C); noch offen: Belastung mit sehr vielen Symbolen und Schmuck,
-> fehlendes Symbolbild. 0.3.1 ändert nur die Doku.
-> **0.4.0 (Vorabversion, nur im Simulator):** «Alarm auch bei Turbine aus» je Wert, Warnung bei widersprüchlichen
-> Quellen (ECU-Rahmen gegen Sensor), Speicher nach dem Modellwechsel frei (im Simulator 145 KB → 5 KB). Sendertest folgt.
-> Mit einer echten Turbinen-ECU noch nie getestet.
+> Der Verlauf der Versionen und Sendertests steht im Wiki unter «Versionen». Mit einer echten Turbinen-ECU noch nie getestet.
 
 Öffentliche Vorabversion (public beta). Nutzung auf eigene Verantwortung. Lizenz: GPL-3.0, siehe unten.
 
 ## Schnellstart in 5 Schritten
 
-1. `Jet-0.9.0.zip` aus dem neusten **Release** herunterladen (rechts auf der Repo-Seite unter «Releases»).
+1. `Jet-0.10.0.zip` aus dem neusten **Release** herunterladen (rechts auf der Repo-Seite unter «Releases»).
 2. Sender per USB anschliessen, am Sender **Ethos Suite** wählen, am Computer die **FrSky Suite** öffnen.
 3. Suite › **Lua-Bibliothek** › **Von lokaler ZIP installieren** › die ZIP wählen. Danach den Sender neu starten.
 4. Modell › Bildschirme › **+** › Layout **Vollbild** (oder mit Leisten) › ins Feld tippen › Widget **Jet**.
@@ -73,7 +63,7 @@ Ohne Suite geht es auch per USB-Speicher bzw. SD-Karte (Anleitung Kapitel 2).
 | Versionen | [`CHANGELOG.md`](CHANGELOG.md) |
 | Texte der Sprachansagen | [`docs/Sprachansagen.md`](docs/Sprachansagen.md) |
 
-## Sender und Stand der Erprobung (Version 0.9.0, 30.11.2026)
+## Sender und Stand der Erprobung (Version 0.10.0, 30.11.2026)
 
 | Display | Sender | Stand |
 |---|---|---|

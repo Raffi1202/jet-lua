@@ -8,10 +8,10 @@
 
 | Nr. | Feld (Ort) | Was es zeigt |
 |---|---|---|
-| 1 | Modellname (Kopfzeile links) | Name des Modells im Sender. Die Kopfzeile wird orange bei einer Warnung und rot bei einem Alarm oder einer Abschaltung. Ab 0.9.0 steht dann anstelle des Modellnamens der Grund im Klartext (z. B. «EGT HOCH», «KRAFTSTOFF TIEF», bei einer Abschaltung deren Grund), und die betroffene Kachel ist rot umrandet. |
-| 2 | Laufzeit (Kopfzeile Mitte) | Dauer des laufenden Laufs in Minuten:Sekunden. Sie läuft, solange die Turbine dreht. |
-| 3 | Turbinen-Pille (Kopfzeile rechts) | Zustand der Turbine: AUS grau, START in der Akzentfarbe, LÄUFT grün, ABSCHALTUNG rot. Links davon erscheinen deine eigenen Schalter als grüne Pille, solange sie eingeschaltet sind (z. B. «STABI», «FAHRWERK»). |
-| 4 | Balken, Akkusymbol (ganz rechts) | Empfangsstärke (RSSI) in vier Stufen und der Akku des Senders. |
+| 1 | Pillen (Statusleiste links) | Zustand: OK grün, WARNUNG orange, ALARM rot (blinkt), KEINE DATEN grau. Daneben die Turbinen-Pille: AUS grau, START in der Akzentfarbe, LÄUFT grün, ABSCHALTUNG rot. Dahinter deine eigenen Schalter als Pille, eingeschaltet gefüllt in der Akzentfarbe, ausgeschaltet grau umrandet (z. B. «STABI», «FAHRWERK»; nicht auf 480 × 320). |
+| 2 | Modellname, Laufzeit (Statusleiste rechts) | Name des Modells im Sender und die Dauer des laufenden Laufs in Minuten:Sekunden (sie läuft, solange die Turbine dreht). Wird es eng, fällt zuerst der Modellname weg. |
+| 3 | Meldezeile (unter der Statusleiste) | Erscheint nur bei Bedarf: rot bei einem Alarm oder einer Abschaltung, orange bei einer Warnung, jeweils mit dem Grund im Klartext (z. B. «EGT HOCH», «KRAFTSTOFF TIEF», bei einer Abschaltung deren Grund); die betroffene Kachel ist rot umrandet. Sonst zeigt sie kurze Hinweise in der Akzentfarbe und Hinweise zur Studio-Datei. |
+| 4 | Balken, Akkusymbol, Seitenzähler (ganz rechts) | Empfangsstärke (RSSI) in vier Stufen, der Akku des Senders und die Seite, z. B. «Turbine 1/3». Seite 2 (Turbinen) gibt es nur bei mehr als einer Turbine. |
 | 5 | DREHZAHL (Tacho 1) | Drehzahl in U/min. Der Bogen reicht bis zur höchsten Soll- oder Ist-Drehzahl in diesem Lauf (beginnt bei jedem Start neu) (oder bis «Tacho Drehzahl bis»). Darunter grau SOLL (nur JetCat) oder MAX. |
 | 6 | EGT (Tacho 2) | Abgastemperatur in °C, Bogen 350–800 °C. Darunter MAX = höchster Wert in diesem Lauf (beginnt bei jedem Start neu). |
 | 7 | KRAFTSTOFF (Tacho 3) | Rest in %, darunter Rest in ml. Der %-Wert kommt von der ECU; fehlt er, rechnet Jet aus ml und Tankgrösse. |
@@ -33,7 +33,7 @@ Ein kurzer grauer Strich statt einer Zahl heisst: Dieser Wert kommt gerade nicht
 
 ### Kompaktansicht
 
-Wählst du das Layout mit Kopf- und Fussleiste (Kapitel 3), merkt Jet das selbst und zeigt eine kompakte Ansicht: oben eine schmale Leiste mit Laufzeit, Pillen und Empfang (Modellname und Senderakku stehen in der Ethos-Kopfzeile), darunter die vier Tachos und acht Felder: STATUS, Feld 1 bis 6 und LÄUFE. Antippen von LÄUFE öffnet die Flugliste. Alles andere geht wie im Vollbild.
+Wählst du das Layout mit Kopf- und Fussleiste (Kapitel 3), merkt Jet das selbst und zeigt eine kompakte Ansicht: oben eine schmale Leiste wie bei Glider: links die Laufzeit, dann die Pillen Zustand und Turbine, rechts der Empfang (Modellname und Senderakku stehen in der Ethos-Kopfzeile). Warnung, Alarm und Hinweise stehen in dieser Leiste anstelle der Pillen, darunter die vier Tachos und acht Felder: STATUS, Feld 1 bis 6 und LÄUFE. Antippen von LÄUFE öffnet die Flugliste. Alles andere geht wie im Vollbild.
 
 ![Kompaktansicht](../../docs/bilder-simulator/Jet%20-%20Sim%20784x316%2033%20Kompakt%20Normal.png)
 
@@ -71,9 +71,9 @@ Wische nach links (bei mehreren Turbinen zweimal) oder tippe auf «n Läufe». R
 
 ![Flugliste](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2025%20Flugliste.png)
 
-- Einen Lauf löschen: Lauf antippen, **LAUF n LÖSCHEN**, dann **JA, LÖSCHEN**. Unten erscheint «Lauf n gelöscht». Die späteren Nummern rücken nach.
+- Einen Lauf löschen: Lauf antippen, **LAUF n LÖSCHEN**, dann **JA, LÖSCHEN**. In der Meldezeile erscheint «Lauf n gelöscht». Die späteren Nummern rücken nach.
 
-- Alle Läufe löschen: **LISTE LÖSCHEN**, dann **JA, LÖSCHEN**. Unten erscheint «Flugliste gelöscht». Der Zähler beginnt wieder bei 1.
+- Alle Läufe löschen: **LISTE LÖSCHEN**, dann **JA, LÖSCHEN**. In der Meldezeile erscheint «Flugliste gelöscht». Der Zähler beginnt wieder bei 1.
 
 - Mit **ABBRECHEN** bleibt alles, wie es ist.
 
@@ -83,7 +83,7 @@ Die Liste behält die letzten 20 Läufe und bleibt beim Ausschalten erhalten. Ei
 
 ### Lauf von Hand beenden
 
-Im Menü oben bei **Lauf beenden** auf **Beenden** tippen. Es erscheint «Lauf beenden?» mit «Er kommt in die Flugliste.». **JA, BEENDEN** beendet ihn, unten erscheint «Lauf beendet». Ein neuer Lauf beginnt erst, wenn die Turbine einmal gestanden hat.
+Im Menü oben bei **Lauf beenden** auf **Beenden** tippen. Es erscheint «Lauf beenden?» mit «Er kommt in die Flugliste.». **JA, BEENDEN** beendet ihn, in der Meldezeile erscheint «Lauf beendet». Ein neuer Lauf beginnt erst, wenn die Turbine einmal gestanden hat.
 
 ### Ansage auf Schalter
 

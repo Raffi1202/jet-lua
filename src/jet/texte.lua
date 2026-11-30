@@ -4,6 +4,9 @@
 -- Meldungen im Protokoll (print) bleiben deutsch.
 local TEXT = {
   -- Turbinen-Pille
+  -- Kopfzeile (0.10.0, wie Glider): Zustand, Empfang, Seitennamen vor dem Seitenzähler
+  ok = { "OK", "OK" }, warnung = { "WARNUNG", "WARNING" }, alarm = { "ALARM", "ALARM" }, keine = { "KEINE DATEN", "NO DATA" },
+  empfang = { "Empfang", "Link" }, seite1 = { "Turbine", "Turbine" }, seite2 = { "Turbinen", "Turbines" }, seite3 = { "Läufe", "Runs" },
   pAus = { "AUS", "OFF" }, pStart = { "START", "START" }, pLaeuft = { "LÄUFT", "RUNNING" }, pAbsch = { "ABSCHALTUNG", "SHUTDOWN" },
   -- Titel der Tachos und Felder (lang, kurz für 480 x 320 und kompakt)
   t1 = { "DREHZAHL", "RPM" }, t2 = { "EGT", "EGT" }, t3 = { "KRAFTSTOFF", "FUEL" }, t3k = { "KRAFTST.", "FUEL" },
@@ -33,7 +36,7 @@ local TEXT = {
   dSpeed = { "Speed Max", "Speed Max" }, dEcu = { "ECU-Akku Min", "ECU batt Min" }, dEnde = { "Ende", "End" },
   dTurbinen = { "Turbinen", "Turbines" },
   eSf = { "SF aus", "SF off" }, eNormal = { "normal", "normal" }, eAbsch = { "Abschaltung", "Shutdown" },
-  keineLaeufe = { "Noch keine Läufe", "No runs yet" }, antippen = { "Lauf in der Liste antippen", "Tap a run in the list" },
+  keineLaeufe = { "Noch keine Läufe", "No runs yet" }, laedt = { "Läufe werden geladen …", "Loading runs …" }, antippen = { "Lauf in der Liste antippen", "Tap a run in the list" },
   zurueck = { "< ZURÜCK", "< BACK" }, laufLoeschen = { "LAUF %s LÖSCHEN", "DELETE RUN %s" },
   laufLoeschen0 = { "LAUF LÖSCHEN", "DELETE RUN" }, listeLoeschen = { "LISTE LÖSCHEN", "CLEAR LIST" },
   -- Hinweise (%s = Anzahl)

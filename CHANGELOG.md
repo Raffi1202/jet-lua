@@ -4,6 +4,15 @@ The version number is in `src/jet/main.lua` (`local VERSION`). It is the same in
 here. The top section appears as release note in the FrSky Suite. From 0.4.0 on the changelog is in English;
 **older entries in German**.
 
+## 0.10.0 (2026-11-30)
+
+- Header as in Glider (same in all our Luas): status bar with pills on the left (state OK / WARNING / ALARM / NO DATA, turbine OFF / START / RUNNING / SHUTDOWN, own switches: filled when on, grey outline when off), on the right model name, run time, signal bars, radio battery and the page counter with the page name («Turbine 1/3»; page 2 only with more than one turbine).
+- Warning and alarm in their own message row below the status bar (orange or red, reason in plain text, e.g. «EGT HOCH») instead of a coloured header. Short hints and Studio file hints appear in the same row instead of at the bottom.
+- Compact view: narrow bar as in Glider (run time, pills, signal); warning, alarm and hints replace the pills.
+- Loading and saving in small steps (as Glider 0.9.2): runs are read as text and split over the next wakeups, the file is written in steps and saved safely (written as «.neu» first, then renamed). Right after loading, the run list shows «Loading runs …» for about a second.
+- Every call stays below 10,000 Lua instructions in the worst case (full Studio file, 4 turbines, full run list; measured: read 5,581, wakeup 7,165, paint 9,702, configure 7,769, write 3,031). The Studio view is prepared in the wakeup before it is first drawn.
+- Storage unchanged: settings, counters and runs from 0.9.0 are kept.
+
 ## 0.9.0 (2026-11-30)
 
 - Uniform look of all our Luas: colours as in Ethos 26.2 (dark: page 16,16,16, tiles 24,32,41; light: page 238,238,246, tiles 213,214,213).

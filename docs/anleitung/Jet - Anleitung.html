@@ -47,7 +47,7 @@
 <body>
 
 <h1>Jet</h1>
-<div class="unter">Anzeige für Turbinen · Anleitung · Version 0.9.0 · Stand 30.11.2026</div>
+<div class="unter">Anzeige für Turbinen · Anleitung · Version 0.10.0 · Stand 30.11.2026</div>
 
 <div class="bild schmal">
   <img src="../bilder-simulator/Jet - Sim 800x480 04 Normal.png" alt="Jet auf dem Sender">
@@ -59,7 +59,7 @@ Schub, Höhe, Geschwindigkeit und Empfang. Sie überwacht die Werte in zwei Stuf
 sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
 
 <div class="kasten">
-  <b>Bilder:</b> Die Bilder in dieser Anleitung zeigen noch das Aussehen vor 0.9.0 (Farben und Beschriftungen, siehe Kapitel «Design»). <b>Stand der Erprobung:</b> Mit dem Zufallstest und im Ethos-Simulator 26.2 (X18RS) geprüft: Vollbild 800 × 480 direkt,
+  <b>Bilder:</b> Die Bilder in dieser Anleitung zeigen noch das Aussehen vor 0.9.0 (Farben und Beschriftungen, siehe Kapitel «Design») und die Kopfzeile vor 0.10.0 (heute Statusleiste und Meldezeile, siehe Kapitel 5). <b>Stand der Erprobung:</b> Mit dem Zufallstest und im Ethos-Simulator 26.2 (X18RS) geprüft: Vollbild 800 × 480 direkt,
   640 × 360, 480 × 320 und 480 × 272 sowie die Kompaktansicht 784 × 316, 630 × 258 und 472 × 210 nachgestellt.
   Sendertest an einer echten X18RS mit simulierter JetCat-Telemetrie bestanden (Version 0.1.5, Code gleich in 0.1.6: Anzeige, Status, Abschaltung mit Grund bei SF «ein» und «aus», EGT-Alarm, Ansagen «Turbine aus», «Flammabriss», «Turbine läuft», «EGT hoch»). Noch nicht am Sender: Ansageschalter mit mehreren Teilen, englische Ansagen, Vibration, Turbine 2–4, Xicoy und SportECU. <b>Noch nie</b> mit einer echten Turbinen-ECU getestet, nur mit simulierter
   Telemetrie. Die Installation über die FrSky Suite ist noch nicht ausprobiert.<br>
@@ -80,7 +80,7 @@ sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
   <li>Am Modell die Sensoren schon gesucht (Modell › Telemetrie › Sensoren suchen).</li>
   <li>Die Grösse deines Tanks in ml, die Art und Zellenzahl deines ECU-Akkus.</li>
   <li>Einen Computer mit der FrSky Suite und ein USB-Kabel.</li>
-  <li>Die Datei <code>Jet-0.9.0.zip</code>. Sie liegt neben dieser Anleitung in <code>Jet-0.9.0-share.zip</code>. Entpacke nur die äussere ZIP, die innere nicht.</li>
+  <li>Die Datei <code>Jet-0.10.0.zip</code>. Sie liegt neben dieser Anleitung in <code>Jet-0.10.0-share.zip</code>. Entpacke nur die äussere ZIP, die innere nicht.</li>
 </ul>
 
 <h2>2. Installieren</h2>
@@ -89,7 +89,7 @@ sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
   <li>Am Sender erscheint eine Auswahl. Wähle <b>Ethos Suite</b>.</li>
   <li>Öffne am Computer die <b>FrSky Suite</b>. Der Sender wird oben angezeigt.</li>
   <li>Klicke auf <b>Lua-Bibliothek</b>, dann auf <b>Von lokaler ZIP installieren</b>.</li>
-  <li>Wähle die Datei <code>Jet-0.9.0.zip</code>. Die Suite kopiert alles an den richtigen Ort.</li>
+  <li>Wähle die Datei <code>Jet-0.10.0.zip</code>. Die Suite kopiert alles an den richtigen Ort.</li>
   <li>Ziehe das Kabel ab und starte den Sender neu.</li>
 </ol>
 <p class="klein">Ohne Suite: Sender als «USB-Speicher» anschliessen und den Ordner <code>jet</code> aus der ZIP in den
@@ -111,7 +111,7 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
 
 <h2>4. Sensoren zuweisen</h2>
 <ol>
-  <li>Schalte Empfänger und ECU ein, damit die Telemetrie läuft. Beim ersten Mal sucht Jet die Sensoren selbst; unten erscheint kurz in der Akzentfarbe
+  <li>Schalte Empfänger und ECU ein, damit die Telemetrie läuft. Beim ersten Mal sucht Jet die Sensoren selbst; in der Meldezeile erscheint kurz in der Akzentfarbe
   «… Sensoren automatisch zugewiesen».</li>
   <li>Öffne das Menü. Oben steht bei <b>Erkannt</b> der Hersteller, den Jet an den Sensoren erkannt hat, z. B. «JetCat».
   Steht dort «noch nichts», öffne die Gruppe <b>Hersteller</b> und wähle ihn bei <b>Hersteller</b> selbst.</li>
@@ -169,10 +169,10 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
 </div>
 <table>
   <tr><th style="width:9mm">Nr.</th><th>Feld (Ort)</th><th>Was es zeigt</th></tr>
-  <tr><td>1</td><td>Modellname (Kopfzeile links)</td><td>Name des Modells im Sender. Die Kopfzeile wird <span class="orange">orange</span> bei einer Warnung und <span class="rot">rot</span> bei einem Alarm oder einer Abschaltung. Ab 0.9.0 steht dann anstelle des Modellnamens der Grund im Klartext (z. B. «EGT HOCH», «KRAFTSTOFF TIEF», bei einer Abschaltung deren Grund), und die betroffene Kachel ist rot umrandet.</td></tr>
-  <tr><td>2</td><td>Laufzeit (Kopfzeile Mitte)</td><td>Dauer des laufenden Laufs in Minuten:Sekunden. Sie läuft, solange die Turbine dreht.</td></tr>
-  <tr><td>3</td><td>Turbinen-Pille (Kopfzeile rechts)</td><td>Zustand der Turbine: AUS grau, START in der Akzentfarbe, LÄUFT grün, ABSCHALTUNG rot. Links davon erscheinen deine eigenen Schalter als grüne Pille, solange sie eingeschaltet sind (z. B. «STABI», «FAHRWERK»).</td></tr>
-  <tr><td>4</td><td>Balken, Akkusymbol (ganz rechts)</td><td>Empfangsstärke (RSSI) in vier Stufen und der Akku des Senders.</td></tr>
+  <tr><td>1</td><td>Pillen (Statusleiste links)</td><td>Zustand: OK grün, WARNUNG orange, ALARM rot (blinkt), KEINE DATEN grau. Daneben die Turbinen-Pille: AUS grau, START in der Akzentfarbe, LÄUFT grün, ABSCHALTUNG rot. Dahinter deine eigenen Schalter als Pille, eingeschaltet gefüllt in der Akzentfarbe, ausgeschaltet grau umrandet (z. B. «STABI», «FAHRWERK»; nicht auf 480 × 320).</td></tr>
+  <tr><td>2</td><td>Modellname, Laufzeit (Statusleiste rechts)</td><td>Name des Modells im Sender und die Dauer des laufenden Laufs in Minuten:Sekunden (sie läuft, solange die Turbine dreht). Wird es eng, fällt zuerst der Modellname weg.</td></tr>
+  <tr><td>3</td><td>Meldezeile (unter der Statusleiste)</td><td>Erscheint nur bei Bedarf: <span class="rot">rot</span> bei einem Alarm oder einer Abschaltung, <span class="orange">orange</span> bei einer Warnung, jeweils mit dem Grund im Klartext (z. B. «EGT HOCH», «KRAFTSTOFF TIEF», bei einer Abschaltung deren Grund); die betroffene Kachel ist rot umrandet. Sonst zeigt sie kurze Hinweise in der Akzentfarbe und Hinweise zur Studio-Datei.</td></tr>
+  <tr><td>4</td><td>Balken, Akkusymbol, Seitenzähler (ganz rechts)</td><td>Empfangsstärke (RSSI) in vier Stufen, der Akku des Senders und die Seite, z. B. «Turbine 1/3». Seite 2 (Turbinen) gibt es nur bei mehr als einer Turbine.</td></tr>
   <tr><td>5</td><td>DREHZAHL (Tacho 1)</td><td>Drehzahl in U/min. Der Bogen reicht bis zur höchsten Soll- oder Ist-Drehzahl in diesem Lauf (beginnt bei jedem Start neu) (oder bis «Tacho Drehzahl bis»). Darunter grau SOLL (nur JetCat) oder MAX.</td></tr>
   <tr><td>6</td><td>EGT (Tacho 2)</td><td>Abgastemperatur in °C, Bogen 350–800 °C. Darunter MAX = höchster Wert in diesem Lauf (beginnt bei jedem Start neu).</td></tr>
   <tr><td>7</td><td>KRAFTSTOFF (Tacho 3)</td><td>Rest in %, darunter Rest in ml. Der %-Wert kommt von der ECU; fehlt er, rechnet Jet aus ml und Tankgrösse.</td></tr>
@@ -195,7 +195,7 @@ tiefster Akku); hinter dem Titel steht dann z. B. «T2». Alle Turbinen nebenein
 
 <h3>Kompaktansicht</h3>
 <p>Wählst du das Layout mit Kopf- und Fussleiste (Kapitel 3), merkt Jet das selbst und zeigt eine kompakte Ansicht:
-oben eine schmale Leiste mit Laufzeit, Pillen und Empfang (Modellname und Senderakku stehen in der Ethos-Kopfzeile),
+oben eine schmale Leiste wie bei Glider: links die Laufzeit, dann die Pillen Zustand und Turbine, rechts der Empfang (Modellname und Senderakku stehen in der Ethos-Kopfzeile). Warnung, Alarm und Hinweise stehen in dieser Leiste anstelle der Pillen,
 darunter die vier Tachos und acht Felder: STATUS, Feld 1 bis 6 und LÄUFE. Antippen von LÄUFE öffnet die Flugliste.
 Alles andere geht wie im Vollbild.</p>
 <div class="bild"><img src="../bilder-simulator/Jet - Sim 784x316 33 Kompakt Normal.png" alt="Kompaktansicht"></div>
@@ -209,7 +209,7 @@ Helle Farben aus einer Studio-Datei (zum Beispiel Weiss) dunkelt Jet im hellen D
 <p><b>Ab 0.9.0</b> sehen alle unsere Luas gleich aus, mit den Farben von Ethos 26.2: dunkel fast schwarze Seite mit dunkelgrauen Kacheln, hell hellgraue Seite mit grauen Kacheln. Blau gibt es nicht mehr: Balken, Ränder, die START-Pille und das Hinweisband sind in der Akzentfarbe (dunkel bernstein, hell orange). Grüne, orange und rote Schrift ist im hellen Design dunkler, damit sie lesbar bleibt. Schrift auf gefüllten Flächen ist schwarz, auf Rot im hellen Design weiss. Überschriften wie «Turbine 1» oder «Lauf 3» und die Max/Min-Zeilen sind grau. Werte stehen mit Leerzeichen vor der Einheit («712 °C», «7,4 V», «84 m»), die Drehzahl in U/min, ab 10 000 mit Apostroph («98'400 U/min»).</p>
 <div class="halb">
   <div><img src="../bilder-simulator/Jet - Sim hell 800x480 04 Normal.png" alt="Design hell"><div class="t">Design hell</div></div>
-  <div><img src="../bilder-simulator/Jet - Sim hell 800x480 06 Alarm.png" alt="Design hell bei Alarm"><div class="t">Hell bei Alarm: Kopf rot, Schrift weiss</div></div>
+  <div><img src="../bilder-simulator/Jet - Sim hell 800x480 06 Alarm.png" alt="Design hell bei Alarm"><div class="t">Hell bei Alarm: Meldezeile rot, Schrift weiss</div></div>
 </div>
 
 <h2>6. Warnungen und Alarme</h2>
@@ -228,8 +228,8 @@ Beide stellst du im Menü in der Gruppe <b>Grenzwerte (0 = aus)</b> ein, 0 schal
 <p class="klein">Die ECU-Zellen-Grenzen gelten für LiPo. Wählst du eine andere ECU-Akkuart und stehen die Grenzen noch auf dem
 Werkwert, stellt Jet sie passend um: LiFe 3,10/3,00 V, Li-Ion 3,40/3,20 V, NiMH 1,15/1,10 V.</p>
 <div class="halb">
-  <div><img src="../bilder-simulator/Jet - Sim 800x480 05 Warnung.png" alt="Warnung"><div class="t">Warnung: Kopf und Wert orange</div></div>
-  <div><img src="../bilder-simulator/Jet - Sim 800x480 06 Alarm.png" alt="Alarm"><div class="t">Alarm: Kopf rot, roter Rahmen, Ton und Ansage</div></div>
+  <div><img src="../bilder-simulator/Jet - Sim 800x480 05 Warnung.png" alt="Warnung"><div class="t">Warnung: Meldezeile und Wert orange</div></div>
+  <div><img src="../bilder-simulator/Jet - Sim 800x480 06 Alarm.png" alt="Alarm"><div class="t">Alarm: Meldezeile rot, roter Rahmen, Ton und Ansage</div></div>
 </div>
 <p>Eine Warnung oder ein Alarm gilt, wenn der Wert 1 Sekunde lang jenseits der Grenze liegt, und endet, wenn er 3 Sekunden
 lang wieder gut ist. Ein Alarm piept («Ton bei Alarm»), sagt den Wert an («Alarme ansagen») und wiederholt das alle 10 Sekunden
@@ -240,13 +240,13 @@ Zwischen zwei Ansagen liegen immer mindestens 3 Sekunden. Ohne Telemetrie gibt e
 <p>Ab Werk kommen alle Warnungen und Alarme auch dann, wenn «Turbine aus bei» (ab Werk SF↑) auf aus steht. Im Menü in der
 Gruppe <b>Alarm auch bei Turbine aus</b> kannst du das je Wert ändern (EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed),
 oben schaltet <b>alle</b> alle Haken auf einmal. Ohne Haken schweigt dieser Wert, solange der Schalter auf aus steht: kein Ton, keine
-Ansage, keine Vibration, die Kopfzeile bleibt ruhig. Der Wert selbst wird trotzdem orange bzw. rot. Schaltest du den Schalter wieder
+Ansage, keine Vibration, keine Meldezeile. Der Wert selbst wird trotzdem orange bzw. rot. Schaltest du den Schalter wieder
 ein und der Wert liegt noch jenseits der Grenze, kommt der Alarm sofort. Fehlercodes der ECU und Abschaltgründe (z. B. «Flammabriss»)
 kommen immer, sie lassen sich nicht abwählen.</p>
 
 <h3>Widersprüchliche Quellen</h3>
 <p>Liest Jet einen Wert direkt aus der Telemetrie der ECU (JetCat, Xicoy, SportECU) und zeigt der Sensor, der im Menü
-für diesen Wert steht, gleichzeitig etwas deutlich anderes, meldet Jet eine Warnung: Kopfzeile orange und unten der Hinweis
+für diesen Wert steht, gleichzeitig etwas deutlich anderes, meldet Jet eine Warnung: Meldezeile orange mit «ECU UND SENSOR WEICHEN AB»; kurz vorher erscheint der Hinweis
 z. B. «EGT: ECU-Daten und Sensor weichen ab» (alle 30 Sekunden wieder). Das gilt für EGT (mehr als 50 °C bzw. 15 %),
 Drehzahl (mehr als 5000 U/min bzw. 15 %), ECU-Akku (mehr als 0,5 V) und Kraftstoff (mehr als 10 %), und erst wenn
 die Abweichung 3 Sekunden besteht. Angezeigt wird weiter der Wert der ECU. Prüfe dann die Zuordnung (Menü › Zuordnung prüfen),
@@ -259,7 +259,7 @@ Abschalten mit «Kraftstoff in Stufen».</p>
 
 <h3>Abschaltung</h3>
 <p>Meldet die ECU beim Ausgehen einen Fehlercode (z. B. «Temperatur zu tief»), oder geht eine laufende Turbine aus, ohne dass «Turbine aus bei»
-(ab Werk SF↑) eingeschaltet ist und ohne dass die ECU selbst «aus» meldet, gilt das als Abschaltung. Ein Fehlercode gilt immer, auch wenn SF schon auf «aus» steht: Kopf rot, Pille ABSCHALTUNG, STATUS rot mit dem Text der ECU. Der Sender sagt «Turbine aus» und gut eine Sekunde später den Grund:
+(ab Werk SF↑) eingeschaltet ist und ohne dass die ECU selbst «aus» meldet, gilt das als Abschaltung. Ein Fehlercode gilt immer, auch wenn SF schon auf «aus» steht: Meldezeile rot, Pille ABSCHALTUNG, STATUS rot mit dem Text der ECU. Der Sender sagt «Turbine aus» und gut eine Sekunde später den Grund:
 «Flammabriss», «Kraftstoff leer», «Akku tief», «Übertemperatur», «Failsafe» oder sonst «Störung». Bei Turbine 2 bis 4 heisst es
 «Turbine zwei aus» usw. Die Vibration folgt der Einstellung; einen Ton gibt es hier nur, wenn keine Sprachdatei da ist. Diese Ansage kommt immer, auch wenn «Alarme ansagen» aus ist.
 Ohne Statussensor oder ohne bekannten Statustext gilt als Flammabriss, wenn die Drehzahl 2 Sekunden unter «Leerlauf ab» liegt. Die Anzeige bleibt rot, bis die Turbine
@@ -267,7 +267,7 @@ wieder startet; SF löscht sie nicht. Legst du SF erst nach dem Flammabriss um, 
 Grenzwert-Alarme (EGT, Kraftstoff, Akkus, Empfang) kommen auch bei SF «aus», ausser du nimmst bei einem Wert den Haken «Alarm auch bei Turbine aus» weg (siehe oben).</p>
 <div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 20 Abschaltung Flammabriss.png" alt="Abschaltung"></div>
 
-<h3>Studio-Layout finden (ab 0.4.0)</h3><ul><li><b>Orte:</b> Jet sucht die Studio-Datei in <code>SCRIPTS:/studio/</code>, <code>SD:/scripts/studio/</code> und <code>RADIO:/scripts/studio/</code>.</li><li><b>Name egal:</b> Passt der Dateiname nicht zum Modellnamen, im Widget-Menü unter <b>«Studio-Layout»</b> die Datei wählen (Liste mit Ort in Klammern). «automatisch (Modellname)» nimmt wie bisher <code>Modellname.jet.lua</code>. Die Wahl im Menü gewinnt.</li><li><b>Fenstergrösse egal:</b> Gibt es keine Ansicht für genau diese Grösse, rechnet Jet die ähnlichste Ansicht um und zeigt 5 Sekunden «Studio: Ansicht 800x480 angepasst». Zu kleine Plätze werden als Zahl gezeigt oder weggelassen.</li><li><b>Hinweiszeile:</b> Zeigt Jet trotz Datei die Standardanzeige, steht der Grund in der Kopfzeile (anstelle des Modellnamens), z. B. «Studio: Datei fehlerhaft (…)» oder «Studio: keine passende Ansicht».</li><li><b>Seit 0.6.0 keine Symbole:</b> Symbole in Studio-Dateien werden still überlesen, Schmuck (Linien, Rahmen, Texte) bleibt.</li></ul>
+<h3>Studio-Layout finden (ab 0.4.0)</h3><ul><li><b>Orte:</b> Jet sucht die Studio-Datei in <code>SCRIPTS:/studio/</code>, <code>SD:/scripts/studio/</code> und <code>RADIO:/scripts/studio/</code>.</li><li><b>Name egal:</b> Passt der Dateiname nicht zum Modellnamen, im Widget-Menü unter <b>«Studio-Layout»</b> die Datei wählen (Liste mit Ort in Klammern). «automatisch (Modellname)» nimmt wie bisher <code>Modellname.jet.lua</code>. Die Wahl im Menü gewinnt.</li><li><b>Fenstergrösse egal:</b> Gibt es keine Ansicht für genau diese Grösse, rechnet Jet die ähnlichste Ansicht um und zeigt 5 Sekunden «Studio: Ansicht 800x480 angepasst». Zu kleine Plätze werden als Zahl gezeigt oder weggelassen.</li><li><b>Hinweiszeile:</b> Zeigt Jet trotz Datei die Standardanzeige, steht der Grund in der Meldezeile unter der Statusleiste, z. B. «Studio: Datei fehlerhaft (…)» oder «Studio: keine passende Ansicht».</li><li><b>Seit 0.6.0 keine Symbole:</b> Symbole in Studio-Dateien werden still überlesen, Schmuck (Linien, Rahmen, Texte) bleibt.</li></ul>
 <h3>Ein Layout für alle Modelle (ab 0.7.0)</h3><ul><li>Speichere das Layout in Lua-Studio «Für alle Modelle (Standard)». Es heisst dann <code>Standard.jet.lua</code> und liegt im selben Ordner wie die anderen Studio-Dateien.</li><li>Jet nimmt zuerst die Wahl im Menü «Studio-Layout», dann die Datei des Modells (<code>Modellname.jet.lua</code>), dann <code>Standard.jet.lua</code>.</li><li>Änderungen an der Funke bleiben je Modell.</li><li>Heisst ein Modell «Standard», gilt <code>Standard.jet.lua</code> als seine eigene Modelldatei.</li></ul>
 <h2 class="neu">7. Bedienen</h2>
 <h3>Läufe erkennen</h3>
@@ -298,8 +298,8 @@ Verbraucht, EGT Max, Drehzahl Max, Kraftstoff am Ende, Höhe Max, Speed Max, ECU
 mit dem Text der ECU) und Turbinen.</p>
 <div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 25 Flugliste.png" alt="Flugliste"></div>
 <ol>
-  <li>Einen Lauf löschen: Lauf antippen, <b>LAUF n LÖSCHEN</b>, dann <b>JA, LÖSCHEN</b>. Unten erscheint «Lauf n gelöscht». Die späteren Nummern rücken nach.</li>
-  <li>Alle Läufe löschen: <b>LISTE LÖSCHEN</b>, dann <b>JA, LÖSCHEN</b>. Unten erscheint «Flugliste gelöscht». Der Zähler beginnt wieder bei 1.</li>
+  <li>Einen Lauf löschen: Lauf antippen, <b>LAUF n LÖSCHEN</b>, dann <b>JA, LÖSCHEN</b>. In der Meldezeile erscheint «Lauf n gelöscht». Die späteren Nummern rücken nach.</li>
+  <li>Alle Läufe löschen: <b>LISTE LÖSCHEN</b>, dann <b>JA, LÖSCHEN</b>. In der Meldezeile erscheint «Flugliste gelöscht». Der Zähler beginnt wieder bei 1.</li>
   <li>Mit <b>ABBRECHEN</b> bleibt alles, wie es ist.</li>
   <li>Zurück zur Anzeige: <b>&lt; ZURÜCK</b> oder nach rechts wischen.</li>
 </ol>
@@ -308,7 +308,7 @@ kommt beim nächsten Einschalten in die Liste.</p>
 
 <h3>Lauf von Hand beenden</h3>
 <p>Im Menü oben bei <b>Lauf beenden</b> auf <b>Beenden</b> tippen. Es erscheint «Lauf beenden?» mit «Er kommt in die Flugliste.».
-<b>JA, BEENDEN</b> beendet ihn, unten erscheint «Lauf beendet». Ein neuer Lauf beginnt erst, wenn die Turbine einmal gestanden hat.</p>
+<b>JA, BEENDEN</b> beendet ihn, in der Meldezeile erscheint «Lauf beendet». Ein neuer Lauf beginnt erst, wenn die Turbine einmal gestanden hat.</p>
 
 <h3>Ansage auf Schalter</h3>
 <p>Schaltest du <b>SG↓</b> ein («Ansage bei»), sagt der Sender «Kraftstoff» mit %, «Laufzeit» mit Minuten und, wenn eingeschaltet, «Höhe»
@@ -347,7 +347,7 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><td>EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed</td><td>ein</td><td>Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6.</td></tr>
   <tr><td rowspan="5">Schalter</td><td>Turbine aus bei</td><td>SF↑</td><td>Schalterstellung, in der die Turbine aus ist. Abschalten in dieser Stellung gilt als gewollt, ohne Alarm, ausser die ECU meldet einen Fehlercode.</td></tr>
   <tr><td>Ansage bei</td><td>SG↓</td><td>Schalterstellung für die Ansage.</td></tr>
-  <tr><td>Schalter 1 / Schalter 2</td><td>leer</td><td>Eigene Schalter, die in der Kopfzeile erscheinen, solange sie eingeschaltet sind.</td></tr>
+  <tr><td>Schalter 1 / Schalter 2</td><td>leer</td><td>Eigene Schalter als Pille in der Statusleiste: eingeschaltet gefüllt, ausgeschaltet grau umrandet.</td></tr>
   <tr><td>Schalter 1 Name / Schalter 2 Name</td><td>STABI / FAHRWERK</td><td>Höchstens 12 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich.</td></tr>
   <tr><td>Gaskanal</td><td>leer</td><td>Kanal des Gases, für das Feld «Gas %», wenn kein Gas-Sensor zugewiesen ist.</td></tr>
   <tr><td>Gas umkehren</td><td>aus</td><td>Für «Gas Reverse» (Vollgas = Knüppel hinten): Jet zeigt 100 % − Kanal. Nur für den Gaskanal; «Gas %» von der ECU bleibt, wie die ECU es meldet. Ab 0.7.1.</td></tr>
@@ -396,7 +396,7 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
   <li><b>Menü › Studio-Datei › Zurück:</b> mit Datei «Zurück auf Studio-Stand» (deine Änderungen an der Funke werden
   gelöscht), ohne Datei «Zurück auf Standard» (Einstellungen und Grenzwerte ab Werk; Sensoren und Läufe bleiben).
   Beides fragt nach.</li>
-  <li><b>Hinweise:</b> Ist die Datei kaputt, zu neu oder enthält sie ungültige Angaben, steht 8 Sekunden lang ein Hinweis in der Kopfzeile (z. B. «Studio-Datei kaputt - Standard»), danach oben rechts ein oranges «!». Jet läuft immer weiter, im
+  <li><b>Hinweise:</b> Ist die Datei kaputt, zu neu oder enthält sie ungültige Angaben, steht 8 Sekunden lang ein Hinweis in der Meldezeile (z. B. «Studio-Datei kaputt - Standard»), danach oben rechts ein oranges «!». Jet läuft immer weiter, im
   Zweifel mit der eingebauten Anzeige.</li>
   <li>Jet schreibt dazu die Datei <code>…jet.info.json</code> mit Modellname, Sender, Fenstergrössen und Sensorliste.
   Nur Lua-Studio liest sie.</li>
@@ -441,7 +441,7 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
   <div><img src="../bilder-simulator/Jet - Sim 480x320 06 Alarm.png" alt="480x320"><div class="t">480 × 320 (X18): gekürzte Titel</div></div>
   <div><img src="../bilder-simulator/Jet - Sim 800x480 12 Englisch.png" alt="Englisch"><div class="t">Englisch: Sprache im Menü oder wie der Sender</div></div>
 </div>
-<p class="klein">Jet Version 0.9.0 · 30.11.2026</p>
+<p class="klein">Jet Version 0.10.0 · 30.11.2026</p>
 
 </body>
 </html>

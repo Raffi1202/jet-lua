@@ -72,7 +72,7 @@ und welche Sensoren dein Modell hat.
 
 - [ ] Nur wenn du magst: Modell › Telemetrie › **Alle Sensoren löschen**, dann **Sensoren suchen**. Danach im Widget-Menü
   **Turbinenwerte neu zuordnen** › **Neu** › «JA, NEU».
-- **Erwartet:** Empfang und RX-Akku zeigen wieder echte Werte (nicht «0 dB» / «0,0 V»), kein roter Kopf.
+- **Erwartet:** Empfang und RX-Akku zeigen wieder echte Werte (nicht «0 dB» / «0,0 V»), keine rote Meldezeile.
 - Hinweis: Nach «Alle Sensoren löschen» und neuer Suche sagt Ethos selbst minutenlang neue Sensoren und Konflikte an. Das kommt von Ethos, nicht von Jet.
 
 ### 5. Hersteller von Hand
@@ -87,9 +87,19 @@ und welche Sensoren dein Modell hat.
 - [ ] Liefert deine ECU nur ml (SportECU, VSpeak): Tankgrösse auf 0 stellen.
 - **Erwartet:** Orange «Tankgrösse einstellen» unter KRAFTSTOFF. Danach wieder richtig einstellen.
 
+### 6a. Statusleiste und Meldezeile (neu in 0.10.0, Kapitel 5)
+- [ ] Vollbild ansehen, Turbine aus.
+- **Erwartet:** Oben links Pillen «OK» (grün, bzw. «KEINE DATEN» grau ohne Telemetrie) und «AUS» (grau), rechts Modellname, Laufzeit, Empfangsbalken, Senderakku und «Turbine 1/2» (bei mehreren Turbinen «1/3»). Darunter keine Meldezeile.
+- [ ] Nach links wischen bzw. Drehrad.
+- **Erwartet:** Der Seitenzähler zählt mit («Läufe 2/2» bzw. «Turbinen 2/3», «Läufe 3/3»).
+- [ ] Eigenen Schalter (Menü › Schalter) ein- und ausschalten.
+- **Erwartet:** Eigene Pille in der Statusleiste: ein gefüllt, aus grau umrandet.
+- [ ] Kompaktansicht (Bildschirm mit Kopf- und Fussleiste aus Testfall 2).
+- **Erwartet:** Schmale Leiste: Laufzeit links, Pillen, Empfang rechts. Bei Warnung/Alarm steht dort der Grund anstelle der Pillen.
+
 ### 7. Warnung und Alarm (Kapitel 6)
 - [ ] Menü › Grenzwerte (0 = aus): «Kraftstoff Warnung unter» auf 95 % und «Kraftstoff Alarm unter» auf 90 % stellen (zum Testen, danach zurück auf 30/20).
-- **Erwartet:** Liegt der Kraftstoff darunter: Kopfzeile erst orange (Warnung), dann rot mit rotem Rahmen um KRAFTSTOFF,
+- **Erwartet:** Liegt der Kraftstoff darunter: Meldezeile unter der Statusleiste erst orange «KRAFTSTOFF TIEF» (Warnung), dann rot mit rotem Rahmen um KRAFTSTOFF,
   Ton und Ansage «Achtung! Kraftstoff Reserve». Die Ansage wiederholt sich alle 10 Sekunden.
 - [ ] Ebenso «ECU-Zelle Warnung unter» knapp über die aktuelle Zellenspannung stellen (danach zurück auf 3,70/3,50 V).
 - **Erwartet:** ECU-AKKU orange. Mit dem Alarm: rot, «Achtung! Akku der Turbinensteuerung tief» und die Spannung.
@@ -98,14 +108,14 @@ und welche Sensoren dein Modell hat.
 - [ ] Neu in 0.4.0, «Alarm auch bei Turbine aus» (Kapitel 6): Kraftstoff-Alarm wie oben auslösen, Schalter «Turbine aus bei» (SF↑) auf aus.
 - **Erwartet:** Haken «Kraftstoff» in der Gruppe **Alarm auch bei Turbine aus** ein (ab Werk): Alarm mit Ton und Ansage wie oben.
 - [ ] Haken «Kraftstoff» aus, SF bleibt aus.
-- **Erwartet:** Still: kein Ton, keine Ansage, Kopfzeile nicht rot; KRAFTSTOFF selbst ist rot.
+- **Erwartet:** Still: kein Ton, keine Ansage, keine rote Meldezeile; KRAFTSTOFF selbst ist rot.
 - [ ] Haken bleibt aus, SF auf ein.
 - **Erwartet:** Der Alarm kommt sofort mit Ton und Ansage. Danach Haken wieder ein und die Grenzen zurück auf 30/20.
 - [ ] Mit einer Abschaltung (Fehlercode, z. B. −10) bei SF aus und allen Haken aus («alle» aus).
-- **Erwartet:** «Turbine aus» und der Grund kommen trotzdem, Kopf rot. Danach «alle» wieder ein.
+- **Erwartet:** «Turbine aus» und der Grund kommen trotzdem, Meldezeile rot. Danach «alle» wieder ein.
 - [ ] Neu in 0.4.0, nur mit einem zweiten Temperatursensor (z. B. 0x0400) neben der JetCat-Telemetrie: diesen Sensor im Menü
   als **EGT** zuweisen; er soll deutlich anders als die EGT der ECU messen (mehr als 50 °C).
-- **Erwartet:** Nach etwa 3 Sekunden Kopfzeile orange und unten «EGT: ECU-Daten und Sensor weichen ab», ohne Ton. Angezeigt wird die EGT der ECU.
+- **Erwartet:** Nach etwa 3 Sekunden Meldezeile orange «ECU UND SENSOR WEICHEN AB», ohne Ton. Angezeigt wird die EGT der ECU.
   Messen beide gleich (weniger als 50 °C Unterschied): keine Warnung.
 
 ### 8. Start, Lauf und gewolltes Abschalten mit SF (Kapitel 7)
@@ -116,12 +126,12 @@ und welche Sensoren dein Modell hat.
 - [ ] STATUS antippen.
 - **Erwartet:** «LETZTE STATUSWECHSEL» mit bis zu 5 Einträgen und Laufzeit. **SCHLIESSEN** schliesst das Fenster.
 - [ ] Turbine mit SF abstellen und auslaufen lassen.
-- **Erwartet:** Ansage «Turbine aus», **kein** Alarm, Kopf nicht rot. Schon nach 30 s Laufzeit steht unten links
+- **Erwartet:** Ansage «Turbine aus», **kein** Alarm, keine rote Meldezeile. Schon nach 30 s Laufzeit steht unten links
   eine Zahl mehr bei «Läufe». 5 Sekunden nach dem Stillstand steht der Lauf in der Flugliste, mit Ende «SF aus».
 
 ### 9. Abschalten ohne SF (Kapitel 6, «Abschaltung»)
 - [ ] Nur wenn es sicher geht: Turbine laufen lassen und **nicht** über SF abstellen, sondern über die GSU, die ECU oder Kraftstoff zu.
-- **Erwartet:** Kopf rot, Pille ABSCHALTUNG, STATUS rot mit dem Text der ECU. Ansage «Turbine aus» und ein Grund
+- **Erwartet:** Meldezeile rot, Pille ABSCHALTUNG, STATUS rot mit dem Text der ECU. Ansage «Turbine aus» und ein Grund
   («Flammabriss», «Kraftstoff leer», «Akku tief», «Übertemperatur», «Failsafe» oder «Störung»). Rot bleibt bis zum nächsten Start;
   SF löscht es nicht. In der Flugliste Ende «Abschaltung» (rot), in den Details der Text der ECU.
 - [ ] **Bitte notieren:** was die ECU bzw. GSU anzeigt, was STATUS in Jet zeigt und welcher Grund angesagt wurde.
@@ -146,6 +156,8 @@ und welche Sensoren dein Modell hat.
 - **Erwartet:** Rückfrage «Lauf beenden?». Mit **JA, BEENDEN** steht «Lauf beendet» und der Lauf in der Liste.
 - [ ] Sender aus- und wieder einschalten.
 - **Erwartet:** Einstellungen, Sensoren, Zähler und Flugliste sind noch da. Kein roter Text.
+- [ ] (neu in 0.10.0) Gleich nach dem Einschalten oder Modellwechsel auf die Flugliste wischen.
+- **Erwartet:** Höchstens etwa eine Sekunde «Läufe werden geladen …», dann die ganze Liste. Kein Lauf fehlt.
 
 ### 13. Mehrere Turbinen (nur JetCat mit 2 bis 4 Turbinen)
 - [ ] Nach links wischen.

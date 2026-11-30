@@ -244,6 +244,17 @@ local function skaliere(liste, sk)
   return r
 end
 
+-- 0.10.0: umgerechneten Schmuck schon im wakeup bauen (sonst beim ersten paint). true = fertig oder nichts zu tun,
+-- false = Ansicht noch nicht geprüft (später nochmals fragen).
+function S.vorbereiten(a, sk)
+  if not daten or phase == 1 or type(a) ~= "table" then return true end
+  local liste = dekoListen[a]
+  if liste == nil then return true end
+  if liste.n then return false end
+  if sk and skaliert[liste] == nil then skaliert[liste] = skaliere(liste, sk) end
+  return true
+end
+
 function S.deko(a, ox, oy, standardFarbe, sk)
   if not daten or phase == 1 or type(a) ~= "table" then return end
   local liste = dekoListen[a]

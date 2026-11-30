@@ -28,7 +28,8 @@ function S.zeichne(w, L, Z)
 
   local e = {}
   if w.akt and w.akt[1] then e[1] = w.akt end
-  for i = #w.liste, 1, -1 do e[#e + 1] = w.liste[i] end
+  -- 0.10.0: kurz nach dem Lesen (rund 1 s) werden die Läufe noch in Häppchen zerlegt: dann noch keine Liste zeigen
+  if not w.listeRoh then for i = #w.liste, 1, -1 do e[#e + 1] = w.liste[i] end end
   local sel = nil
   for _, r in ipairs(e) do if r[1] == w.wahl then sel = r end end
   if sel == nil then w.wahl = nil end
@@ -52,13 +53,13 @@ function S.zeichne(w, L, Z)
       Z.wert(L, cx, cy + zh * 0.66, d[2], 22, farbe, LEFT, bl / 2 - 18 * s, true)
     end
   else
-    Z.text(L, g + bl / 2, y0 + h / 2, #e > 0 and T.antippen or T.keineLaeufe, 16, C.neben, CENTERED, bl - 20 * s)
+    Z.text(L, g + bl / 2, y0 + h / 2, #e > 0 and T.antippen or (w.listeRoh and T.laedt or T.keineLaeufe), 16, C.neben, CENTERED, bl - 20 * s)
   end
 
   -- rechts: Liste
   local xl = 2 * g + bl
   Z.text(L, xl + 14 * s, y0 + 20 * s, T.laufListe, 17, C.gelb, LEFT, bl * 0.5, true)
-  Z.text(L, xl + bl - 12 * s, y0 + 20 * s, string.format(T.fertig, tostring(#w.liste)), 13, C.neben, RIGHT, bl * 0.4)
+  Z.text(L, xl + bl - 12 * s, y0 + 20 * s, string.format(T.fertig, tostring(#w.liste + (w.listeRoh and #w.listeRoh or 0))), 13, C.neben, RIGHT, bl * 0.4)
   local sp = { xl + 14 * s, xl + bl * 0.46, xl + bl * 0.68, xl + bl - 12 * s }
   local yk = y0 + max(42 * s, 33)
   local kopf = { T.nr, T.dauer, "ml", T.ende }
@@ -71,7 +72,7 @@ function S.zeichne(w, L, Z)
   local rh = platz / sicht
   w.sicht = sicht
   if #e == 0 then
-    Z.text(L, xl + bl / 2, y0 + h / 2, T.keineLaeufe, 18, C.neben, CENTERED, bl - 20 * s)
+    Z.text(L, xl + bl / 2, y0 + h / 2, w.listeRoh and T.laedt or T.keineLaeufe, 18, C.neben, CENTERED, bl - 20 * s)
   end
   w.oben = max(0, min(w.oben or 0, max(0, #e - sicht)))
   for k = 1, sicht do
