@@ -10,22 +10,22 @@ The picture shows the German display. The English titles are given in brackets.
 
 | No. | Field (place) | What it shows |
 |---|---|---|
-| 1 | Model name (header left) | Name of the model in the radio. The header turns orange on a warning and red on an alarm or a shutdown. |
+| 1 | Model name (header left) | Name of the model in the radio. The header turns orange on a warning and red on an alarm or a shutdown. From 0.9.0 the reason is then shown in plain text instead of the model name (e.g. high EGT, low fuel, or the reason of a shutdown), and the affected tile has a red border. |
 | 2 | Run time (header centre) | Duration of the current run in minutes:seconds. It runs while the turbine turns. |
-| 3 | Turbine pill (header right) | State of the turbine: OFF grey, START blue, RUNNING green, SHUTDOWN red. Your own switches appear to the left as a green pill while they are on (e.g. «STABI», «FAHRWERK»). |
+| 3 | Turbine pill (header right) | State of the turbine: OFF grey, START in the accent colour, RUNNING green, SHUTDOWN red. Your own switches appear to the left as a green pill while they are on (e.g. «STABI», «FAHRWERK»). |
 | 4 | Bars, battery icon (far right) | Signal strength (RSSI) in four steps and the radio battery. |
-| 5 | DREHZAHL (RPM), gauge 1 | RPM. The arc reaches the highest set or actual RPM in this run (starts again at each start) (or «RPM gauge up to»). Below in yellow SET (JetCat only) or MAX. |
+| 5 | DREHZAHL (RPM), gauge 1 | RPM. The arc reaches the highest set or actual RPM in this run (starts again at each start) (or «RPM gauge up to»). Below in grey SET (JetCat only) or MAX. |
 | 6 | EGT, gauge 2 | Exhaust gas temperature in °C, arc 350–800 °C. Below MAX = highest value in this run (starts again at each start). |
 | 7 | KRAFTSTOFF (FUEL), gauge 3 | Remaining fuel in %, below it remaining ml. The % comes from the ECU; without it Jet calculates from ml and tank size. |
 | 8 | ECU-AKKU (ECU BATT), gauge 4 | ECU battery voltage. The arc goes from empty to full for the ECU battery type and cell count. Below MIN. |
-| 9 | STATUS (large, left) | State of the ECU as text, colour as the pill: green running, blue start, grey off/ready/cooling, red fault. Below «since 4:13» while it runs. Unknown code: «Code n». Tap it to see the last status changes (chapter 7). |
+| 9 | STATUS (large, left) | State of the ECU as text, colour as the pill: green running, accent colour start, grey off/ready/cooling, red fault. Below «since 4:13» while it runs. Unknown code: «Code n». Tap it to see the last status changes (chapter 7). |
 | 10 | «6 Läufe» («6 runs», bottom left) | Number of counted runs of this model. Tap it to open the run list. |
 | 11 | FLUSS (FLOW) ml/min, field 1 | Fuel flow in ml/min, below it fuel used in this run in ml. |
 | 12 | PUMPE (PUMP), field 2 | Pump voltage in V, below MAX. With Kingtech at VSpeak as power «PW». |
 | 13 | SCHUB (THRUST), field 3 | Thrust in N (JetCat only), below MAX. |
 | 14 | HÖHE (ALTITUDE), field 4 | Altitude in m, below MAX. |
 | 15 | SPEED, field 5 | Speed in km/h, below MAX. |
-| 16 | EMPFANG (SIGNAL), field 6 | RSSI in dB, below the receiver battery («RX 7.9V») and MIN. If your receiver sends RSSI in dBm (negative), it shows «dBm». |
+| 16 | EMPFANG (SIGNAL), field 6 | RSSI in dB, below the receiver battery («RX 7.9 V») and MIN. If your receiver sends RSSI in dBm (negative), it shows «dBm». |
 
 A short grey dash instead of a number means: this value is not arriving right now or has no sensor. You can change what each gauge and field shows in the menu (chapter 8, group Fields).
 
@@ -51,7 +51,7 @@ When the turbine has stood still for 5 seconds (RPM below 1000, no start or runn
 
 ![Start](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2021%20Start.png)
 
-Start: pill START, status blue
+Start: pill START, status in the accent colour
 
 ![Status list](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2026%20Statusliste.png)
 
@@ -69,7 +69,7 @@ Only with 2 to 4 turbines: swipe left. One column per turbine with RPM, EGT, fue
 
 ### Run list
 
-Swipe left (twice with several turbines) or tap «n runs». The runs are on the right, newest at the top, the current one blue with «running». The column «End» shows «SF off», «Shutdown» (red) or «-». Tap a run: on the left you see Run time, Fuel used, Max. EGT, Max. RPM, Fuel at end, Max. altitude, Max. speed, Lowest ECU batt, End (after a shutdown with the ECU's text) and Turbines.
+Swipe left (twice with several turbines) or tap «n runs». The runs are on the right, newest at the top, the current one in the accent colour with «running». The column «End» shows «SF off», «Shutdown» (red) or «-». Tap a run: on the left you see Run time, Fuel used, EGT Max, RPM Max, Fuel at end, Altitude Max, Speed Max, ECU batt Min, End (after a shutdown with the ECU's text) and Turbines.
 
 ![Run list](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2025%20Flugliste.png)
 

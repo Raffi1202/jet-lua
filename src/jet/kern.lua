@@ -703,6 +703,22 @@ local function warnungen(w, now)
   end
   if w.absch then stx = 2 end                        -- Abschaltung (ohne SF oder mit Fehlercode): Kopf rot
   w.stufe = stx
+  -- 0.9.0: Grund im Klartext für den farbigen Kopf (statt Modellname); Abschaltung vor Grenzwerten
+  local gt = nil
+  if w.absch then
+    gt = w.absch[2] or w.T.pAbsch
+    if w.absch[1] > 1 then gt = "T" .. w.absch[1] .. " " .. tostring(gt) end
+  elseif stx > 0 then
+    for i = 1, n do
+      local m = w.aktiv[i]
+      if m.stufe == stx then
+        local k = m.name:sub(1, -2)
+        gt = w.T["g_" .. k] or (w.studio and w.studio.werte and w.studio.werte["lua:" .. k] and w.studio.werte["lua:" .. k].name) or k:upper()
+        break
+      end
+    end
+  end
+  w.grund = gt
   if stx == 2 then
     w.zustand = "alarm"
   elseif stx == 1 then

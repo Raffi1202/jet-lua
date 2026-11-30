@@ -8,22 +8,22 @@
 
 | Nr. | Feld (Ort) | Was es zeigt |
 |---|---|---|
-| 1 | Modellname (Kopfzeile links) | Name des Modells im Sender. Die Kopfzeile wird orange bei einer Warnung und rot bei einem Alarm oder einer Abschaltung. |
+| 1 | Modellname (Kopfzeile links) | Name des Modells im Sender. Die Kopfzeile wird orange bei einer Warnung und rot bei einem Alarm oder einer Abschaltung. Ab 0.9.0 steht dann anstelle des Modellnamens der Grund im Klartext (z. B. «EGT HOCH», «KRAFTSTOFF TIEF», bei einer Abschaltung deren Grund), und die betroffene Kachel ist rot umrandet. |
 | 2 | Laufzeit (Kopfzeile Mitte) | Dauer des laufenden Laufs in Minuten:Sekunden. Sie läuft, solange die Turbine dreht. |
-| 3 | Turbinen-Pille (Kopfzeile rechts) | Zustand der Turbine: AUS grau, START blau, LÄUFT grün, ABSCHALTUNG rot. Links davon erscheinen deine eigenen Schalter als grüne Pille, solange sie eingeschaltet sind (z. B. «STABI», «FAHRWERK»). |
+| 3 | Turbinen-Pille (Kopfzeile rechts) | Zustand der Turbine: AUS grau, START in der Akzentfarbe, LÄUFT grün, ABSCHALTUNG rot. Links davon erscheinen deine eigenen Schalter als grüne Pille, solange sie eingeschaltet sind (z. B. «STABI», «FAHRWERK»). |
 | 4 | Balken, Akkusymbol (ganz rechts) | Empfangsstärke (RSSI) in vier Stufen und der Akku des Senders. |
-| 5 | DREHZAHL (Tacho 1) | Drehzahl in U/min. Der Bogen reicht bis zur höchsten Soll- oder Ist-Drehzahl in diesem Lauf (beginnt bei jedem Start neu) (oder bis «Tacho Drehzahl bis»). Darunter gelb SOLL (nur JetCat) oder HÖCHST. |
-| 6 | EGT (Tacho 2) | Abgastemperatur in °C, Bogen 350–800 °C. Darunter HÖCHST = höchster Wert in diesem Lauf (beginnt bei jedem Start neu). |
+| 5 | DREHZAHL (Tacho 1) | Drehzahl in U/min. Der Bogen reicht bis zur höchsten Soll- oder Ist-Drehzahl in diesem Lauf (beginnt bei jedem Start neu) (oder bis «Tacho Drehzahl bis»). Darunter grau SOLL (nur JetCat) oder MAX. |
+| 6 | EGT (Tacho 2) | Abgastemperatur in °C, Bogen 350–800 °C. Darunter MAX = höchster Wert in diesem Lauf (beginnt bei jedem Start neu). |
 | 7 | KRAFTSTOFF (Tacho 3) | Rest in %, darunter Rest in ml. Der %-Wert kommt von der ECU; fehlt er, rechnet Jet aus ml und Tankgrösse. |
-| 8 | ECU-AKKU (Tacho 4) | Spannung des ECU-Akkus in Volt. Der Bogen geht von leer bis voll je ECU-Akkuart und Zellenzahl. Darunter TIEFST. |
-| 9 | STATUS (gross, links) | Zustand der ECU als Text, Farbe wie die Pille: grün läuft, blau Start, grau aus/bereit/abkühlen, rot Fehler. Darunter «seit 4:13», solange sie läuft. Kennt Jet den Code nicht: «Code n». Antippen öffnet die letzten Statuswechsel (Kapitel 7). |
+| 8 | ECU-AKKU (Tacho 4) | Spannung des ECU-Akkus in Volt. Der Bogen geht von leer bis voll je ECU-Akkuart und Zellenzahl. Darunter MIN. |
+| 9 | STATUS (gross, links) | Zustand der ECU als Text, Farbe wie die Pille: grün läuft, Akzentfarbe Start, grau aus/bereit/abkühlen, rot Fehler. Darunter «seit 4:13», solange sie läuft. Kennt Jet den Code nicht: «Code n». Antippen öffnet die letzten Statuswechsel (Kapitel 7). |
 | 10 | «6 Läufe» (unten links) | Zahl der gezählten Läufe dieses Modells. Antippen öffnet die Flugliste. |
 | 11 | FLUSS ml/min (Feld 1) | Kraftstofffluss in ml/min, darunter in diesem Lauf verbraucht in ml. |
-| 12 | PUMPE (Feld 2) | Pumpenspannung in V, darunter HÖCHST. Bei Kingtech am VSpeak als Leistung «PW». |
-| 13 | SCHUB (Feld 3) | Schub in N (nur JetCat), darunter HÖCHST. |
-| 14 | HÖHE (Feld 4) | Höhe in m, darunter HÖCHST. |
-| 15 | SPEED (Feld 5) | Geschwindigkeit in km/h, darunter HÖCHST. |
-| 16 | EMPFANG (Feld 6) | RSSI in dB, darunter Empfängerakku («RX 7,9V») und TIEFST. Liefert dein Empfänger RSSI in dBm (negativ), steht «dBm». |
+| 12 | PUMPE (Feld 2) | Pumpenspannung in V, darunter MAX. Bei Kingtech am VSpeak als Leistung «PW». |
+| 13 | SCHUB (Feld 3) | Schub in N (nur JetCat), darunter MAX. |
+| 14 | HÖHE (Feld 4) | Höhe in m, darunter MAX. |
+| 15 | SPEED (Feld 5) | Geschwindigkeit in km/h, darunter MAX. |
+| 16 | EMPFANG (Feld 6) | RSSI in dB, darunter Empfängerakku («RX 7,9 V») und MIN. Liefert dein Empfänger RSSI in dBm (negativ), steht «dBm». |
 
 Ein kurzer grauer Strich statt einer Zahl heisst: Dieser Wert kommt gerade nicht an oder hat keinen Sensor. Was in welchem Tacho und Feld steht, kannst du im Menü ändern (Kapitel 8, Gruppe Felder).
 
@@ -49,7 +49,7 @@ Steht die Turbine 5 Sekunden (Drehzahl unter 1000 U/min, kein Start- oder Lauf-S
 
 ![Start](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2021%20Start.png)
 
-Start: Pille START, Status blau
+Start: Pille START, Status in der Akzentfarbe
 
 ![Statusliste](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2026%20Statusliste.png)
 
@@ -67,7 +67,7 @@ Nur bei 2 bis 4 Turbinen: Wische nach links. Je Turbine eine Spalte mit Drehzahl
 
 ### Flugliste
 
-Wische nach links (bei mehreren Turbinen zweimal) oder tippe auf «n Läufe». Rechts stehen die Läufe, der neuste oben, der laufende blau mit «läuft». Die Spalte «Ende» zeigt «SF aus», «Abschaltung» (rot) oder «-». Tippe einen Lauf an: Links erscheinen Laufzeit, Verbraucht, Höchst-EGT, Höchst-Drehzahl, Kraftstoff am Ende, Höchste Höhe, Höchst-Speed, Tiefster ECU-Akku, Ende (bei einer Abschaltung mit dem Text der ECU) und Turbinen.
+Wische nach links (bei mehreren Turbinen zweimal) oder tippe auf «n Läufe». Rechts stehen die Läufe, der neuste oben, der laufende in der Akzentfarbe mit «läuft». Die Spalte «Ende» zeigt «SF aus», «Abschaltung» (rot) oder «-». Tippe einen Lauf an: Links erscheinen Laufzeit, Verbraucht, EGT Max, Drehzahl Max, Kraftstoff am Ende, Höhe Max, Speed Max, ECU-Akku Min, Ende (bei einer Abschaltung mit dem Text der ECU) und Turbinen.
 
 ![Flugliste](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2025%20Flugliste.png)
 

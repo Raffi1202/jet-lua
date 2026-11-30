@@ -9,7 +9,7 @@ function S.zeichne(w, L, Z)
   local y0 = L.y0
   local b = (W - (n + 1) * g) / n
   local h = H - y0 - g
-  local GF = { C.grau, C.blau, C.gruen, C.rot }
+  local GF = C.statusS
   local function stufe(x, wn, al, unter)
     if x == nil then return C.weiss end
     if al and ((unter and x < al) or ((not unter) and x > al)) then return C.rot end

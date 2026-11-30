@@ -47,7 +47,7 @@
 <body>
 
 <h1>Jet</h1>
-<div class="unter">Display for turbines · Manual · Version 0.8.2 · 29 Nov 2026</div>
+<div class="unter">Display for turbines · Manual · Version 0.9.0 · 30 Nov 2026</div>
 
 <div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 12 Englisch.png" alt="Jet on the radio"></div>
 
@@ -57,7 +57,7 @@ signal. It watches the values in two stages, reports a shutdown with its reason,
 a list of your runs. The pictures in this manual show the German display except where noted; the English display uses the same layout.</p>
 
 <div class="kasten">
-  <b>Test status:</b> Checked with the random test and in the Ethos simulator 26.2 (X18RS): full screen 800 × 480 directly,
+  <b>Pictures:</b> The pictures in this manual still show the look before 0.9.0 (colours and labels, see the chapter on the theme). <b>Test status:</b> Checked with the random test and in the Ethos simulator 26.2 (X18RS): full screen 800 × 480 directly,
   640 × 360, 480 × 320 and 480 × 272 as well as the compact view 784 × 316, 630 × 258 and 472 × 210 simulated.
   Radio test on a real X18RS with simulated JetCat telemetry passed (version 0.1.5, same code in 0.1.6: display, status, shutdown with reason with SF «on» and «off», EGT alarm, announcements «Turbine off», «Flameout», «Turbine running», «EGT high»). Not yet on a radio: announce switch with several parts, English announcements, vibration, turbines 2–4, Xicoy and SportECU. <b>Never</b> tested with a real turbine ECU, only with simulated telemetry.
   Installing through FrSky Suite has not been tried yet.<br>
@@ -78,7 +78,7 @@ a list of your runs. The pictures in this manual show the German display except 
   <li>The model's sensors already discovered (Model › Telemetry › Discover sensors).</li>
   <li>Your tank size in ml, the type and cell count of your ECU battery.</li>
   <li>A computer with FrSky Suite and a USB cable.</li>
-  <li>The file <code>Jet-0.8.2.zip</code>. It is inside <code>Jet-0.8.2-share.zip</code>. Unzip only the outer ZIP, not the inner one.</li>
+  <li>The file <code>Jet-0.9.0.zip</code>. It is inside <code>Jet-0.9.0-share.zip</code>. Unzip only the outer ZIP, not the inner one.</li>
 </ul>
 
 <h2>2. Install</h2>
@@ -87,7 +87,7 @@ a list of your runs. The pictures in this manual show the German display except 
   <li>The radio shows a choice. Select <b>Ethos Suite</b>.</li>
   <li>Open <b>FrSky Suite</b> on the computer. The radio appears at the top.</li>
   <li>Click <b>Lua library</b>, then <b>Install from local ZIP</b>.</li>
-  <li>Select <code>Jet-0.8.2.zip</code>. The Suite copies everything to the right place.</li>
+  <li>Select <code>Jet-0.9.0.zip</code>. The Suite copies everything to the right place.</li>
   <li>Unplug the cable and restart the radio.</li>
 </ol>
 <p class="klein">Without the Suite: connect the radio as «USB storage» and copy the folder <code>jet</code> from the ZIP into
@@ -108,7 +108,7 @@ a list of your runs. The pictures in this manual show the German display except 
 
 <h2>4. Assign sensors</h2>
 <ol>
-  <li>Switch on receiver and ECU so that telemetry runs. The first time, Jet looks for the sensors by itself; a short blue note
+  <li>Switch on receiver and ECU so that telemetry runs. The first time, Jet looks for the sensors by itself; a short note in the accent colour
   «… sensors assigned automatically» appears at the bottom.</li>
   <li>Open the menu. At the top, <b>Detected</b> shows the manufacturer Jet recognised from the sensors, e.g. «JetCat».
   If it says «nothing yet», open the group <b>Manufacturer</b> and select it under <b>Manufacturer</b> yourself.</li>
@@ -167,22 +167,22 @@ a list of your runs. The pictures in this manual show the German display except 
 <p class="klein">The picture shows the German display. The English titles are given in brackets.</p>
 <table>
   <tr><th style="width:9mm">No.</th><th>Field (place)</th><th>What it shows</th></tr>
-  <tr><td>1</td><td>Model name (header left)</td><td>Name of the model in the radio. The header turns <span class="orange">orange</span> on a warning and <span class="rot">red</span> on an alarm or a shutdown.</td></tr>
+  <tr><td>1</td><td>Model name (header left)</td><td>Name of the model in the radio. The header turns <span class="orange">orange</span> on a warning and <span class="rot">red</span> on an alarm or a shutdown. From 0.9.0 the reason is then shown in plain text instead of the model name (e.g. high EGT, low fuel, or the reason of a shutdown), and the affected tile has a red border.</td></tr>
   <tr><td>2</td><td>Run time (header centre)</td><td>Duration of the current run in minutes:seconds. It runs while the turbine turns.</td></tr>
-  <tr><td>3</td><td>Turbine pill (header right)</td><td>State of the turbine: OFF grey, START blue, RUNNING green, SHUTDOWN red. Your own switches appear to the left as a green pill while they are on (e.g. «STABI», «FAHRWERK»).</td></tr>
+  <tr><td>3</td><td>Turbine pill (header right)</td><td>State of the turbine: OFF grey, START in the accent colour, RUNNING green, SHUTDOWN red. Your own switches appear to the left as a green pill while they are on (e.g. «STABI», «FAHRWERK»).</td></tr>
   <tr><td>4</td><td>Bars, battery icon (far right)</td><td>Signal strength (RSSI) in four steps and the radio battery.</td></tr>
-  <tr><td>5</td><td>DREHZAHL (RPM), gauge 1</td><td>RPM. The arc reaches the highest set or actual RPM in this run (starts again at each start) (or «RPM gauge up to»). Below in yellow SET (JetCat only) or MAX.</td></tr>
+  <tr><td>5</td><td>DREHZAHL (RPM), gauge 1</td><td>RPM. The arc reaches the highest set or actual RPM in this run (starts again at each start) (or «RPM gauge up to»). Below in grey SET (JetCat only) or MAX.</td></tr>
   <tr><td>6</td><td>EGT, gauge 2</td><td>Exhaust gas temperature in °C, arc 350–800 °C. Below MAX = highest value in this run (starts again at each start).</td></tr>
   <tr><td>7</td><td>KRAFTSTOFF (FUEL), gauge 3</td><td>Remaining fuel in %, below it remaining ml. The % comes from the ECU; without it Jet calculates from ml and tank size.</td></tr>
   <tr><td>8</td><td>ECU-AKKU (ECU BATT), gauge 4</td><td>ECU battery voltage. The arc goes from empty to full for the ECU battery type and cell count. Below MIN.</td></tr>
-  <tr><td>9</td><td>STATUS (large, left)</td><td>State of the ECU as text, colour as the pill: green running, blue start, grey off/ready/cooling, red fault. Below «since 4:13» while it runs. Unknown code: «Code n». Tap it to see the last status changes (chapter 7).</td></tr>
+  <tr><td>9</td><td>STATUS (large, left)</td><td>State of the ECU as text, colour as the pill: green running, accent colour start, grey off/ready/cooling, red fault. Below «since 4:13» while it runs. Unknown code: «Code n». Tap it to see the last status changes (chapter 7).</td></tr>
   <tr><td>10</td><td>«6 Läufe» («6 runs», bottom left)</td><td>Number of counted runs of this model. Tap it to open the run list.</td></tr>
   <tr><td>11</td><td>FLUSS (FLOW) ml/min, field 1</td><td>Fuel flow in ml/min, below it fuel used in this run in ml.</td></tr>
   <tr><td>12</td><td>PUMPE (PUMP), field 2</td><td>Pump voltage in V, below MAX. With Kingtech at VSpeak as power «PW».</td></tr>
   <tr><td>13</td><td>SCHUB (THRUST), field 3</td><td>Thrust in N (JetCat only), below MAX.</td></tr>
   <tr><td>14</td><td>HÖHE (ALTITUDE), field 4</td><td>Altitude in m, below MAX.</td></tr>
   <tr><td>15</td><td>SPEED, field 5</td><td>Speed in km/h, below MAX.</td></tr>
-  <tr><td>16</td><td>EMPFANG (SIGNAL), field 6</td><td>RSSI in dB, below the receiver battery («RX 7.9V») and MIN. If your receiver sends RSSI in dBm (negative), it shows «dBm».</td></tr>
+  <tr><td>16</td><td>EMPFANG (SIGNAL), field 6</td><td>RSSI in dB, below the receiver battery («RX 7.9 V») and MIN. If your receiver sends RSSI in dBm (negative), it shows «dBm».</td></tr>
 </table>
 <p>A short grey dash instead of a number means: this value is not arriving right now or has no sensor.
 You can change what each gauge and field shows in the menu (chapter 8, group Fields).</p>
@@ -202,8 +202,9 @@ Everything else works as in full screen.</p>
 <h3>Light or dark theme</h3>
 <p>Jet follows the radio theme (System › General › Theme: Light / Dark). If you change it on the radio, Jet follows
 within about one second. Under Display › <b>Theme</b> you can also fix Jet to «Light» or «Dark».
-The colours mean the same in both themes: green good, orange warning, red alarm, blue hint, grey no value.
+The colours mean the same in both themes: green good, orange warning, red alarm, accent colour hint, grey no value.
 In the light theme Jet darkens light colours from a Studio file (for example white) so they stay readable on white. A slot with its own background colour keeps its colours.</p>
+<p><b>From 0.9.0</b> all our Luas look the same, with the colours of Ethos 26.2: dark theme an almost black page with dark grey tiles, light theme a light grey page with grey tiles. There is no blue any more: bars, borders, the START pill and the hint band use the accent colour (dark theme amber, light theme orange). Green, orange and red text is darker in the light theme so it stays readable. Text on filled areas is black, on red in the light theme white. Headings such as «Turbine 1» or «Run 3» and the Max/Min lines are grey. Values have a space before the unit («712 °C», «7.4 V», «84 m»), RPM in rpm without a thousands separator («98400 rpm»).</p>
 <div class="bild schmal"><img src="../bilder-simulator/Jet - Sim hell 800x480 12 Englisch.png" alt="Light theme"></div>
 
 <h2>6. Warnings and alarms</h2>
@@ -271,7 +272,7 @@ from «Idle from», default 10000), the radio says «Turbine running». When you
 <p>When the turbine has stood still for 5 seconds (RPM below 1000, no start or running status), the run ends and goes into the run list
 without a question. A run counts only from 30 seconds («Run counts from»); shorter runs, e.g. a failed start, are dropped.</p>
 <div class="halb">
-  <div><img src="../bilder-simulator/Jet - Sim 800x480 21 Start.png" alt="Start"><div class="t">Start: pill START, status blue</div></div>
+  <div><img src="../bilder-simulator/Jet - Sim 800x480 21 Start.png" alt="Start"><div class="t">Start: pill START, status in the accent colour</div></div>
   <div><img src="../bilder-simulator/Jet - Sim 800x480 26 Statusliste.png" alt="Status list"><div class="t">Tap STATUS: last status changes</div></div>
 </div>
 
@@ -285,9 +286,9 @@ warning are orange, beyond the alarm red.</p>
 <div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 23 Turbinen 2.png" alt="Turbines"></div>
 
 <h3>Run list</h3>
-<p>Swipe left (twice with several turbines) or tap «n runs». The runs are on the right, newest at the top, the current one blue with
-«running». The column «End» shows «SF off», «Shutdown» (red) or «-». Tap a run: on the left you see Run time, Fuel used, Max. EGT, Max. RPM,
-Fuel at end, Max. altitude, Max. speed, Lowest ECU batt, End (after a shutdown with the ECU's text) and Turbines.</p>
+<p>Swipe left (twice with several turbines) or tap «n runs». The runs are on the right, newest at the top, the current one in the accent colour with
+«running». The column «End» shows «SF off», «Shutdown» (red) or «-». Tap a run: on the left you see Run time, Fuel used, EGT Max, RPM Max,
+Fuel at end, Altitude Max, Speed Max, ECU batt Min, End (after a shutdown with the ECU's text) and Turbines.</p>
 <div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 25 Flugliste.png" alt="Run list"></div>
 <ol>
   <li>Delete one run: tap the run, <b>DELETE RUN n</b>, then <b>YES, DELETE</b>. «Run n deleted» appears at the bottom. Later numbers move up.</li>
@@ -335,6 +336,8 @@ number at «Run no. to delete») and <b>Delete whole list</b>, each with a confi
   <tr><td>RSSI warning below / RSSI alarm below</td><td>45 / 40 dB</td><td>0 to 120 dB.</td></tr>
   <tr><td>Altitude warn above / Altitude alarm above</td><td>110 / 120 m</td><td>0 to 5000 m.</td></tr>
   <tr><td>Speed warn above / Speed alarm above</td><td>0 / 0 km/h (off)</td><td>0 to 1500 km/h, step 10.</td></tr>
+  <tr><td rowspan="2">Alarm also with turbine off</td><td>all</td><td>on</td><td>Switches all ticks below on or off at once. Above it the hint «Unticked: silent while turbine off».</td></tr>
+  <tr><td>EGT, Fuel, ECU battery, Receiver battery, RSSI, Altitude, Speed</td><td>on</td><td>Off: warning and alarm of this value stay silent while «Turbine off at» is off. Error codes and shutdown reasons always come. See chapter 6.</td></tr>
   <tr><td rowspan="5">Switches</td><td>Turbine off at</td><td>SF↑</td><td>Switch position in which the turbine is off. Stopping in this position is intended, no alarm, unless the ECU reports an error code.</td></tr>
   <tr><td>Announce at</td><td>SG↓</td><td>Switch position for the announcement.</td></tr>
   <tr><td>Switch 1 / Switch 2</td><td>empty</td><td>Your own switches, shown in the header while they are on.</td></tr>
@@ -353,8 +356,6 @@ number at «Run no. to delete») and <b>Delete whole list</b>, each with a confi
   <tr><td>Vibration on alarm</td><td>off</td><td>The radio vibrates on alarm, shutdown and the fuel steps 10 and 5 %.</td></tr>
   <tr><td rowspan="2">Fields</td><td>Gauge 1 to 4, Field 1 to 6</td><td>as in the picture</td><td>Content: empty, RPM, EGT, Fuel %, ECU battery, Status, Fuel flow, Pump, Thrust, Altitude, Speed, Signal, Throttle %, Shaft RPM, ECU current, Run time, Fuel ml, Receiver battery.</td></tr>
   <tr><td>RPM gauge up to (0 = auto)</td><td>0</td><td>0 to 300,000, step 1000. End of the RPM arc; 0 = highest measured RPM.</td></tr>
-  <tr><td rowspan="2">Alarm also with turbine off</td><td>all</td><td>on</td><td>Switches all ticks below on or off at once. Above it the hint «Unticked: silent while turbine off».</td></tr>
-  <tr><td>EGT, Fuel, ECU battery, Receiver battery, RSSI, Altitude, Speed</td><td>on</td><td>Off: warning and alarm of this value stay silent while «Turbine off at» is off. Error codes and shutdown reasons always come. See chapter 6.</td></tr>
   <tr><td rowspan="2">Display</td><td>Sprache / Language</td><td>as the radio</td><td>Deutsch or English for display, menu and announcements. The menu changes the next time you open it.</td></tr>
   <tr><td>Theme</td><td>Like radio</td><td>Light or dark like the radio (System › General › Theme), switches within about 1 s; or fixed «Light» or «Dark». From 0.8.0.</td></tr>
 </table>
@@ -434,7 +435,7 @@ itself. Jet reads the file when the model is loaded.</p>
   <div><img src="../bilder-simulator/Jet - Sim 480x320 06 Alarm.png" alt="480x320"><div class="t">480 × 320 (X18): shortened titles</div></div>
   <div><img src="../bilder-simulator/Jet - Sim 800x480 12 Englisch.png" alt="English"><div class="t">English: language in the menu or as the radio</div></div>
 </div>
-<p class="klein">Jet version 0.8.2 · 29 Nov 2026</p>
+<p class="klein">Jet version 0.9.0 · 30 Nov 2026</p>
 
 </body>
 </html>

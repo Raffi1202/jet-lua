@@ -19,7 +19,7 @@ Deutsch und Englisch.
   (ProJET Hornet III u. a.) und der VSpeak-Converter für Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky
   und JetCat. Der Hersteller wird an den Sensoren erkannt oder im Menü gewählt. Alle anderen: Sensoren von Hand.
 - **Vier Tachos:** Drehzahl, EGT, Kraftstoff % und ECU-Akku. **STATUS** als Text in der Farbe des Zustands
-  (läuft grün, Start blau, aus grau, Fehler rot). **Sechs Felder** frei belegbar (Fluss, Pumpe, Schub, Höhe, Speed,
+  (läuft grün, Start in der Akzentfarbe, aus grau, Fehler rot). **Sechs Felder** frei belegbar (Fluss, Pumpe, Schub, Höhe, Speed,
   Empfang, Gas % …).
 - **Vollbild oder kompakt:** Im Layout mit Ethos-Kopf- und Fussleiste zeigt Jet von selbst eine Kompaktansicht mit
   vier Tachos und acht Feldern.
@@ -52,7 +52,7 @@ Deutsch und Englisch.
 
 ## Schnellstart in 5 Schritten
 
-1. `Jet-0.8.2.zip` aus dem neusten **Release** herunterladen (rechts auf der Repo-Seite unter «Releases»).
+1. `Jet-0.9.0.zip` aus dem neusten **Release** herunterladen (rechts auf der Repo-Seite unter «Releases»).
 2. Sender per USB anschliessen, am Sender **Ethos Suite** wählen, am Computer die **FrSky Suite** öffnen.
 3. Suite › **Lua-Bibliothek** › **Von lokaler ZIP installieren** › die ZIP wählen. Danach den Sender neu starten.
 4. Modell › Bildschirme › **+** › Layout **Vollbild** (oder mit Leisten) › ins Feld tippen › Widget **Jet**.
@@ -73,7 +73,7 @@ Ohne Suite geht es auch per USB-Speicher bzw. SD-Karte (Anleitung Kapitel 2).
 | Versionen | [`CHANGELOG.md`](CHANGELOG.md) |
 | Texte der Sprachansagen | [`docs/Sprachansagen.md`](docs/Sprachansagen.md) |
 
-## Sender und Stand der Erprobung (Version 0.8.2, 29.11.2026)
+## Sender und Stand der Erprobung (Version 0.9.0, 30.11.2026)
 
 | Display | Sender | Stand |
 |---|---|---|

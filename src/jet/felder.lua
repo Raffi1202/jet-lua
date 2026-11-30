@@ -78,6 +78,18 @@ M.gruppen = {
     { "speedW", "z", { "Speed Warnung über", "Speed warn above" }, 0, 0, 1500, 0, " km/h", 10 },
     { "speedA", "z", { "Speed Alarm über", "Speed alarm above" }, 0, 0, 1500, 0, " km/h", 10 },
   } },
+  -- «Alarm auch bei Turbine aus» je überwachtem Wert (Lua-Studio-Format 2 §3.5, Schlüssel beiMotorAus): ohne Haken
+  -- schweigt dieser Grenzwert-Alarm, solange der Schalter «Turbine aus» auf aus steht. Fehlercodes und
+  -- Abschaltgründe kommen immer. Das Menü setzt oben einen Schalter «alle» davor.
+  { { "Alarm auch bei Turbine aus", "Alarm also with turbine off" }, {
+    { "egtMA", "b", "EGT", true },
+    { "kraftMA", "b", { "Kraftstoff", "Fuel" }, true },
+    { "ecuMA", "b", { "ECU-Akku", "ECU battery" }, true },
+    { "rxMA", "b", { "Empfängerakku", "Receiver battery" }, true },
+    { "rssiMA", "b", "RSSI", true },
+    { "hoeheMA", "b", { "Höhe", "Altitude" }, true },
+    { "speedMA", "b", "Speed", true },
+  } },
   { { "Schalter", "Switches" }, {
     { "swAus", "q", { "Turbine aus bei", "Turbine off at" } },
     { "swAnsage", "q", { "Ansage bei", "Announce at" } },
@@ -113,18 +125,6 @@ M.gruppen = {
     { "f5", "w", { "Feld 5", "Field 5" }, 10, INHALT },
     { "f6", "w", { "Feld 6", "Field 6" }, 11, INHALT },
     { "maxRpm", "z", { "Tacho Drehzahl bis (0 = auto)", "RPM gauge up to (0 = auto)" }, 0, 0, 300000, 0, "", 1000 },
-  } },
-  -- «Alarm auch bei Turbine aus» je überwachtem Wert (Lua-Studio-Format 2 §3.5, Schlüssel beiMotorAus): ohne Haken
-  -- schweigt dieser Grenzwert-Alarm, solange der Schalter «Turbine aus» auf aus steht. Fehlercodes und
-  -- Abschaltgründe kommen immer. Das Menü setzt oben einen Schalter «alle» davor.
-  { { "Alarm auch bei Turbine aus", "Alarm also with turbine off" }, {
-    { "egtMA", "b", "EGT", true },
-    { "kraftMA", "b", { "Kraftstoff", "Fuel" }, true },
-    { "ecuMA", "b", { "ECU-Akku", "ECU battery" }, true },
-    { "rxMA", "b", { "Empfängerakku", "Receiver battery" }, true },
-    { "rssiMA", "b", "RSSI", true },
-    { "hoeheMA", "b", { "Höhe", "Altitude" }, true },
-    { "speedMA", "b", "Speed", true },
   } },
   { { "Anzeige", "Display" }, {
     { "sprache", "w", "Sprache / Language", 0,

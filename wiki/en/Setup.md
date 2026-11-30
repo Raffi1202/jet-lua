@@ -20,7 +20,7 @@ You reach the widget menu any time through Model › Screens › select the scre
 
 ## 4. Assign sensors
 
-- Switch on receiver and ECU so that telemetry runs. The first time, Jet looks for the sensors by itself; a short blue note «… sensors assigned automatically» appears at the bottom.
+- Switch on receiver and ECU so that telemetry runs. The first time, Jet looks for the sensors by itself; a short note in the accent colour «… sensors assigned automatically» appears at the bottom.
 
 - Open the menu. At the top, **Detected** shows the manufacturer Jet recognised from the sensors, e.g. «JetCat». If it says «nothing yet», open the group **Manufacturer** and select it under **Manufacturer** yourself.
 
@@ -101,6 +101,8 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 | Limits (0 = off) | RSSI warning below / RSSI alarm below | 45 / 40 dB | 0 to 120 dB. |
 | Limits (0 = off) | Altitude warn above / Altitude alarm above | 110 / 120 m | 0 to 5000 m. |
 | Limits (0 = off) | Speed warn above / Speed alarm above | 0 / 0 km/h (off) | 0 to 1500 km/h, step 10. |
+| Alarm also with turbine off | all | on | Switches all ticks below on or off at once. Above it the hint «Unticked: silent while turbine off». |
+| Alarm also with turbine off | EGT, Fuel, ECU battery, Receiver battery, RSSI, Altitude, Speed | on | Off: warning and alarm of this value stay silent while «Turbine off at» is off. Error codes and shutdown reasons always come. See chapter 6. |
 | Switches | Turbine off at | SF↑ | Switch position in which the turbine is off. Stopping in this position is intended, no alarm, unless the ECU reports an error code. |
 | Switches | Announce at | SG↓ | Switch position for the announcement. |
 | Switches | Switch 1 / Switch 2 | empty | Your own switches, shown in the header while they are on. |
@@ -119,8 +121,6 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 | Announcements | Vibration on alarm | off | The radio vibrates on alarm, shutdown and the fuel steps 10 and 5 %. |
 | Fields | Gauge 1 to 4, Field 1 to 6 | as in the picture | Content: empty, RPM, EGT, Fuel %, ECU battery, Status, Fuel flow, Pump, Thrust, Altitude, Speed, Signal, Throttle %, Shaft RPM, ECU current, Run time, Fuel ml, Receiver battery. |
 | Fields | RPM gauge up to (0 = auto) | 0 | 0 to 300,000, step 1000. End of the RPM arc; 0 = highest measured RPM. |
-| Alarm also with turbine off | all | on | Switches all ticks below on or off at once. Above it the hint «Unticked: silent while turbine off». |
-| Alarm also with turbine off | EGT, Fuel, ECU battery, Receiver battery, RSSI, Altitude, Speed | on | Off: warning and alarm of this value stay silent while «Turbine off at» is off. Error codes and shutdown reasons always come. See chapter 6. |
 | Display | Sprache / Language | as the radio | Deutsch or English for display, menu and announcements. The menu changes the next time you open it. |
 | Display | Theme | Like radio | Light or dark like the radio (System › General › Theme), switches within about 1 s; or fixed «Light» or «Dark». From 0.8.0. |
 

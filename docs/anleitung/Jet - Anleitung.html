@@ -47,7 +47,7 @@
 <body>
 
 <h1>Jet</h1>
-<div class="unter">Anzeige für Turbinen · Anleitung · Version 0.8.2 · Stand 29.11.2026</div>
+<div class="unter">Anzeige für Turbinen · Anleitung · Version 0.9.0 · Stand 30.11.2026</div>
 
 <div class="bild schmal">
   <img src="../bilder-simulator/Jet - Sim 800x480 04 Normal.png" alt="Jet auf dem Sender">
@@ -59,7 +59,7 @@ Schub, Höhe, Geschwindigkeit und Empfang. Sie überwacht die Werte in zwei Stuf
 sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
 
 <div class="kasten">
-  <b>Stand der Erprobung:</b> Mit dem Zufallstest und im Ethos-Simulator 26.2 (X18RS) geprüft: Vollbild 800 × 480 direkt,
+  <b>Bilder:</b> Die Bilder in dieser Anleitung zeigen noch das Aussehen vor 0.9.0 (Farben und Beschriftungen, siehe Kapitel «Design»). <b>Stand der Erprobung:</b> Mit dem Zufallstest und im Ethos-Simulator 26.2 (X18RS) geprüft: Vollbild 800 × 480 direkt,
   640 × 360, 480 × 320 und 480 × 272 sowie die Kompaktansicht 784 × 316, 630 × 258 und 472 × 210 nachgestellt.
   Sendertest an einer echten X18RS mit simulierter JetCat-Telemetrie bestanden (Version 0.1.5, Code gleich in 0.1.6: Anzeige, Status, Abschaltung mit Grund bei SF «ein» und «aus», EGT-Alarm, Ansagen «Turbine aus», «Flammabriss», «Turbine läuft», «EGT hoch»). Noch nicht am Sender: Ansageschalter mit mehreren Teilen, englische Ansagen, Vibration, Turbine 2–4, Xicoy und SportECU. <b>Noch nie</b> mit einer echten Turbinen-ECU getestet, nur mit simulierter
   Telemetrie. Die Installation über die FrSky Suite ist noch nicht ausprobiert.<br>
@@ -80,7 +80,7 @@ sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
   <li>Am Modell die Sensoren schon gesucht (Modell › Telemetrie › Sensoren suchen).</li>
   <li>Die Grösse deines Tanks in ml, die Art und Zellenzahl deines ECU-Akkus.</li>
   <li>Einen Computer mit der FrSky Suite und ein USB-Kabel.</li>
-  <li>Die Datei <code>Jet-0.8.2.zip</code>. Sie liegt neben dieser Anleitung in <code>Jet-0.8.2-share.zip</code>. Entpacke nur die äussere ZIP, die innere nicht.</li>
+  <li>Die Datei <code>Jet-0.9.0.zip</code>. Sie liegt neben dieser Anleitung in <code>Jet-0.9.0-share.zip</code>. Entpacke nur die äussere ZIP, die innere nicht.</li>
 </ul>
 
 <h2>2. Installieren</h2>
@@ -89,7 +89,7 @@ sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
   <li>Am Sender erscheint eine Auswahl. Wähle <b>Ethos Suite</b>.</li>
   <li>Öffne am Computer die <b>FrSky Suite</b>. Der Sender wird oben angezeigt.</li>
   <li>Klicke auf <b>Lua-Bibliothek</b>, dann auf <b>Von lokaler ZIP installieren</b>.</li>
-  <li>Wähle die Datei <code>Jet-0.8.2.zip</code>. Die Suite kopiert alles an den richtigen Ort.</li>
+  <li>Wähle die Datei <code>Jet-0.9.0.zip</code>. Die Suite kopiert alles an den richtigen Ort.</li>
   <li>Ziehe das Kabel ab und starte den Sender neu.</li>
 </ol>
 <p class="klein">Ohne Suite: Sender als «USB-Speicher» anschliessen und den Ordner <code>jet</code> aus der ZIP in den
@@ -111,7 +111,7 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
 
 <h2>4. Sensoren zuweisen</h2>
 <ol>
-  <li>Schalte Empfänger und ECU ein, damit die Telemetrie läuft. Beim ersten Mal sucht Jet die Sensoren selbst; unten erscheint kurz blau
+  <li>Schalte Empfänger und ECU ein, damit die Telemetrie läuft. Beim ersten Mal sucht Jet die Sensoren selbst; unten erscheint kurz in der Akzentfarbe
   «… Sensoren automatisch zugewiesen».</li>
   <li>Öffne das Menü. Oben steht bei <b>Erkannt</b> der Hersteller, den Jet an den Sensoren erkannt hat, z. B. «JetCat».
   Steht dort «noch nichts», öffne die Gruppe <b>Hersteller</b> und wähle ihn bei <b>Hersteller</b> selbst.</li>
@@ -169,22 +169,22 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
 </div>
 <table>
   <tr><th style="width:9mm">Nr.</th><th>Feld (Ort)</th><th>Was es zeigt</th></tr>
-  <tr><td>1</td><td>Modellname (Kopfzeile links)</td><td>Name des Modells im Sender. Die Kopfzeile wird <span class="orange">orange</span> bei einer Warnung und <span class="rot">rot</span> bei einem Alarm oder einer Abschaltung.</td></tr>
+  <tr><td>1</td><td>Modellname (Kopfzeile links)</td><td>Name des Modells im Sender. Die Kopfzeile wird <span class="orange">orange</span> bei einer Warnung und <span class="rot">rot</span> bei einem Alarm oder einer Abschaltung. Ab 0.9.0 steht dann anstelle des Modellnamens der Grund im Klartext (z. B. «EGT HOCH», «KRAFTSTOFF TIEF», bei einer Abschaltung deren Grund), und die betroffene Kachel ist rot umrandet.</td></tr>
   <tr><td>2</td><td>Laufzeit (Kopfzeile Mitte)</td><td>Dauer des laufenden Laufs in Minuten:Sekunden. Sie läuft, solange die Turbine dreht.</td></tr>
-  <tr><td>3</td><td>Turbinen-Pille (Kopfzeile rechts)</td><td>Zustand der Turbine: AUS grau, START blau, LÄUFT grün, ABSCHALTUNG rot. Links davon erscheinen deine eigenen Schalter als grüne Pille, solange sie eingeschaltet sind (z. B. «STABI», «FAHRWERK»).</td></tr>
+  <tr><td>3</td><td>Turbinen-Pille (Kopfzeile rechts)</td><td>Zustand der Turbine: AUS grau, START in der Akzentfarbe, LÄUFT grün, ABSCHALTUNG rot. Links davon erscheinen deine eigenen Schalter als grüne Pille, solange sie eingeschaltet sind (z. B. «STABI», «FAHRWERK»).</td></tr>
   <tr><td>4</td><td>Balken, Akkusymbol (ganz rechts)</td><td>Empfangsstärke (RSSI) in vier Stufen und der Akku des Senders.</td></tr>
-  <tr><td>5</td><td>DREHZAHL (Tacho 1)</td><td>Drehzahl in U/min. Der Bogen reicht bis zur höchsten Soll- oder Ist-Drehzahl in diesem Lauf (beginnt bei jedem Start neu) (oder bis «Tacho Drehzahl bis»). Darunter gelb SOLL (nur JetCat) oder HÖCHST.</td></tr>
-  <tr><td>6</td><td>EGT (Tacho 2)</td><td>Abgastemperatur in °C, Bogen 350–800 °C. Darunter HÖCHST = höchster Wert in diesem Lauf (beginnt bei jedem Start neu).</td></tr>
+  <tr><td>5</td><td>DREHZAHL (Tacho 1)</td><td>Drehzahl in U/min. Der Bogen reicht bis zur höchsten Soll- oder Ist-Drehzahl in diesem Lauf (beginnt bei jedem Start neu) (oder bis «Tacho Drehzahl bis»). Darunter grau SOLL (nur JetCat) oder MAX.</td></tr>
+  <tr><td>6</td><td>EGT (Tacho 2)</td><td>Abgastemperatur in °C, Bogen 350–800 °C. Darunter MAX = höchster Wert in diesem Lauf (beginnt bei jedem Start neu).</td></tr>
   <tr><td>7</td><td>KRAFTSTOFF (Tacho 3)</td><td>Rest in %, darunter Rest in ml. Der %-Wert kommt von der ECU; fehlt er, rechnet Jet aus ml und Tankgrösse.</td></tr>
-  <tr><td>8</td><td>ECU-AKKU (Tacho 4)</td><td>Spannung des ECU-Akkus in Volt. Der Bogen geht von leer bis voll je ECU-Akkuart und Zellenzahl. Darunter TIEFST.</td></tr>
-  <tr><td>9</td><td>STATUS (gross, links)</td><td>Zustand der ECU als Text, Farbe wie die Pille: grün läuft, blau Start, grau aus/bereit/abkühlen, rot Fehler. Darunter «seit 4:13», solange sie läuft. Kennt Jet den Code nicht: «Code n». Antippen öffnet die letzten Statuswechsel (Kapitel 7).</td></tr>
+  <tr><td>8</td><td>ECU-AKKU (Tacho 4)</td><td>Spannung des ECU-Akkus in Volt. Der Bogen geht von leer bis voll je ECU-Akkuart und Zellenzahl. Darunter MIN.</td></tr>
+  <tr><td>9</td><td>STATUS (gross, links)</td><td>Zustand der ECU als Text, Farbe wie die Pille: grün läuft, Akzentfarbe Start, grau aus/bereit/abkühlen, rot Fehler. Darunter «seit 4:13», solange sie läuft. Kennt Jet den Code nicht: «Code n». Antippen öffnet die letzten Statuswechsel (Kapitel 7).</td></tr>
   <tr><td>10</td><td>«6 Läufe» (unten links)</td><td>Zahl der gezählten Läufe dieses Modells. Antippen öffnet die Flugliste.</td></tr>
   <tr><td>11</td><td>FLUSS ml/min (Feld 1)</td><td>Kraftstofffluss in ml/min, darunter in diesem Lauf verbraucht in ml.</td></tr>
-  <tr><td>12</td><td>PUMPE (Feld 2)</td><td>Pumpenspannung in V, darunter HÖCHST. Bei Kingtech am VSpeak als Leistung «PW».</td></tr>
-  <tr><td>13</td><td>SCHUB (Feld 3)</td><td>Schub in N (nur JetCat), darunter HÖCHST.</td></tr>
-  <tr><td>14</td><td>HÖHE (Feld 4)</td><td>Höhe in m, darunter HÖCHST.</td></tr>
-  <tr><td>15</td><td>SPEED (Feld 5)</td><td>Geschwindigkeit in km/h, darunter HÖCHST.</td></tr>
-  <tr><td>16</td><td>EMPFANG (Feld 6)</td><td>RSSI in dB, darunter Empfängerakku («RX 7,9V») und TIEFST. Liefert dein Empfänger RSSI in dBm (negativ), steht «dBm».</td></tr>
+  <tr><td>12</td><td>PUMPE (Feld 2)</td><td>Pumpenspannung in V, darunter MAX. Bei Kingtech am VSpeak als Leistung «PW».</td></tr>
+  <tr><td>13</td><td>SCHUB (Feld 3)</td><td>Schub in N (nur JetCat), darunter MAX.</td></tr>
+  <tr><td>14</td><td>HÖHE (Feld 4)</td><td>Höhe in m, darunter MAX.</td></tr>
+  <tr><td>15</td><td>SPEED (Feld 5)</td><td>Geschwindigkeit in km/h, darunter MAX.</td></tr>
+  <tr><td>16</td><td>EMPFANG (Feld 6)</td><td>RSSI in dB, darunter Empfängerakku («RX 7,9 V») und MIN. Liefert dein Empfänger RSSI in dBm (negativ), steht «dBm».</td></tr>
 </table>
 <p>Ein kurzer grauer Strich statt einer Zahl heisst: Dieser Wert kommt gerade nicht an oder hat keinen Sensor.
 Was in welchem Tacho und Feld steht, kannst du im Menü ändern (Kapitel 8, Gruppe Felder).</p>
@@ -204,8 +204,9 @@ Alles andere geht wie im Vollbild.</p>
 <h3>Design hell oder dunkel</h3>
 <p>Jet folgt dem Design der Funke (System › Allgemein › Design: Hell / Dunkel). Stellst du die Funke um, wechselt Jet
 nach höchstens etwa einer Sekunde mit. Unter Anzeige › <b>Design</b> stellst du Jet auch fest auf «Hell» oder «Dunkel».
-Die Farben bedeuten in beiden Designs dasselbe: grün gut, orange Warnung, rot Alarm, blau Hinweis, grau kein Wert.
+Die Farben bedeuten in beiden Designs dasselbe: grün gut, orange Warnung, rot Alarm, Akzentfarbe Hinweis, grau kein Wert.
 Helle Farben aus einer Studio-Datei (zum Beispiel Weiss) dunkelt Jet im hellen Design ab, damit sie auf Weiss lesbar bleiben. Ein Platz mit eigener Hintergrundfarbe behält seine Farben.</p>
+<p><b>Ab 0.9.0</b> sehen alle unsere Luas gleich aus, mit den Farben von Ethos 26.2: dunkel fast schwarze Seite mit dunkelgrauen Kacheln, hell hellgraue Seite mit grauen Kacheln. Blau gibt es nicht mehr: Balken, Ränder, die START-Pille und das Hinweisband sind in der Akzentfarbe (dunkel bernstein, hell orange). Grüne, orange und rote Schrift ist im hellen Design dunkler, damit sie lesbar bleibt. Schrift auf gefüllten Flächen ist schwarz, auf Rot im hellen Design weiss. Überschriften wie «Turbine 1» oder «Lauf 3» und die Max/Min-Zeilen sind grau. Werte stehen mit Leerzeichen vor der Einheit («712 °C», «7,4 V», «84 m»), die Drehzahl in U/min, ab 10 000 mit Apostroph («98'400 U/min»).</p>
 <div class="halb">
   <div><img src="../bilder-simulator/Jet - Sim hell 800x480 04 Normal.png" alt="Design hell"><div class="t">Design hell</div></div>
   <div><img src="../bilder-simulator/Jet - Sim hell 800x480 06 Alarm.png" alt="Design hell bei Alarm"><div class="t">Hell bei Alarm: Kopf rot, Schrift weiss</div></div>
@@ -277,7 +278,7 @@ Grenzwert-Alarme (EGT, Kraftstoff, Akkus, Empfang) kommen auch bei SF «aus», a
 <p>Steht die Turbine 5 Sekunden (Drehzahl unter 1000 U/min, kein Start- oder Lauf-Status), endet der Lauf und kommt ohne Rückfrage in die
 Flugliste. Ein Lauf zählt erst ab 30 Sekunden («Lauf zählt ab»); kürzere Läufe, z. B. ein Fehlstart, fallen weg.</p>
 <div class="halb">
-  <div><img src="../bilder-simulator/Jet - Sim 800x480 21 Start.png" alt="Start"><div class="t">Start: Pille START, Status blau</div></div>
+  <div><img src="../bilder-simulator/Jet - Sim 800x480 21 Start.png" alt="Start"><div class="t">Start: Pille START, Status in der Akzentfarbe</div></div>
   <div><img src="../bilder-simulator/Jet - Sim 800x480 26 Statusliste.png" alt="Statusliste"><div class="t">STATUS antippen: letzte Statuswechsel</div></div>
 </div>
 
@@ -292,8 +293,8 @@ Warnung sind orange, über dem Alarm rot.</p>
 
 <h3>Flugliste</h3>
 <p>Wische nach links (bei mehreren Turbinen zweimal) oder tippe auf «n Läufe». Rechts stehen die Läufe, der neuste oben, der laufende
-blau mit «läuft». Die Spalte «Ende» zeigt «SF aus», «Abschaltung» (rot) oder «-». Tippe einen Lauf an: Links erscheinen Laufzeit,
-Verbraucht, Höchst-EGT, Höchst-Drehzahl, Kraftstoff am Ende, Höchste Höhe, Höchst-Speed, Tiefster ECU-Akku, Ende (bei einer Abschaltung
+in der Akzentfarbe mit «läuft». Die Spalte «Ende» zeigt «SF aus», «Abschaltung» (rot) oder «-». Tippe einen Lauf an: Links erscheinen Laufzeit,
+Verbraucht, EGT Max, Drehzahl Max, Kraftstoff am Ende, Höhe Max, Speed Max, ECU-Akku Min, Ende (bei einer Abschaltung
 mit dem Text der ECU) und Turbinen.</p>
 <div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 25 Flugliste.png" alt="Flugliste"></div>
 <ol>
@@ -342,6 +343,8 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><td>RSSI Warnung unter / Alarm unter</td><td>45 / 40 dB</td><td>0 bis 120 dB.</td></tr>
   <tr><td>Höhe Warnung über / Alarm über</td><td>110 / 120 m</td><td>0 bis 5000 m.</td></tr>
   <tr><td>Speed Warnung über / Alarm über</td><td>0 / 0 km/h (aus)</td><td>0 bis 1500 km/h, Schritt 10.</td></tr>
+  <tr><td rowspan="2">Alarm auch bei Turbine aus</td><td>alle</td><td>ein</td><td>Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus».</td></tr>
+  <tr><td>EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed</td><td>ein</td><td>Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6.</td></tr>
   <tr><td rowspan="5">Schalter</td><td>Turbine aus bei</td><td>SF↑</td><td>Schalterstellung, in der die Turbine aus ist. Abschalten in dieser Stellung gilt als gewollt, ohne Alarm, ausser die ECU meldet einen Fehlercode.</td></tr>
   <tr><td>Ansage bei</td><td>SG↓</td><td>Schalterstellung für die Ansage.</td></tr>
   <tr><td>Schalter 1 / Schalter 2</td><td>leer</td><td>Eigene Schalter, die in der Kopfzeile erscheinen, solange sie eingeschaltet sind.</td></tr>
@@ -360,8 +363,6 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><td>Vibration bei Alarm</td><td>aus</td><td>Der Sender vibriert bei Alarm, Abschaltung und den Kraftstoffstufen 10 und 5 %.</td></tr>
   <tr><td rowspan="2">Felder</td><td>Tacho 1 bis 4, Feld 1 bis 6</td><td>wie im Bild</td><td>Inhalt wählbar: leer, Drehzahl, EGT, Kraftstoff %, ECU-Akku, Status, Kraftstofffluss, Pumpe, Schub, Höhe, Speed, Empfang, Gas %, Welle, ECU-Strom, Laufzeit, Kraftstoff ml, Empfängerakku.</td></tr>
   <tr><td>Tacho Drehzahl bis (0 = auto)</td><td>0</td><td>0 bis 300 000, Schritt 1000. Endwert des Drehzahlbogens; 0 = höchste gemessene Drehzahl.</td></tr>
-  <tr><td rowspan="2">Alarm auch bei Turbine aus</td><td>alle</td><td>ein</td><td>Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus».</td></tr>
-  <tr><td>EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed</td><td>ein</td><td>Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6.</td></tr>
   <tr><td rowspan="2">Anzeige</td><td>Sprache / Language</td><td>wie der Sender</td><td>Deutsch oder English für Anzeige, Menü und Ansagen. Das Menü wechselt beim nächsten Öffnen.</td></tr>
   <tr><td>Design</td><td>Wie Funke</td><td>Hell oder dunkel wie die Funke (System › Allgemein › Design), Wechsel nach höchstens etwa 1 s; oder fest «Hell» bzw. «Dunkel». Ab 0.8.0.</td></tr>
 </table>
@@ -440,7 +441,7 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
   <div><img src="../bilder-simulator/Jet - Sim 480x320 06 Alarm.png" alt="480x320"><div class="t">480 × 320 (X18): gekürzte Titel</div></div>
   <div><img src="../bilder-simulator/Jet - Sim 800x480 12 Englisch.png" alt="Englisch"><div class="t">Englisch: Sprache im Menü oder wie der Sender</div></div>
 </div>
-<p class="klein">Jet Version 0.8.2 · 29.11.2026</p>
+<p class="klein">Jet Version 0.9.0 · 30.11.2026</p>
 
 </body>
 </html>

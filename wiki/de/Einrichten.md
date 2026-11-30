@@ -20,7 +20,7 @@ Das Menü des Widgets erreichst du später jederzeit über Modell › Bildschirm
 
 ## 4. Sensoren zuweisen
 
-- Schalte Empfänger und ECU ein, damit die Telemetrie läuft. Beim ersten Mal sucht Jet die Sensoren selbst; unten erscheint kurz blau «… Sensoren automatisch zugewiesen».
+- Schalte Empfänger und ECU ein, damit die Telemetrie läuft. Beim ersten Mal sucht Jet die Sensoren selbst; unten erscheint kurz in der Akzentfarbe «… Sensoren automatisch zugewiesen».
 
 - Öffne das Menü. Oben steht bei **Erkannt** der Hersteller, den Jet an den Sensoren erkannt hat, z. B. «JetCat». Steht dort «noch nichts», öffne die Gruppe **Hersteller** und wähle ihn bei **Hersteller** selbst.
 
@@ -101,6 +101,8 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Grenzwerte (0 = aus) | RSSI Warnung unter / Alarm unter | 45 / 40 dB | 0 bis 120 dB. |
 | Grenzwerte (0 = aus) | Höhe Warnung über / Alarm über | 110 / 120 m | 0 bis 5000 m. |
 | Grenzwerte (0 = aus) | Speed Warnung über / Alarm über | 0 / 0 km/h (aus) | 0 bis 1500 km/h, Schritt 10. |
+| Alarm auch bei Turbine aus | alle | ein | Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus». |
+| Alarm auch bei Turbine aus | EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed | ein | Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6. |
 | Schalter | Turbine aus bei | SF↑ | Schalterstellung, in der die Turbine aus ist. Abschalten in dieser Stellung gilt als gewollt, ohne Alarm, ausser die ECU meldet einen Fehlercode. |
 | Schalter | Ansage bei | SG↓ | Schalterstellung für die Ansage. |
 | Schalter | Schalter 1 / Schalter 2 | leer | Eigene Schalter, die in der Kopfzeile erscheinen, solange sie eingeschaltet sind. |
@@ -119,8 +121,6 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Ansagen | Vibration bei Alarm | aus | Der Sender vibriert bei Alarm, Abschaltung und den Kraftstoffstufen 10 und 5 %. |
 | Felder | Tacho 1 bis 4, Feld 1 bis 6 | wie im Bild | Inhalt wählbar: leer, Drehzahl, EGT, Kraftstoff %, ECU-Akku, Status, Kraftstofffluss, Pumpe, Schub, Höhe, Speed, Empfang, Gas %, Welle, ECU-Strom, Laufzeit, Kraftstoff ml, Empfängerakku. |
 | Felder | Tacho Drehzahl bis (0 = auto) | 0 | 0 bis 300 000, Schritt 1000. Endwert des Drehzahlbogens; 0 = höchste gemessene Drehzahl. |
-| Alarm auch bei Turbine aus | alle | ein | Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus». |
-| Alarm auch bei Turbine aus | EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed | ein | Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6. |
 | Anzeige | Sprache / Language | wie der Sender | Deutsch oder English für Anzeige, Menü und Ansagen. Das Menü wechselt beim nächsten Öffnen. |
 | Anzeige | Design | Wie Funke | Hell oder dunkel wie die Funke (System › Allgemein › Design), Wechsel nach höchstens etwa 1 s; oder fest «Hell» bzw. «Dunkel». Ab 0.8.0. |
 

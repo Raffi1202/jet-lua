@@ -5,7 +5,8 @@
 local S = {}
 local floor, max, min = math.floor, math.max, math.min
 
-local function ganz(x) return x and string.format("%.0f", x) or nil end
+local ZZ   -- Baukasten (zeichnen.lua), in inhalt gesetzt
+local function ganz(x) return x and ZZ.zahl(x) or nil end   -- ganze Zahl, deutsch ab 10 000 mit Apostroph
 
 -- Bei mehreren Turbinen: «T2» hinter dem kritischsten Wert
 local function tn(w, k)
@@ -15,6 +16,7 @@ end
 
 -- Inhalt Nummer n: { titel, wert, einheit, anteil, farbe, unten, untenFarbe, st, akzent, wertFarbe }
 local function inhalt(w, Z, n, klein)
+  ZZ = Z
   local v, c, T, C, st = w.v, w.cfg, w.T, Z.C, w.st
   local function mx(x, e) return x and (T.hoechst .. " " .. x .. e) or nil end
   if n == 1 then
@@ -24,26 +26,26 @@ local function inhalt(w, Z, n, klein)
       farbe = C.hblau, unten = unten, untenFarbe = C.gelb, akzent = C.hblau, kurz = "" }
   elseif n == 2 then
     return { titel = T.t2 .. tn(w, "egt"), wert = ganz(v.egt), einheit = "°C", anteil = v.egt and (v.egt - 350) / 450,
-      farbe = Z.stufenFarbe(st.egt, C.gruen), unten = mx(ganz(v.egtHoch), "°C"), untenFarbe = C.gelb, st = st.egt,
-      akzent = Z.stufenFarbe(st.egt, C.gruen), kurz = "°C" }
+      farbe = Z.stufenFarbe(st.egt, C.gruen), unten = mx(ganz(v.egtHoch), " °C"), untenFarbe = C.gelb, st = st.egt,
+      akzent = Z.stufenFarbe(st.egt, C.gruen), kurz = "  °C" }
   elseif n == 3 then
     local unten, uf = v.mlRest and (ganz(v.mlRest) .. " ml") or nil, C.weiss
-    if v.tankFehlt then unten, uf = T.tankEinst, C.orange
+    if v.tankFehlt then unten, uf = T.tankEinst, C.sOrange
     elseif v.ml and v.mlRest == nil then unten = ganz(v.ml) .. " ml" end
     return { titel = (klein and T.t3k or T.t3) .. tn(w, "proz"), wert = ganz(v.proz), einheit = "%",
       anteil = v.proz and v.proz / 100, farbe = Z.stufenFarbe(st.kraft, C.gruen), unten = unten, untenFarbe = uf,
-      st = st.kraft, akzent = Z.stufenFarbe(st.kraft, C.gruen), kurz = " %" }
+      st = st.kraft, akzent = Z.stufenFarbe(st.kraft, C.gruen), kurz = "  %" }
   elseif n == 4 then
     local lv = w.ECU_LEER_VOLL[c.ecuArt or 1] or w.ECU_LEER_VOLL[1]
     local z = max(1, c.ecuZellen or 2)
     return { titel = T.t4 .. tn(w, "ecu"), wert = v.ecu and Z.zahl(v.ecu, 1), einheit = T.volt,
       anteil = v.ecu and (v.ecu / z - lv[1]) / (lv[2] - lv[1]), farbe = Z.stufenFarbe(st.ecu, C.gruen),
-      unten = v.ecuTief and (T.tiefst .. " " .. Z.zahl(v.ecuTief, 1) .. "V"), untenFarbe = C.gelb, st = st.ecu,
-      akzent = C.gruen, kurz = "V" }
+      unten = v.ecuTief and (T.tiefst .. " " .. Z.zahl(v.ecuTief, 1) .. " V"), untenFarbe = C.gelb, st = st.ecu,
+      akzent = C.gruen, kurz = "  V" }
   elseif n == 5 then
     local t = w.tb[1]
     local text = t.text or (t.code ~= nil and string.format(T.code, tostring(t.code))) or nil
-    local f = ({ C.grau, C.blau, C.gruen, C.rot })[t.gruppe or 0] or C.weiss
+    local f = C.statusF[t.gruppe or 0] or C.weiss
     local st5 = nil
     if w.absch then
       st5 = 2
@@ -53,7 +55,7 @@ local function inhalt(w, Z, n, klein)
     local unten = nil
     if w.akt and t.gruppe == 3 then unten = string.format(T.seit, Z.zeit(w.akt[2] or 0)) end
     return { titel = T.t5, wert = text, einheit = "", farbe = f, st = st5, unten = unten, untenFarbe = C.titel,
-      wertFarbe = f, status = true, akzent = f }
+      wertFarbe = C.statusS[t.gruppe or 0] or C.weiss, status = true, akzent = f }
   elseif n == 6 then
     local a = w.akt
     return { titel = klein and T.t6 or (T.t6 .. " ml/min"), wert = ganz(v.fluss), einheit = "ml/min",
@@ -61,52 +63,52 @@ local function inhalt(w, Z, n, klein)
       unten = a and a[3] and string.format(T.verbr, ganz(a[3])) or nil }
   elseif n == 7 then
     local pw = v.pumpePW
-    local wert = v.pumpe and (pw and (ganz(v.pumpe * 100) .. " PW") or (Z.zahl(v.pumpe, 2) .. " V"))
-    local hoch = v.pumpeHoch and (pw and (ganz(v.pumpeHoch * 100) .. " PW") or (Z.zahl(v.pumpeHoch, 2) .. "V"))
+    local wert = v.pumpe and (pw and (ganz(v.pumpe * 100) .. "  PW") or (Z.zahl(v.pumpe, 2) .. "  V"))
+    local hoch = v.pumpeHoch and (pw and (ganz(v.pumpeHoch * 100) .. " PW") or (Z.zahl(v.pumpeHoch, 2) .. " V"))
     return { titel = T.t7, wert = wert, einheit = pw and "PW" or "V", anteil = v.pumpe and v.pumpe / 3, farbe = C.hblau,
       unten = hoch and (T.hoechst .. " " .. hoch), akzent = C.hblau }
   elseif n == 8 then
-    return { titel = T.t8, wert = v.schub and (ganz(v.schub) .. " N"), einheit = "N", anteil = v.schub and v.schub / max(1, v.schubHoch or 1),
-      farbe = C.hblau, unten = mx(ganz(v.schubHoch), "N"), akzent = C.hblau }
+    return { titel = T.t8, wert = v.schub and (ganz(v.schub) .. "  N"), einheit = "N", anteil = v.schub and v.schub / max(1, v.schubHoch or 1),
+      farbe = C.hblau, unten = mx(ganz(v.schubHoch), " N"), akzent = C.hblau }
   elseif n == 9 then
     local e = (w.dz.hoehe or 0) > 0 and 1 or 0
-    return { titel = T.t9, wert = v.hoehe and (Z.zahl(v.hoehe, e) .. " m"), einheit = "m",
+    return { titel = T.t9, wert = v.hoehe and (Z.zahl(v.hoehe, e) .. "  m"), einheit = "m",
       anteil = v.hoehe and v.hoehe / max(1, (w.g.hoeheA or 150) * 1.2), farbe = Z.stufenFarbe(st.hoehe, C.hblau),
-      unten = mx(ganz(v.hoeheHoch), "m"), st = st.hoehe, akzent = C.hblau }
+      unten = mx(ganz(v.hoeheHoch), " m"), st = st.hoehe, akzent = C.hblau }
   elseif n == 10 then
-    return { titel = T.t10, wert = v.speed and (ganz(v.speed) .. (klein and "" or " km/h")), einheit = "km/h",
+    return { titel = T.t10, wert = v.speed and (ganz(v.speed) .. (klein and "" or "  km/h")), einheit = "km/h",
       anteil = v.speed and v.speed / max(1, w.g.speedA or 400), farbe = Z.stufenFarbe(st.speed, C.hblau),
       unten = mx(ganz(v.speedHoch), ""), st = st.speed, akzent = C.hblau }
   elseif n == 11 then
     local d0 = v.dbm and 120 or 0
     local eh = v.dbm and "dBm" or "dB"
     local z = nil
-    if v.rx then z = "RX " .. Z.zahl(v.rx, 1) .. "V" end
+    if v.rx then z = "RX " .. Z.zahl(v.rx, 1) .. " V" end
     if v.rssiTief and not klein then z = (z and (z .. "  ") or "") .. T.tiefst .. " " .. ganz(v.rssiTief - d0) end
     local stx = st.rssi
     if st.rx and (stx == nil or st.rx > stx) then stx = st.rx end
-    return { titel = T.t11, wert = v.rssi and (ganz(v.rssi - d0) .. " " .. eh), einheit = eh,
+    return { titel = T.t11, wert = v.rssi and (ganz(v.rssi - d0) .. "  " .. eh), einheit = eh,
       anteil = v.rssi and v.rssi / 100, farbe = Z.stufenFarbe(stx, C.gruen), unten = z, st = stx,
-      wertFarbe = C.gruen, akzent = C.gruen }
+      wertFarbe = C.sGruen, akzent = C.gruen }
   elseif n == 12 then
-    return { titel = T.t12, wert = v.gas and (ganz(v.gas) .. " %"), einheit = "%", anteil = v.gas and v.gas / 100,
+    return { titel = T.t12, wert = v.gas and (ganz(v.gas) .. "  %"), einheit = "%", anteil = v.gas and v.gas / 100,
       farbe = C.hblau, akzent = C.hblau }
   elseif n == 13 then
     return { titel = T.t13, wert = ganz(v.welle), einheit = T.umin, anteil = v.welle and v.welle / max(1, v.welleHoch or 1),
       farbe = C.hblau, unten = mx(ganz(v.welleHoch), ""), akzent = C.hblau }
   elseif n == 14 then
-    return { titel = T.t14, wert = v.strom and (Z.zahl(v.strom, 1) .. " A"), einheit = "A", anteil = v.strom and v.strom / 10,
+    return { titel = T.t14, wert = v.strom and (Z.zahl(v.strom, 1) .. "  A"), einheit = "A", anteil = v.strom and v.strom / 10,
       farbe = C.blau, akzent = C.blau }
   elseif n == 15 then
     local a = w.akt
     return { titel = T.t15, wert = Z.zeit(a and a[2] or 0), einheit = "", anteil = a and a[2] and a[2] / 900,
       farbe = C.blau, akzent = C.blau }
   elseif n == 16 then
-    return { titel = T.t16, wert = v.mlRest and (ganz(v.mlRest) .. " ml") or (v.ml and (ganz(v.ml) .. " ml")), einheit = "ml",
+    return { titel = T.t16, wert = v.mlRest and (ganz(v.mlRest) .. "  ml") or (v.ml and (ganz(v.ml) .. "  ml")), einheit = "ml",
       anteil = v.proz and v.proz / 100, farbe = Z.stufenFarbe(st.kraft, C.gruen), st = st.kraft, akzent = C.gruen }
   elseif n == 17 then
-    return { titel = T.t17, wert = v.rx and (Z.zahl(v.rx, 1) .. "V"), einheit = "V", anteil = v.rx and v.rx / 8.4,
-      farbe = Z.stufenFarbe(st.rx, C.gruen), unten = v.rxTief and (T.tiefst .. " " .. Z.zahl(v.rxTief, 1) .. "V"),
+    return { titel = T.t17, wert = v.rx and (Z.zahl(v.rx, 1) .. "  V"), einheit = "V", anteil = v.rx and v.rx / 8.4,
+      farbe = Z.stufenFarbe(st.rx, C.gruen), unten = v.rxTief and (T.tiefst .. " " .. Z.zahl(v.rxTief, 1) .. " V"),
       st = st.rx, akzent = C.akzent }
   end
   return nil

@@ -48,7 +48,7 @@ function S.zeichne(w, L, Z)
       local cx = g + 14 * s + ((i - 1) % 2) * (bl / 2)
       local cy = y0 + 40 * s + ((i - 1) // 2) * zh
       Z.text(L, cx, cy + zh * 0.28, d[1], 12, C.neben, LEFT, bl / 2 - 18 * s)
-      local farbe = (i == 9 and sel[10] == 2) and C.rot or C.weiss
+      local farbe = (i == 9 and sel[10] == 2) and C.sRot or C.weiss
       Z.wert(L, cx, cy + zh * 0.66, d[2], 22, farbe, LEFT, bl / 2 - 18 * s, true)
     end
   else
@@ -80,7 +80,7 @@ function S.zeichne(w, L, Z)
     local yy = ys + (k - 1) * rh
     local gewaehlt = r[1] == w.wahl
     if gewaehlt then Z.rund(xl + 6 * s, yy, bl - 12 * s, rh, 4 * s, C.wahl) end
-    local farbe = (r == w.akt) and C.hblau or (r[10] == 2 and C.rot or C.weiss)
+    local farbe = (r == w.akt) and C.weiss or (r[10] == 2 and C.sRot or C.weiss)
     local nr = string.format("%.0f", r[1])
     if r == w.akt then nr = nr .. " " .. T.laeuft end
     local t = { nr, Z.zeit(r[2]), r[3] and string.format("%.0f", r[3]), r == w.akt and "-" or endeText(w, r, true) }
@@ -97,7 +97,7 @@ function S.zeichne(w, L, Z)
   local da = sel ~= nil
   Z.knopf(w, L, da and "loeschen" or nil, 2 * g + kb, ky, kb, kh,
     da and string.format(T.laufLoeschen, string.format("%.0f", sel[1])) or T.laufLoeschen0,
-    da and C.orange or C.rand, false, 15, da and C.orange or C.grau)
+    da and C.orange or C.rand, false, 15, da and C.sOrange or C.grau)
   local liste = #e > 0
   Z.knopf(w, L, liste and "liste" or nil, 3 * g + 2 * kb, ky, kb, kh, T.listeLoeschen,
     liste and C.akzent or C.rand, false, 15, liste and C.weiss or C.grau)

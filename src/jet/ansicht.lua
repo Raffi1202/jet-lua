@@ -25,14 +25,15 @@ end
 
 -- Farbe des Werts: Alarm/Warnung (Grenze des Werts) vor Farbstufen vor Grundfarbe
 local function farbeVon(q, st, x, C)
-  if st == 2 then return rgb(q.farbeAlarm, C.rot) end
-  if st == 1 then return rgb(q.farbeWarn, C.orange) end
+  if st == 2 then if q.farbeAlarm then local f = rgb(q.farbeAlarm) return f, f end return C.rot, C.sRot end
+  if st == 1 then if q.farbeWarn then local f = rgb(q.farbeWarn) return f, f end return C.orange, C.sOrange end
   if q.stufen and x then
     local f = nil
     for _, s in ipairs(q.stufen) do if x >= s.ab then f = s.farbe end end
-    if f then return rgb(f) end
+    if f then f = rgb(f) return f, f end
   end
-  return rgb(q.farbe, C.hblau)
+  if q.farbe then local f = rgb(q.farbe) return f, f end
+  return C.hblau, C.weiss                              -- Akzent nur als Fläche, Schrift Haupttext
 end
 
 local function kachel(Z, L, q, st, C)
@@ -104,7 +105,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i)
   if q.s == "status" and w.absch then st = 2 end         -- Abschaltung: rot bis die Turbine wieder läuft
   local xa = x                                          -- angezeigte Zahl; Empfang am dBm-Empfänger wie Seite 1
   if q.s == "empfang" and w.v.dbm and x then xa, eh = x - 120, "dBm" end
-  local fg = farbeVon(q, st, x, C)
+  local fg, ft = farbeVon(q, st, x, C)   -- Fläche / Schrift
   kachel(Z, L, q, st, C)
   local titel = q.titel or name
   local th = min(18, max(9, h * 0.2))                   -- Titelhöhe in Pixeln
@@ -152,7 +153,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i)
     Z.wert(L, x0 + b / 2, y0 + (h + th) / 2 + pad / 2, t, gr(L, min(h * 0.4, 34)), f, CENTERED, b - 2 * pad, true)
 
   elseif d == "ring" then
-    Z.text(L, tcx, y0 + pad + th / 2, titel, gr(L, th), st == 2 and fg or C.titel, CENTERED, tb)
+    Z.text(L, tcx, y0 + pad + th / 2, titel, gr(L, th), C.titel, CENTERED, tb)
     local zh = zt and th or 0
     local r = min(b * 0.42, (h - th - zh - 3 * pad) * 0.5)
     local cx, cy = x0 + b / 2, y0 + pad + th + pad + r
@@ -160,7 +161,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i)
     Z.bogen(cx, cy, ri, r, 225, 495, C.spur)
     if anteil and anteil > 0 then Z.bogen(cx, cy, ri, r, 225, 225 + anteil * 270, fg) end
     local zahl = fehlt and "---" or (x ~= nil and (q.s == "laufzeit" and Z.zeit(x) or Z.zahl(xa, dez)) or nil)
-    Z.wert(L, cx, cy - r * 0.08, zahl, gr(L, r * 0.62), st and st > 0 and fg or C.weiss, CENTERED, 2 * ri - 4, true)
+    Z.wert(L, cx, cy - r * 0.08, zahl, gr(L, r * 0.62), st and st > 0 and ft or C.weiss, CENTERED, 2 * ri - 4, true)
     if eh ~= "" and q.s ~= "laufzeit" then Z.text(L, cx, cy + r * 0.38, eh, gr(L, max(8, r * 0.2)), C.titel, CENTERED, 2 * ri - 4, true) end
     if zt then Z.text(L, cx, y0 + h - pad - th / 2, zt, gr(L, th), C.gelb, CENTERED, b - 2 * pad, true) end
 
@@ -169,7 +170,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i)
     local bh = max(6, floor(h * 0.22))
     local by = y0 + h - pad - bh - (zt and th or 0)
     local vh = by - (y0 + pad + th) - pad
-    Z.wert(L, x0 + b - pad, y0 + pad + th / 2 + max(0, vh - th) / 2, wert, gr(L, max(th, min(vh + th, 44))), fg, RIGHT, b * 0.55, true)
+    Z.wert(L, x0 + b - pad, y0 + pad + th / 2 + max(0, vh - th) / 2, wert, gr(L, max(th, min(vh + th, 44))), ft, RIGHT, b * 0.55, true)
     Z.rund(x0 + pad, by, b - 2 * pad, bh, 3, C.spur)
     if anteil and anteil > 0 then Z.rund(x0 + pad, by, max(2, (b - 2 * pad) * anteil), bh, 3, fg) end
     if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.gelb, RIGHT, b - 2 * pad) end
@@ -186,12 +187,12 @@ local function zeichnePlatz(w, L, Z, q, ST, i)
       Z.rund(bx, bt, bb, bhoch, 3, C.spur)
       if anteil and anteil > 0 then local f = max(2, bhoch * anteil) Z.rund(bx, bt + bhoch - f, bb, f, 3, fg) end
     end
-    Z.wert(L, x0 + b / 2, y0 + h - pad - zh - vh / 2, wert, gr(L, vh), fg, CENTERED, b - 2 * pad, true)
+    Z.wert(L, x0 + b / 2, y0 + h - pad - zh - vh / 2, wert, gr(L, vh), ft, CENTERED, b - 2 * pad, true)
     if zt then Z.text(L, x0 + b / 2, y0 + h - pad - th / 2, zt, gr(L, th), C.gelb, CENTERED, b - 2 * pad) end
 
   elseif d == "kurve" then
     Z.text(L, x0 + tx, y0 + pad + th / 2, titel, gr(L, th), C.titel, LEFT, max(8, b * 0.5 - (tx - pad)))
-    Z.wert(L, x0 + b - pad, y0 + pad + th / 2, wert, gr(L, th * 1.3), fg, RIGHT, b * 0.48, true)
+    Z.wert(L, x0 + b - pad, y0 + pad + th / 2, wert, gr(L, th * 1.3), ft, RIGHT, b * 0.48, true)
     local px, py, pb, ph = x0 + pad, y0 + 2 * pad + th, b - 2 * pad, h - 3 * pad - th - (zt and th or 0)
     if ph > 4 then
       Z.rechteck(px, py + ph, pb, 1, C.linie)
@@ -221,7 +222,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i)
     if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.gelb, RIGHT, b - 2 * pad) end
 
   else                                                   -- "zahl"
-    Z.text(L, x0 + tx, y0 + pad + th / 2, titel, gr(L, th), st == 2 and fg or C.titel, LEFT, tb)
+    Z.text(L, x0 + tx, y0 + pad + th / 2, titel, gr(L, th), C.titel, LEFT, tb)
     local vy = y0 + pad + th + (h - 2 * pad - th - (zt and th or 0)) / 2
     Z.wert(L, x0 + b - pad, vy, wert, gr(L, min(h * 0.42, 52)), fg, RIGHT, b - 2 * pad, true)
     if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.gelb, RIGHT, b - 2 * pad) end

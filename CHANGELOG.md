@@ -4,6 +4,17 @@ The version number is in `src/jet/main.lua` (`local VERSION`). It is the same in
 here. The top section appears as release note in the FrSky Suite. From 0.4.0 on the changelog is in English;
 **older entries in German**.
 
+## 0.9.0 (2026-11-30)
+
+- Uniform look of all our Luas: colours as in Ethos 26.2 (dark: page 16,16,16, tiles 24,32,41; light: page 238,238,246, tiles 213,214,213).
+- No info blue any more: bars, borders, the START pill and the hint band use the accent colour (dark amber, light orange).
+- Light theme: green, orange and red text darker for readability. Text on filled areas black (on red in the light theme white).
+- Headings such as «Turbine 1», «Lauf 3» and the Max/Min lines in the secondary text colour (grey) instead of yellow.
+- «Höchst»/«Tiefst» renamed to «Max»/«Min» everywhere (tiles «MAX 712 °C», «MIN 7,4 V»; run details «EGT Max», «Drehzahl Max», «Höhe Max», «Speed Max», «ECU-Akku Min»; English «EGT Max», «RPM Max», «Altitude Max», «Speed Max», «ECU batt Min»).
+- Value and unit always with a space («712 °C», «7,4 V», «84 m»); RPM as «U/min» (English «rpm»), German from 10 000 with an apostrophe as thousands separator («98'400 U/min»), English without.
+- Warning or alarm: the reason in plain text in the orange or red header instead of the model name (e.g. «EGT HOCH», «KRAFTSTOFF TIEF», at a shutdown its reason); the affected tile has a red border.
+- Widget menu reordered: Sensors › Manufacturer › Turbine › Limits › Alarm also with turbine off › Switches › Announcements › Fields › Display (language first, then theme). Storage unchanged, no setting is lost.
+
 ## 0.8.2 (2026-11-29)
 
 - Sensor search: the altitude of the FrSky RB-35S (AppID 0x0F30, first value) is now found and assigned to «Altitude» (order: JetCat, vario, RB-35S, GPS, D-series). A sensor assigned by hand stays.

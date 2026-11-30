@@ -50,7 +50,7 @@ und welche Sensoren dein Modell hat.
 
 ### 4. Sensoren und Hersteller (Kapitel 4)
 - [ ] Empfänger und ECU einschalten, etwa 10 Sekunden warten.
-- **Erwartet:** Unten erscheint kurz blau «… Sensoren automatisch zugewiesen». Werte erscheinen in den Tachos.
+- **Erwartet:** Unten erscheint kurz in der Akzentfarbe «… Sensoren automatisch zugewiesen». Werte erscheinen in den Tachos.
 - [ ] Widget-Menü öffnen (Modell › Bildschirme › Widget antippen). Oben bei **Erkannt** nachsehen.
 - **Erwartet:** Dort steht dein Hersteller (JetCat, Xicoy, SportECU oder «VSpeak - Hersteller wählen»).
 - [ ] Je nach Hersteller:
@@ -111,7 +111,7 @@ und welche Sensoren dein Modell hat.
 ### 8. Start, Lauf und gewolltes Abschalten mit SF (Kapitel 7)
 - [ ] Prüfen, dass im Menü › Schalter «Turbine aus bei» dein Turbine-aus-Schalter steht (ab Werk SF↑).
 - [ ] Turbine starten und über 30 Sekunden laufen lassen.
-- **Erwartet:** Pille START (blau) und STATUS blau mit dem Startschritt der ECU, die Laufzeit läuft. Bei «läuft»: Pille LÄUFT (grün),
+- **Erwartet:** Pille START (Akzentfarbe) und STATUS mit dem Startschritt der ECU, die Laufzeit läuft. Bei «läuft»: Pille LÄUFT (grün),
   Ansage «Turbine läuft», STATUS grün mit «seit …».
 - [ ] STATUS antippen.
 - **Erwartet:** «LETZTE STATUSWECHSEL» mit bis zu 5 Einträgen und Laufzeit. **SCHLIESSEN** schliesst das Fenster.
@@ -139,7 +139,7 @@ und welche Sensoren dein Modell hat.
 
 ### 12. Flugliste und Löschen (Kapitel 7, «Flugliste»)
 - [ ] Nach links wischen (bei mehreren Turbinen zweimal) oder «n Läufe» antippen.
-- **Erwartet:** Rechts die Liste, der neuste Lauf oben. Ein Lauf antippen zeigt links Laufzeit, Verbraucht, Höchst-EGT, Höchst-Drehzahl usw.
+- **Erwartet:** Rechts die Liste, der neuste Lauf oben. Ein Lauf antippen zeigt links Laufzeit, Verbraucht, EGT Max, Drehzahl Max usw.
 - [ ] Einen Lauf löschen: **LAUF n LÖSCHEN** › **JA, LÖSCHEN**.
 - **Erwartet:** «Lauf n gelöscht», die späteren Nummern rücken nach. **ABBRECHEN** ändert nichts.
 - [ ] Menü › **Lauf beenden** › **Beenden** während eines Laufs über 30 s.
