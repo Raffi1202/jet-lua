@@ -79,8 +79,8 @@ Ohne Suite geht es auch per USB-Speicher bzw. SD-Karte (Anleitung Kapitel 2).
 - Wie Ethos die Drehzahl 0x0500 anzeigt (JetCat sendet «× 100», SportECU «× 10»). Stimmt die Zahl nicht, im Menü
   **Hersteller › Drehzahl mal** anpassen.
 - Die deutschen Statustexte sind eigene Übersetzungen der Hersteller-Kürzel.
-- Lua-Speicher rund 144 KB (0.1.6), mit Studio-Datei im Simulator rund 100–115 KB mehr. Nach dem Wechsel auf ein
-  Modell ohne Jet bleiben ab 0.4.0 rund 5 KB (Simulator, auch mit Studio-Datei und Symbolen). Mit vielen anderen
+- Lua-Speicher rund 144 KB, mit Studio-Datei rund 100–115 KB mehr. Nach dem Wechsel auf ein Modell ohne Jet bleiben
+  rund 5 KB (auch mit Studio-Datei und Symbolen). Mit vielen anderen
   Lua-Widgets auf dem Sender kann er knapp werden.
 
 **Hinweis:** Bei den ersten Läufen auf die GSU bzw. die Anzeige der ECU achten; die Alarme von Jet ersetzen sie nicht.

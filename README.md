@@ -46,8 +46,17 @@ and the [wiki](wiki/Home.md). Please report problems via *Issues*.
 
 ## Radios
 
-All radios with Ethos 26.2 and a colour display (800 × 480, 640 × 360, 480 × 320, 480 × 272). Jet needs about 144 KB of Lua memory, with a Studio file
-about 100–115 KB more; after switching to a model without Jet about 5 KB stay (simulator).
+All FrSky radios with Ethos 26.2 or newer and a colour display:
+
+| Display | Radios |
+|---|---|
+| 800 × 480, touch | X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS |
+| 640 × 360, no touch | Twin X14, X14S |
+| 480 × 320, touch | X18, X18S, X18SE, Twin X Lite, Twin X Lite S |
+| 480 × 272, no touch | X10, X10S, X10 Express, X12S (with Ethos) |
+
+Jet needs about 144 KB of Lua memory, with a Studio file about 100–115 KB more; after switching to a model without
+Jet about 5 KB stay.
 
 **Note:** During the first runs, watch the GSU or the ECU display; Jet's alarms do not replace them.
 
