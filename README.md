@@ -13,7 +13,11 @@ colour display. It shows RPM, EGT, fuel, ECU battery and the ECU status as text,
 and alarm), voice announcements, fuel announcements in steps, shutdown detection with the reason, and a list of turbine
 runs. Display, menu and voice are in German and English.
 
-![Jet on 800 × 480 (Ethos simulator)](docs/bilder-simulator/Jet%20-%20Sim%20800x480%2004%20Normal.png)
+![Jet on 800 × 480, dark theme (Ethos simulator)](docs/bilder-simulator/Jet%20-%20Sim%20800x480%2012b%20Englisch%20Normal.png)
+
+![Jet on 800 × 480, light theme (Ethos simulator)](docs/bilder-simulator/Jet%20-%20Sim%20hell%20800x480%2012b%20Englisch%20Normal.png)
+
+![Jet with an EGT and fuel alarm (Ethos simulator)](docs/bilder-simulator/Jet%20-%20Sim%20800x480%2012%20Englisch.png)
 
 - **Several brands:** JetCat with its own telemetry adapter (up to 4 engines), Xicoy TeleX, SportECU, and the VSpeak ECU
   converter for Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky and JetCat. Jet detects the brand from the
@@ -26,7 +30,7 @@ runs. Display, menu and voice are in German and English.
 - **Lua-Studio:** a settings file per model (`scripts/studio/<id>.jet.lua`) places values freely (number, ring, bar,
   trend or status, own colours; symbols were removed in 0.6.0) and sets settings and limits. Without it Jet shows its built-in display.
 
-**Status:** public pre-release (public beta). 0.11.0 is tested in the Ethos simulator (26.2.0); the transmitter test on
+**Status:** stable release. 0.11.0 is tested in the Ethos simulator (26.2.0); the transmitter test on
 the X18RS follows. Earlier versions passed radio tests on an X18RS with simulated JetCat telemetry. **Never tested with
 a real turbine ECU**: during your first runs rely on the GSU or ECU display, not on Jet's alarms. Use at your own risk.
 

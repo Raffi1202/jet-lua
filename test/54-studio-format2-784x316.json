@@ -21,6 +21,11 @@
    "scripts/jet/kern.lua",
    "  local W, H = lcd.getWindowSize()",
    "  local W, H = 784, 316"
+  ],
+  [
+   "scripts/jet/kern.lua",
+   "  local W, H = lcd.getWindowSize()",
+   "  local W, H = 784, 316"
   ]
  ],
  "dateien": [

@@ -13,7 +13,11 @@ Abgastemperatur (EGT), Kraftstoff, ECU-Akku und den Zustand der Turbinensteuerun
 Warnungen und Alarme mit Sprachansagen sowie eine Liste der Turbinenläufe. Anzeige, Menü und Ansagen gibt es auf
 Deutsch und Englisch.
 
-![Jet auf 800 × 480 (Ethos-Simulator)](docs/bilder-simulator/Jet%20-%20Sim%20800x480%2004%20Normal.png)
+![Jet auf 800 × 480, dunkles Design (Ethos-Simulator)](docs/bilder-simulator/Jet%20-%20Sim%20800x480%2004%20Normal.png)
+
+![Jet auf 800 × 480, helles Design (Ethos-Simulator)](docs/bilder-simulator/Jet%20-%20Sim%20hell%20800x480%2004%20Normal.png)
+
+![Jet mit Alarm bei EGT und Kraftstoff (Ethos-Simulator)](docs/bilder-simulator/Jet%20-%20Sim%20800x480%2006%20Alarm.png)
 
 - **Mehrere Hersteller:** JetCat mit eigenem Telemetrieadapter (auch 2–4 Turbinen), Xicoy mit TeleX, SportECU
   (ProJET Hornet III u. a.) und der VSpeak-Converter für Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky
@@ -38,7 +42,7 @@ Deutsch und Englisch.
 
 > Der Verlauf der Versionen und Sendertests steht im Wiki unter «Versionen». Mit einer echten Turbinen-ECU noch nie getestet.
 
-Öffentliche Vorabversion (public beta). Nutzung auf eigene Verantwortung. Lizenz: GPL-3.0, siehe unten.
+Stabile Version. Nutzung auf eigene Verantwortung. Lizenz: GPL-3.0, siehe unten.
 
 ## Schnellstart in 5 Schritten
 

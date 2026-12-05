@@ -17,6 +17,11 @@
    "scripts/jet/kern.lua",
    "  local W, H = lcd.getWindowSize()",
    "  local W, H = 640, 360"
+  ],
+  [
+   "scripts/jet/kern.lua",
+   "  local W, H = lcd.getWindowSize()",
+   "  local W, H = 640, 360"
   ]
  ],
  "schritte": [
