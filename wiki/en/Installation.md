@@ -34,7 +34,7 @@ Without the Suite: connect the radio as «USB storage» and copy the folder `jet
 
 ## 10. Update and remove
 
-**Update:** Install the new ZIP exactly as in chapter 2. Your settings, sensors, runs and counters stay.
+**Update:** Install the new ZIP exactly as in chapter 2. Your settings, sensors, runs and counters stay. If you go back to 0.11.0 or older, you have to search the sensors again afterwards.
 
 **Remove:** First take the widget off the screen (Model › Screens), then uninstall it in FrSky Suite under Lua library. The Lua-Studio files are in `scripts/studio` and can be deleted there by hand.
 

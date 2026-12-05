@@ -186,7 +186,8 @@ function M.eigen(v)
 end
 
 -- Platzhalter (0.12.1): Plätze aus 0.12.0, die nicht mehr im Menü stehen. Sie bleiben in M.folge und im Speicher
--- (Quelle Nr. 25 «swTank», Datei-Zeile «spritF»), werden gelesen und unverändert geschrieben, aber nirgends benutzt.
+-- (Quelle Nr. 25 «swTank», Datei-Zeile «spritF»), werden gelesen und geschrieben, aber nirgends benutzt. spritF wird
+-- immer als 0 geschrieben: so bleibt die Pumpenrechnung auch nach einer Rückkehr auf 0.12.0 aus.
 -- So verschiebt sich beim Update von 0.11.0/0.12.0 nichts, und FORMAT 3 bleibt gültig.
 M.platz = {
   { "swTank", "q", { "", "" } },
@@ -533,6 +534,7 @@ function M.zeilen(w, teil, z)
         local e = M.eigen(v)
         if e then n = n + 1 z[n] = name .. "=" .. e end
       elseif art and art ~= "q" and type(v) == "number" then
+        if name == "spritF" then v = 0 end        -- Platzhalter: immer 0, damit 0.12.0 nach einer Rückkehr nicht rechnet
         n = n + 1
         z[n] = name .. "=" .. string.format("%d", math.floor(v))
       end

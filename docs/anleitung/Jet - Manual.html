@@ -183,7 +183,7 @@ You can change what each gauge and field shows in the menu (chapter 8, group Fie
 is set by <b>Fuel ml is</b>; default «by manufacturer». If the tank size is 0 and there is no %, the gauge shows «Set tank size» in orange.</p>
 <h3>Fuel flow and second receiver (from 0.12.0)</h3>
 <p><b>Kingtech at the VSpeak without fuel sensor:</b> Jet then detects the ECU as SportECU (both send status 0x0410 and battery 0x0900). Set <b>Manufacturer</b> to <b>VSpeak converter</b> and <b>ECU at VSpeak</b> to <b>Kingtech</b> by hand.</p>
-<p><b>Fuel flow:</b> If the ECU sends no fuel flow (e.g. Kingtech at the VSpeak, which sends only «used ml»), Jet calculates ml/min from the change of fuel ml, smoothed and only while the turbine runs.</p>
+<p><b>Fuel flow:</b> If the ECU sends no fuel flow (e.g. Kingtech at the VSpeak, which sends only «used ml»), Jet calculates ml/min from the change of fuel ml, smoothed and only while the turbine runs. If the ml value does not change for a while, the field shows «—».</p>
 <p><b>Second receiver:</b> Under Sensors there are <b>RSSI 2</b> and <b>Receiver battery 2</b>, under Fields the contents <b>Signal 2</b> and <b>Receiver battery 2</b>. Limits (RSSI 2 default 45 / 40 dB, RX battery 2 default off) and «Alarm also with turbine off» as for the first receiver; the announcement is «Signal» or «Receiver battery».</p>
 <div class="bild"><img src="../bilder-simulator/Jet - Sim 800x480 23b Fluss und Empfang 2.png" alt="Fuel flow and signal 2"><div class="t">Flow from the change of ml, fields Signal 2 and RX battery 2</div></div>
 <p><b>Several turbines:</b> With 2 to 4 turbines, EGT, FUEL and ECU BATT show the most critical value (highest EGT, least fuel, lowest battery);
@@ -422,7 +422,7 @@ itself. Jet reads the file when the model is loaded.</p>
 </table>
 
 <h2>10. Update and remove</h2>
-<p><b>Update:</b> Install the new ZIP exactly as in chapter 2. Your settings, sensors, runs and counters stay.</p>
+<p><b>Update:</b> Install the new ZIP exactly as in chapter 2. Your settings, sensors, runs and counters stay. If you go back to 0.11.0 or older, you have to search the sensors again afterwards.</p>
 <p><b>Remove:</b> First take the widget off the screen (Model › Screens), then uninstall it in FrSky Suite under Lua library. The Lua-Studio files are in <code>scripts/studio</code> and can be deleted there by hand.</p>
 
 <h2>11. Which radios</h2>

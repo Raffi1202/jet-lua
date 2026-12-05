@@ -34,7 +34,7 @@ Ohne Suite: Sender als «USB-Speicher» anschliessen und den Ordner `jet` aus de
 
 ## 10. Aktualisieren und Entfernen
 
-**Aktualisieren:** Die neue ZIP genau wie in Kapitel 2 installieren. Deine Einstellungen, Sensoren, Läufe und Zähler bleiben erhalten.
+**Aktualisieren:** Die neue ZIP genau wie in Kapitel 2 installieren. Deine Einstellungen, Sensoren, Läufe und Zähler bleiben erhalten. Wer auf 0.11.0 oder älter zurückgeht, muss danach die Sensoren neu suchen.
 
 **Entfernen:** Zuerst das Widget vom Bildschirm nehmen (Modell › Bildschirme), dann in der FrSky Suite unter Lua-Bibliothek deinstallieren. Die Dateien für Lua-Studio liegen in `scripts/studio` und können dort von Hand gelöscht werden.
 

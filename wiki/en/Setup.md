@@ -80,7 +80,7 @@ Kingtech at VSpeak: pump as power «PW»
 
 **Kingtech at the VSpeak without fuel sensor:** Jet then detects the ECU as SportECU (both send status 0x0410 and battery 0x0900). Set **Manufacturer** to **VSpeak converter** and **ECU at VSpeak** to **Kingtech** by hand, so status texts and pump are right.
 
-**Fuel flow.** If the ECU sends no fuel flow (e.g. Kingtech at the VSpeak, which sends only «used ml»), Jet calculates ml/min from the change of fuel ml, smoothed and only while the turbine runs. When the turbine stands, the field shows a dash.
+**Fuel flow.** If the ECU sends no fuel flow (e.g. Kingtech at the VSpeak, which sends only «used ml»), Jet calculates ml/min from the change of fuel ml, smoothed and only while the turbine runs. If the ml value does not change for a while, the field shows «—». When the turbine stands, the field shows a dash.
 
 **Second receiver.** Under Sensors there are **RSSI 2** and **Receiver battery 2**, under Fields the contents **Signal 2** and **Receiver battery 2**. The limits (RSSI 2 default 45 / 40 dB, RX battery 2 default off) and «Alarm also with turbine off» work as for the first receiver; the announcement is «Signal» or «Receiver battery».
 

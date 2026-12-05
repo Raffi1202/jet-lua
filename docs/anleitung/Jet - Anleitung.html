@@ -185,7 +185,7 @@ Was in welchem Tacho und Feld steht, kannst du im Menü ändern (Kapitel 8, Grup
 sind, legt <b>Kraftstoff ml ist</b> fest; ab Werk «nach Hersteller». Ist die Tankgrösse 0 und fehlen die %, steht unter dem Tacho orange «Tankgrösse einstellen».</p>
 <h3>Fluss und zweiter Empfänger (ab 0.12.0)</h3>
 <p><b>Kingtech am VSpeak ohne Fuel-Sensor:</b> Jet erkennt die ECU dann als SportECU (beide senden Status 0x0410 und Akku 0x0900). Stelle unter <b>Hersteller</b> von Hand <b>VSpeak-Converter</b> und bei <b>ECU am VSpeak</b> <b>Kingtech</b> ein.</p>
-<p><b>Fluss:</b> Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine.</p>
+<p><b>Fluss:</b> Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine. Ändert sich der ml-Wert eine Weile nicht, zeigt das Feld «—».</p>
 <p><b>Zweiter Empfänger:</b> Unter Sensoren gibt es <b>RSSI 2</b> und <b>Empfängerakku 2</b>, unter Felder die Inhalte <b>Empfang 2</b> und <b>Empfängerakku 2</b>. Grenzwerte (RSSI 2 ab Werk 45 / 40 dB, RX-Akku 2 ab Werk aus) und «Alarm auch bei Turbine aus» wie beim ersten Empfänger; angesagt wird «Empfang» bzw. «Empfängerakku».</p>
 <div class="bild"><img src="../bilder-simulator/Jet - Sim 800x480 23b Fluss und Empfang 2.png" alt="Fluss und Empfang 2"><div class="t">Fluss aus der Änderung der ml, Felder Empfang 2 und RX-Akku 2</div></div>
 <p><b>Mehrere Turbinen:</b> Bei 2 bis 4 Turbinen zeigen EGT, KRAFTSTOFF und ECU-AKKU den kritischsten Wert (höchste EGT, wenigster Kraftstoff,
@@ -428,7 +428,7 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
 </table>
 
 <h2>10. Aktualisieren und Entfernen</h2>
-<p><b>Aktualisieren:</b> Die neue ZIP genau wie in Kapitel 2 installieren. Deine Einstellungen, Sensoren, Läufe und Zähler bleiben erhalten.</p>
+<p><b>Aktualisieren:</b> Die neue ZIP genau wie in Kapitel 2 installieren. Deine Einstellungen, Sensoren, Läufe und Zähler bleiben erhalten. Wer auf 0.11.0 oder älter zurückgeht, muss danach die Sensoren neu suchen.</p>
 <p><b>Entfernen:</b> Zuerst das Widget vom Bildschirm nehmen (Modell › Bildschirme), dann in der FrSky Suite unter Lua-Bibliothek deinstallieren. Die Dateien für Lua-Studio liegen in <code>scripts/studio</code> und können dort von Hand gelöscht werden.</p>
 
 <h2>11. Welche Sender</h2>

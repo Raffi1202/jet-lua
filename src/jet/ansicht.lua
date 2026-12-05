@@ -120,7 +120,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i)
   local st = u and w.st[u] or w.studio.st[q.w]
   if q.s == "status" and w.absch then st = 2 end         -- Abschaltung: rot bis die Turbine wieder läuft
   local xa = x                                          -- angezeigte Zahl; Empfang am dBm-Empfänger wie Seite 1
-  if q.s == "empfang" and w.v.dbm and x then xa, eh = x - 120, "dBm" end
+  if x and ((q.s == "empfang" and w.v.dbm) or (q.s == "empfang_2" and w.v.dbm2)) then xa, eh = x - 120, "dBm" end
   local fg, ft = farbeVon(q, st, x, C)   -- Fläche / Schrift
   kachel(Z, L, q, st, C)
   local titel = q.titel or name

@@ -57,7 +57,9 @@ for i = 1, ALT.MAX_FLUEGE do
   w0.liste[i] = { 30 + i, 300 + i, 1000 + i, 650 + i, 120000 + i, 10 + i, 100 + i, 200 + i, 7.25 + i / 100, i % 3, -i, 1, 1 + i % 4 }
 end
 w0.akt = { 51, 77, 500, 700, 121000, 40, 90, 180, 7.5, nil, nil, 1, 2, ml0 = 3000 }
+if VON12 then w0.cfg.spritF = 1000 end          -- 0.12.0 mit eingeschalteter Pumpenrechnung (Faktor 100,0)
 pruefe(ALT.schreibeDatei(w0), "0.11.0 schreibt die Datendatei")
+
 
 -- 2. Lesen mit 0.11.0 (Vergleich) und mit dem neuen Code (Läufe in Häppchen)
 local a, n = { name = "Jet" }, { name = "Jet" }
@@ -112,6 +114,11 @@ pruefe(neuDa == nil, "keine .neu liegt mehr da")
 local r = { name = "Jet" }
 NEU.lies(r)
 while r.listeRoh do NEU.flugHappen(r, 4) end
+if VON12 then                                   -- 0.12.1 schreibt den Platzhalter spritF immer als 0
+  pruefe(a.cfg.spritF == 1000 and r.cfg.spritF == 0, "0.12.0-Datei mit spritF=" .. tostring(a.cfg.spritF)
+    .. " nach Lesen und Schreiben: spritF=" .. tostring(r.cfg.spritF))
+  a.cfg.spritF = 0
+end
 gleich(a, r, "Rundlauf")
 -- Kopfleiste geändert speichern und wieder lesen
 r.akt = w0.akt
@@ -120,8 +127,8 @@ pruefe(NEU.schreibeDatei(r), "neu: Einstellungen 0.12.0 geändert gespeichert")
 local rk = { name = "Jet" }
 NEU.lies(rk)
 while rk.listeRoh do NEU.flugHappen(rk, 4) end
-pruefe(rk.cfg.spritF == 125 and rk.cfg.rx2W == 720 and rk.cfg.rx2A == 680 and rk.cfg.rssi2W == 50 and rk.cfg.rssi2A == 35
-  and rk.cfg.rx2MA == false and rk.cfg.rssi2MA == false, "Einstellungen 0.12.0 nach Speichern und Lesen gleich")
+pruefe(rk.cfg.spritF == 0 and rk.cfg.rx2W == 720 and rk.cfg.rx2A == 680 and rk.cfg.rssi2W == 50 and rk.cfg.rssi2A == 35
+  and rk.cfg.rx2MA == false and rk.cfg.rssi2MA == false, "Einstellungen 0.12.0 nach Speichern und Lesen gleich (Platzhalter spritF 125 -> 0)")
 for _, k in ipairs({ "spritF", "rx2W", "rx2A", "rssi2W", "rssi2A", "rx2MA", "rssi2MA" }) do r.cfg[k] = a.cfg[k] end
 if VON12 then pruefe(NEU.schreibeDatei(r), "Werte wieder wie " .. BASIS .. " gespeichert") end
 -- Rückweg: 0.11.0 liest die Datei der neuen Fassung, alle alten Einstellungen und Läufe bleiben

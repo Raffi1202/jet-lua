@@ -80,7 +80,7 @@ Kingtech am VSpeak: Pumpe als Leistung «PW»
 
 **Kingtech am VSpeak ohne Fuel-Sensor:** Jet erkennt die ECU dann als SportECU (beide senden Status 0x0410 und Akku 0x0900). Stelle unter **Hersteller** von Hand **VSpeak-Converter** und bei **ECU am VSpeak** **Kingtech** ein, damit Statustexte und Pumpe stimmen.
 
-**Fluss.** Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine. Steht die Turbine, zeigt das Feld einen Strich.
+**Fluss.** Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine. Ändert sich der ml-Wert eine Weile nicht, zeigt das Feld «—». Steht die Turbine, zeigt das Feld einen Strich.
 
 **Zweiter Empfänger.** Unter Sensoren gibt es **RSSI 2** und **Empfängerakku 2**, unter Felder die Inhalte **Empfang 2** und **Empfängerakku 2**. Die Grenzwerte (RSSI 2 ab Werk 45 / 40 dB, RX-Akku 2 ab Werk aus) und «Alarm auch bei Turbine aus» funktionieren wie beim ersten Empfänger; angesagt wird «Empfang» bzw. «Empfängerakku».
 
