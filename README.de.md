@@ -83,6 +83,8 @@ Ohne Suite geht es auch per USB-Speicher bzw. SD-Karte (Anleitung Kapitel 2).
   Modell ohne Jet bleiben ab 0.4.0 rund 5 KB (Simulator, auch mit Studio-Datei und Symbolen). Mit vielen anderen
   Lua-Widgets auf dem Sender kann er knapp werden.
 
+**Hinweis:** Bei den ersten Läufen auf die GSU bzw. die Anzeige der ECU achten; die Alarme von Jet ersetzen sie nicht.
+
 ## Wo liegt was
 
 | Inhalt | Ort |

@@ -49,6 +49,8 @@ and the [wiki](wiki/Home.md). Please report problems via *Issues*.
 All radios with Ethos 26.2 and a colour display (800 × 480, 640 × 360, 480 × 320, 480 × 272). Jet needs about 144 KB of Lua memory, with a Studio file
 about 100–115 KB more; after switching to a model without Jet about 5 KB stay (simulator).
 
+**Note:** During the first runs, watch the GSU or the ECU display; Jet's alarms do not replace them.
+
 ## Related projects
 
 | Project | What it does |

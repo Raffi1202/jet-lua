@@ -80,18 +80,17 @@ Symbols removed completely (decision 2026-11-22: less memory and processing time
 
 ## 0.5.6 (2026-11-22)
 
-Symbols as high as the text (decision from the radio test):
+Symbols as high as the text:
 - Titles have the normal title size again, with or without a symbol.
 - The slot header takes the largest symbol size up to the title height (12, 16 or 24 px; Lua-Studio 0.10.6 adds 12/16 px files), centred on the title line; without 12/16 px files it stays at 24 px.
 - New menu line «Show symbols» (on by default, stored in the model data file, not settable by Studio files).
 - Reference `studio_symbole.lua` from Electric 0.7.6 (f755472), including the fix for symbols that disappeared when a 12/16 px file was missing.
 - Unit rule and shortening at the RUNS button unchanged.
-- Instruction count (Mac), p12_voll 800×480: peak while loading symbols 15 493, steady state after loading 13 643. Radio test pending.
+- Instruction count (Mac), p12_voll 800×480: peak while loading symbols 15 493, steady state after loading 13 643.
 
 ## 0.5.5 (2026-11-22)
 
 - Slots shortened above the RUNS button no longer overlap the row above after the view was moved below the header (the drawing cache of the old position was copied along).
-- Radio test X18RS (2026-11-22, 0.5.3/0.5.4, Jet stress files with 16 slots and 100 symbols): no «Max instructions», no Studio errors.
 
 ## 0.5.4 (2026-11-22)
 
@@ -101,16 +100,16 @@ Symbols as high as the text (decision from the radio test):
 
 - Slots of a matching view that reach into Jet's own header are moved below it once when loading (like Heli).
 - «Unit already in the title» only counts as a whole word (no longer as part of another word).
-- Instruction count (Mac): paint up to 14 477 with the stress files (all rows are now drawn). To be checked on the radio.
+- Instruction count (Mac): paint up to 14 477 with the stress files (all rows are now drawn).
 
 ## 0.5.2 (2026-11-22)
 
-Slot header like Electric 0.7.3 (wish from the radio test):
+Slot header like Electric 0.7.3:
 - No large bold unit next to the symbol: «einheitZeigen = fett» is shown like «unit at the value» (small).
 - If the title already contains the unit (e.g. «Fuel %»), the unit is left out.
 - With a symbol the title is as high as the symbol (at most a third of the slot height).
 - The reserved RUNS button in full screen 800×480 never covers a slot: overlapping slots are shortened.
-- Instruction count (Mac): paint up to 13 824 with the stress files (radio test of 0.5.1 with ~13 800 passed).
+- Instruction count (Mac): paint up to 13 824 with the stress files.
 
 ## 0.5.1 (2026-11-22)
 
@@ -119,7 +118,7 @@ Slot header like Electric 0.7.3 (wish from the radio test):
 - Studio hints («Studio: …») are shown in Jet's own header (instead of the model name; compact: instead of the flight time) and never cover values. The bottom band is gone.
 - Curves draw at most 40 lines per paint.
 - Test mode only: the info file leaves out the model path.
-- Instruction count (Mac count): base load without Studio 8523 per paint; only the stress files exceed the 10 000 guide value (p12_voll up to 13 817, 100 symbols up to 12 752), all other test files stay below 9 500. To be checked on the radio.
+- Instruction count (Mac count): base load without Studio 8523 per paint; only the stress files exceed the 10 000 guide value (p12_voll up to 13 817, 100 symbols up to 12 752), all other test files stay below 9 500.
 
 ## 0.5.0 (2026-11-22)
 
@@ -142,11 +141,6 @@ Studio layout is always found (Lua-Studio issue #1):
 
 Nur Doku, der Code ist gleich wie 0.3.0 (ausser der Versionsnummer).
 
-- Sendertest von 0.3.0 an der X18RS (Ethos 26.2.0, simulierte JetCat-Telemetrie) bestanden: Studio-Datei Format 2
-  mit 20 Symbolen und fetten Einheiten flüssig, kein «Max instructions»; −10 → Kopf rot, Pille ABSCHALTUNG,
-  Status-Platz rot; EGT 612 → 780 → EGT-Platz und Symbol rot, Kopf rot. Ansagen dabei nicht abgehört.
-- Im ersten Lauf zeigte Jet zeitweise falsche Werte (7503 U/min, 25 °C, ECU-Akku 9,8 V): Das waren die eingebauten Testwerte des
-  Telemetrie-Simulators, nicht Jet.
 
 ## 0.3.0 (21.11.2026)
 
@@ -163,26 +157,22 @@ Nur Doku, der Code ist gleich wie 0.3.0 (ausser der Versionsnummer).
   Grenzen, Studio-Schritt und Lesen nie im selben Aufruf.
 - Erprobung: Mac-Prüfstand (Pflichttests des Formats, Zufallstest mit 5 Saaten) und 37 Simulator-Abläufe ohne
   Fehler. **Test 12/17 nach Wortlaut nicht erfüllt:** Das ganze `paint` liegt am Prüfstand über
-  5'000 Befehlen (eingebaute Seite rund 8'500, volle Format-2-Ansicht bis 13'472). Die eingebaute Seite lief am
-  X18RS seit 0.1.0 ohne Abbruch, die Zählung am Prüfstand passt also bei `paint` nicht 1:1 zur Grenze am Sender.
-  Geprüft wird darum ersatzweise, dass Format 2 höchstens 3'600 Befehle mehr kostet als dieselbe Datei in Format 1;
-  am Sender wird die volle Ansicht gezielt getestet. Speicher am Prüfstand: mit Symbol-Datei rund 145–165 KB mehr
+  5'000 Befehlen (eingebaute Seite rund 8'500, volle Format-2-Ansicht bis 13'472).
+  Geprüft wird darum ersatzweise, dass Format 2 höchstens 3'600 Befehle mehr kostet als dieselbe Datei in Format 1.
+  Speicher am Prüfstand: mit Symbol-Datei rund 145–165 KB mehr
   als ohne Studio-Datei.
 
 ## 0.2.2 (21.11.2026)
 
 Nur Doku, der Code ist gleich wie 0.2.1 (ausser der Versionsnummer).
 
-- Sendertest von 0.2.1 an der X18RS (Ethos 26.2.0, simulierte JetCat-Telemetrie) bestanden: Studio-Datei geladen,
-  volle Ansicht mit 16 Plätzen flüssig mit Livewerten, Sensor-Plätze mit Werten, kein «Max instructions»; mit
-  Studio-Datei −10 → «Turbine aus» + «Flammabriss», Status-Platz rot; kaputte Datei → Hinweis und Standard.
 - Bekannt: Plätze in den reservierten Flächen (Kopfleiste, Knopf LÄUFE unten links) überdeckt Jet; die Testdatei
-  `voll.jet.lua` nutzt sie (roter Kopf im Test kam von einer absichtlich überschrittenen Grenze dieser Datei).
+  `voll.jet.lua` nutzt sie (ihr roter Kopf kommt von einer absichtlich überschrittenen Grenze).
   Lua-Studio sperrt diese Flächen.
 
 ## 0.2.1 (20.11.2026)
 
-Korrekturen nach dem Befund von Elektro am Sender (X18RS) und einem Fund des Zufallstests:
+Korrekturen zur Sensorliste und nach einem Fund des Zufallstests:
 
 - **Sensorliste:** `system.getSources` mit einer Tabelle `{ category = … }` liefert am Sender eine leere Liste. Jet
   holt die Liste jetzt mit der Kategorie als Zahl (Info-Datei, Sensoren der Studio-Datei).
@@ -224,14 +214,12 @@ Korrekturen nach dem Befund von Elektro am Sender (X18RS) und einem Fund des Zuf
 
 Nur Doku, der Code ist gleich wie 0.1.5 (ausser der Versionsnummer).
 
-- Sendertest von 0.1.5 an der X18RS (Ethos 26.2.0, simulierte JetCat-Telemetrie) bestanden: Fehlercode −10 mit SF
-  «aus» und «ein» → «Turbine aus» + «Flammabriss», Kopf rot, bis die Turbine wieder läuft (auch nach SF zurück); EGT-Alarm mit SF «aus»; «Turbine läuft».
 - README und Anleitung auf diesen Stand gebracht; Hinweis, dass Ethos nach «Alle Sensoren löschen»
   lange selbst ansagt.
 
 ## 0.1.5 (20.11.2026)
 
-Aus dem Diagnose-Test an der X18RS (Ethos 26.2.0) und Entscheid des Users:
+Nach Entscheid des Users:
 
 - **Fehlercode auch bei SF «aus»:** Meldet die ECU beim Ausgehen einen Fehlercode (Gruppe rot, z. B. JetCat −10),
   gilt das immer als Abschaltung: «Turbine aus» + Grund, Kopf rot, Pille ABSCHALTUNG, Flugliste «Abschaltung».
@@ -240,14 +228,11 @@ Aus dem Diagnose-Test an der X18RS (Ethos 26.2.0) und Entscheid des Users:
 - **Ohne Statussensor:** Für einen Flammabriss über den Drehzahlabfall zählt die SF-Stellung beim Beginn des Abfalls.
   Legt der Pilot SF erst danach um, bleibt es eine Abschaltung mit Alarm.
 - Grenzwert-Alarme (EGT, Kraftstoff, Akkus, Empfang) waren und sind unabhängig von SF.
-- **Richtigstellung zu 0.1.3/0.1.4:** Der fehlende «Flammabriss» war kein Audio-Problem. In allen Sendertests stand
-  SF auf «aus»; Jet wertete die Abschaltung darum als gewollt. Mit SF «ein» kamen am Sender «Turbine aus» und
-  «Flammabriss» (Diagnose-Log). Die Warteschlange für mehrteilige Ansagen aus 0.1.4 bleibt.
+- **Richtigstellung zu 0.1.3/0.1.4:** Der fehlende «Flammabriss» war kein Audio-Problem. SF stand auf «aus»;
+  Jet wertete die Abschaltung darum als gewollt. Mit SF «ein» kommen «Turbine aus» und «Flammabriss». Die Warteschlange für mehrteilige Ansagen aus 0.1.4 bleibt.
 - Diagnose-Ausgaben im Code (`local DIAG = false`, ab Werk aus). Neuer Simulator-Ablauf `test/43-abschaltung-sf-aus.json`.
 
 ## 0.1.4 (20.11.2026)
-
-Korrektur aus dem Nachtest von 0.1.3 (X18RS, Ethos 26.2.0):
 
 - **Abschaltgrund als eigene Ansage:** Zwei Sprachdateien direkt nacheinander spielen am Sender nur die erste;
   «Flammabriss» fehlte darum auch ohne Ton. Der Grund kommt jetzt als eigene Ansage 1,6 s nach «Turbine aus»
@@ -256,11 +241,8 @@ Korrektur aus dem Nachtest von 0.1.3 (X18RS, Ethos 26.2.0):
   einem Aufruf (im Simulator gemessen: 4,1 / 7,0 / 10,0 s).
 - **Mehrere Turbinen:** Gehen mehrere Turbinen kurz nacheinander aus, wird jede angesagt (Abschaltungen mit Grund
   zuerst); vorher überschrieb die letzte die anderen.
-- Bestätigt am Sender: «Turbinenwerte neu zuordnen» nach «Alle Sensoren löschen» holt Empfang und RX wieder (0.1.3).
 
 ## 0.1.3 (20.11.2026)
-
-Korrekturen aus dem Sendertest von 0.1.2 (X18RS, Ethos 26.2.0, simulierte JetCat-Telemetrie; Anzeige bestanden):
 
 - **Abschaltgrund wird wieder angesagt:** Nach «Turbine aus» fehlte der Grund (z. B. «Flammabriss»). Der Ton direkt
   nach den Ansagen brach am Sender die zweite, noch wartende Sprachdatei ab. Der Ton kommt jetzt nur noch, wenn keine
@@ -273,8 +255,7 @@ Korrekturen aus dem Sendertest von 0.1.2 (X18RS, Ethos 26.2.0, simulierte JetCat
 
 ## 0.1.2 (20.11.2026)
 
-- **Telemetrie direkt gelesen:** Per Lua angelegte Sensoren bekommen am echten Sender keine Werte (X18RS, Befund
-  Heli RF). Jet liest darum die Werte, für die Ethos keine Sensoren anlegt, selbst aus der Telemetrie: JetCat
+- **Telemetrie direkt gelesen:** Per Lua angelegte Sensoren bekommen am Sender keine Werte. Jet liest darum die Werte, für die Ethos keine Sensoren anlegt, selbst aus der Telemetrie: JetCat
   0x5000–0x53FF (Status, Soll-Drehzahl, Pumpe, Rest ml, Fluss, Schub, Höhe, Speed, Welle, Strom, Turbine 2–4),
   Xicoy 0x4400–0x4406, SportECU 0x0A10. Ein solcher Wert gilt 5 s, danach wieder der Sensor aus dem Menü.
 - Nur Rahmen von der Physical ID des Herstellers (JetCat 0x1B/0x0D/0x14/0x07, Xicoy und SportECU 0x1B) und mit
@@ -286,8 +267,6 @@ Korrekturen aus dem Sendertest von 0.1.2 (X18RS, Ethos 26.2.0, simulierte JetCat
 - Neuer Simulator-Ablauf `test/40-rahmen-jetcat.json` mit echten S.Port-Rahmen (JetCat, Turbine 2, fremdes Gerät).
 
 ## 0.1.1 (20.11.2026)
-
-Korrekturen aus dem ersten Sendertest (X18RS, Turbine und Testgeräte mit gleichen AppIDs am selben Empfänger):
 
 - **Sensorsuche:** Bei gleicher AppID auf mehreren Physical IDs gewinnt für Turbinenwerte die Turbinen-ID 0x1B.
   Vorher wurden Drehzahl, EGT, ECU-Akku und Kraftstoff eines anderen Geräts gewählt.
