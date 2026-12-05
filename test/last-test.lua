@@ -230,6 +230,7 @@ local function fall(g, dunkel, seite, art)
   local nR = messe(R.read, w)
   if nR > maxRead then maxRead = nR end
   if art then w.cfg.ml, w.cfg.proz, w.cfg.fluss = nil, nil, nil end   -- Zusatzfälle: ohne Kraftstoff-/Flussquelle
+  if art == "pumpe" then w.dauer.spritRest = 2500 end                 -- gesicherter Rest (sonst «Tank voll schalten»)
   -- Schalter-Pillen der Kopfleiste brauchen eine Quelle (die Datei kennt keine): Ersatzquelle mit Wert
   local sq = { value = function() return 1024 end }
   w.cfg.sw1, w.cfg.sw2 = w.cfg.sw1 or sq, w.cfg.sw2 or sq

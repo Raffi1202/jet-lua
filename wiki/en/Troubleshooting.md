@@ -11,6 +11,8 @@
 | Menu: Detected «nothing yet» | No turbine sensors assigned | Chapter 4: select the manufacturer, search. With JetCat, Xicoy and SportECU Jet detects the manufacturer as soon as telemetry from the turbine arrives. |
 | STATUS shows «Code 27» or similar | Manufacturer or ECU at VSpeak not selected, or a code Jet does not know | Check Menu › Manufacturer. If it stays «Code n»: note the code and what the ECU shows and report it. |
 | Orange «Set tank size» below FUEL | The ECU sends only ml, tank size is 0 | Menu › Turbine › set Tank size. |
+| Orange «Switch tank full» below FUEL | Fuel from the pump, no remaining fuel stored yet | Fill the tank, turbine off, briefly flip the switch «Tank full at». |
+| Orange «?» after the ml below FUEL | Fuel from the pump, telemetry gap over 30 s with the pump running: remaining fuel uncertain | Refuel after landing and switch «Tank full». |
 | Fuel % rises instead of falling | «Fuel ml is» does not match the ECU | Menu › Manufacturer › change «Fuel ml is». |
 | RPM 10 or 100 times too small | The ECU sends the RPM divided | Menu › Manufacturer › «RPM times» to 10 or 100. |
 | Red SHUTDOWN although you stopped it yourself | «Turbine off at» is not your switch | Menu › Switches › select the position at «Turbine off at». |

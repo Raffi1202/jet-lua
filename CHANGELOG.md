@@ -6,7 +6,10 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
 
 ## 0.12.1 (2026-12-05)
 
-- Fuel from the pump is off by default (factor 0) and only calculates when a factor is set and «Tank full at» is assigned. It never runs for JetCat and Xicoy, shows its value only after 10 s of telemetry without a fuel value, and stays off once fuel ml or fuel % has been received from the ECU (until the model is changed). So a late first frame or a telemetry gap no longer causes a wrong fuel display, announcement or alarm interruption.
+- Fuel from the pump is off by default (factor 0) and only calculates when a factor is set and «Tank full at» is assigned. It never runs for JetCat and Xicoy, shows its value 10 s after telemetry is first received (once per session), and stays off once fuel ml or fuel % has been received from the ECU (until the model is changed).
+- Fuel from the pump during telemetry gaps: the remaining fuel stays on the display and alarms stay active; Jet keeps calculating with the last pump value for up to 30 s. After a longer gap with the pump running, an orange «?» marks the remaining fuel as uncertain until «Tank full» is switched again.
+- «Tank full» only works while the turbine stands and confirms with «Tank full» in the message row. Without stored remaining fuel Jet shows a dash and «Switch tank full» instead of assuming a full tank.
+- The remaining fuel is saved every 10 s while it changes. Pump values above 40 (pump in % or PW) are accepted.
 - Fuel flow from fuel ml: calculated from the time between two changes of the value (at least 2 s apart, implausible jumps ignored), so it stays steady when the ECU sends fuel in coarse steps (e.g. whole %). If the value does not change for a while, the field shows a dash instead of 0.
 - Documentation: alarms for RSSI 2 and receiver battery 2, switching on the fuel calculation, calibrating with «ml used» below FLOW.
 
