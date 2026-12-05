@@ -10,7 +10,6 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
 - Pills: off, state, turbine status, switch 1, switch 2. Fields: off, VFR, RSSI, LQ, receiver battery, radio battery (symbol), signal bars (symbol), run time, clock, model name, run number.
 - Default: state · turbine status | VFR · signal bars · radio battery. Run time and model name are now selectable fields.
 - VFR: Jet finds the VFR sensor itself (VFR 0xF010, otherwise RX VFR 0xF011), in steps of 10 sensors (vfr.lua). It is not stored, so the storage format stays unchanged; until the sensor is found, the field shows a dash.
-- Every call stays below 10,000 Lua instructions in the worst case, header bar included (4 header settings measured: read 6,054, wakeup 7,247, paint 9,845, configure 8,408, write 3,258).
 - Storage unchanged: settings, counters and runs from 0.10.0 are kept; the new header settings start with the default.
 
 ## 0.10.0 (2026-11-30)
@@ -19,7 +18,7 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
 - Warning and alarm in their own message row below the status bar (orange or red, reason in plain text, e.g. «EGT HOCH») instead of a coloured header. Short hints and Studio file hints appear in the same row instead of at the bottom.
 - Compact view: narrow bar as in Glider (run time, pills, signal); warning, alarm and hints replace the pills.
 - Loading and saving in small steps (as Glider 0.9.2): runs are read as text and split over the next wakeups, the file is written in steps and saved safely (written as «.neu» first, then renamed). Right after loading, the run list shows «Loading runs …» for about a second.
-- Every call stays below 10,000 Lua instructions in the worst case (full Studio file, 4 turbines, full run list; measured: read 5,581, wakeup 7,165, paint 9,702, configure 7,769, write 3,031). The Studio view is prepared in the wakeup before it is first drawn.
+- The Studio view is prepared in the wakeup before it is first drawn.
 - Storage unchanged: settings, counters and runs from 0.9.0 are kept.
 
 ## 0.9.0 (2026-11-30)
@@ -76,7 +75,6 @@ Symbols removed completely (decision 2026-11-22: less memory and processing time
 - Older Studio files with `symbole`, `symbol`, `symbolPx` or decorations of type «symbol» are read without errors (silently ignored); an old `symbole=` entry in the data file is ignored.
 - Reference `studio_symbole.lua` from Electric 0.8.0 (5f53379): only decorations (lines, frames, texts) remain.
 - Titles normal size, unit small at the value, «unit in the title» rule unchanged.
-- Instruction count (Mac), p12_voll 800×480: paint 12 939 (before 15 493 while loading / 13 643 steady), Lua memory 363 → 334 KB. Extra cost of format 2 back below the old limit of 3 600 (1 930).
 
 ## 0.5.6 (2026-11-22)
 
@@ -86,7 +84,6 @@ Symbols as high as the text:
 - New menu line «Show symbols» (on by default, stored in the model data file, not settable by Studio files).
 - Reference `studio_symbole.lua` from Electric 0.7.6 (f755472), including the fix for symbols that disappeared when a 12/16 px file was missing.
 - Unit rule and shortening at the RUNS button unchanged.
-- Instruction count (Mac), p12_voll 800×480: peak while loading symbols 15 493, steady state after loading 13 643.
 
 ## 0.5.5 (2026-11-22)
 
@@ -94,13 +91,12 @@ Symbols as high as the text:
 
 ## 0.5.4 (2026-11-22)
 
-- «Unit already in the title» uses the common rule of all widgets (like Electric 0.7.4): before the unit start, space or bracket, after it end, space, bracket or «%». «Speed km/h» now matches, «Altitude max» does not match «m». Test: `test/titel-test.lua`.
+- «Unit already in the title» uses the common rule of all widgets (like Electric 0.7.4): before the unit start, space or bracket, after it end, space, bracket or «%». «Speed km/h» now matches, «Altitude max» does not match «m».
 
 ## 0.5.3 (2026-11-22)
 
 - Slots of a matching view that reach into Jet's own header are moved below it once when loading (like Heli).
 - «Unit already in the title» only counts as a whole word (no longer as part of another word).
-- Instruction count (Mac): paint up to 14 477 with the stress files (all rows are now drawn).
 
 ## 0.5.2 (2026-11-22)
 
@@ -109,7 +105,6 @@ Slot header like Electric 0.7.3:
 - If the title already contains the unit (e.g. «Fuel %»), the unit is left out.
 - With a symbol the title is as high as the symbol (at most a third of the slot height).
 - The reserved RUNS button in full screen 800×480 never covers a slot: overlapping slots are shortened.
-- Instruction count (Mac): paint up to 13 824 with the stress files.
 
 ## 0.5.1 (2026-11-22)
 
@@ -118,7 +113,6 @@ Slot header like Electric 0.7.3:
 - Studio hints («Studio: …») are shown in Jet's own header (instead of the model name; compact: instead of the flight time) and never cover values. The bottom band is gone.
 - Curves draw at most 40 lines per paint.
 - Test mode only: the info file leaves out the model path.
-- Instruction count (Mac count): base load without Studio 8523 per paint; only the stress files exceed the 10 000 guide value (p12_voll up to 13 817, 100 symbols up to 12 752), all other test files stay below 9 500.
 
 ## 0.5.0 (2026-11-22)
 
@@ -155,12 +149,6 @@ Nur Doku, der Code ist gleich wie 0.3.0 (ausser der Versionsnummer).
   werden zusätzlich auf einen gültigen Wert geprüft.
 - Unverändert: Abschaltung mit Grund auch bei SF «aus», Alarm ohne Ansage gibt immer einen Ton, höchstens 6 weitere
   Grenzen, Studio-Schritt und Lesen nie im selben Aufruf.
-- Erprobung: Mac-Prüfstand (Pflichttests des Formats, Zufallstest mit 5 Saaten) und 37 Simulator-Abläufe ohne
-  Fehler. **Test 12/17 nach Wortlaut nicht erfüllt:** Das ganze `paint` liegt am Prüfstand über
-  5'000 Befehlen (eingebaute Seite rund 8'500, volle Format-2-Ansicht bis 13'472).
-  Geprüft wird darum ersatzweise, dass Format 2 höchstens 3'600 Befehle mehr kostet als dieselbe Datei in Format 1.
-  Speicher am Prüfstand: mit Symbol-Datei rund 145–165 KB mehr
-  als ohne Studio-Datei.
 
 ## 0.2.2 (21.11.2026)
 
@@ -181,7 +169,7 @@ Korrekturen zur Sensorliste und nach einem Fund des Zufallstests:
 - **«Turbinenwerte neu zuordnen»** leert keine Felder, wenn die Sensorliste leer ist (wie Elektro 0.3.2).
 - **Einstellungen gingen verloren:** Der Zufallstest fand, dass bei seltenen wakeup-Aufrufen Einstellungen nicht
   gespeichert wurden (Studio-Schritt und Lesen im selben bzw. in jedem Aufruf). Studio-Schritt und Lesen laufen
-  nie im selben Aufruf; bei seltenen Aufrufen wechseln sie sich ab (gelesen wird dann jeden zweiten Aufruf). Zufallstest mit 5 Saaten ohne Fehler.
+  nie im selben Aufruf; bei seltenen Aufrufen wechseln sie sich ab (gelesen wird dann jeden zweiten Aufruf).
 
 ## 0.2.0 (20.11.2026)
 
@@ -189,10 +177,9 @@ Korrekturen zur Sensorliste und nach einem Fund des Zufallstests:
   fehlt seine Sprachdatei, kommt trotzdem immer ein Ton, auch bei «Ton bei Alarm» aus. Still nur mit `aus = true`.
 - Alarme ohne Sprachdatei (Studio-Grenzen auf Sensoren und Kanäle) geben Ton und Vibration und halten «Turbine aus»
   mit Grund nicht mehr auf.
-- Studio-Datei in kleinen Schritten geladen und angewendet (Laden und Anwenden unter 2'600 Befehle je Aufruf, auch bei
-  der grössten zulässigen Datei); fehlende Sensoren (Kategorie «keine») gelten als nicht gefunden.
+- Studio-Datei in kleinen Schritten geladen und angewendet; fehlende Sensoren (Kategorie «keine») gelten als nicht gefunden.
 - Höchstens 6 weitere Grenzen (auf Sensoren, Kanäle oder nicht überwachte Werte) je Modell; behalten werden die mit
-  den alphabetisch kleinsten Schlüsseln, weitere verwirft Jet mit Hinweis (Befehlsgrenze im laufenden Betrieb).
+  den alphabetisch kleinsten Schlüsseln, weitere verwirft Jet mit Hinweis.
 - **Einstellungsdatei aus Lua-Studio** (Lua-Studio-Format v1): Jet liest beim Laden des Modells
   `scripts/studio/<Kennung>.jet.lua` (Kennung = Modellname, nur A–Z und Ziffern, Rest `_`), prüft jede Angabe und
   zeigt bei Problemen einen Hinweis (nie ein Absturz). Frei belegbare Plätze mit Darstellungsart (Zahl, Ring, Balken
@@ -206,9 +193,6 @@ Korrekturen zur Sensorliste und nach einem Fund des Zufallstests:
   unverändert. Neue Menüzeile «Studio-Datei: keine / geladen / kaputt / zu neu» mit «Zurück» (Studio-Stand bzw.
   Standard, mit Rückfrage). Info-Datei `…jet.info.json` für Lua-Studio (Modellname, Sender, Fenster, Sensorliste).
 - Ohne Studio-Datei bleiben Anzeige, Einstellungen und Alarme wie in 0.1.6.
-- Erprobung: Ethos-Simulator 26.2.0 (Abläufe 50–53: Studio-Datei 784 × 316 und 800 × 480, kaputt, zu neu) und
-  Mac-Tests (`test/studio-test.lua`: Angriffs- und Grenzfalldateien, `.funke.lua` schreiben).
-- Speicher: mit Studio-Datei im Simulator rund 100–115 KB mehr Lua-Speicher als 0.1.6.
 
 ## 0.1.6 (20.11.2026)
 
@@ -230,15 +214,15 @@ Nach Entscheid des Users:
 - Grenzwert-Alarme (EGT, Kraftstoff, Akkus, Empfang) waren und sind unabhängig von SF.
 - **Richtigstellung zu 0.1.3/0.1.4:** Der fehlende «Flammabriss» war kein Audio-Problem. SF stand auf «aus»;
   Jet wertete die Abschaltung darum als gewollt. Mit SF «ein» kommen «Turbine aus» und «Flammabriss». Die Warteschlange für mehrteilige Ansagen aus 0.1.4 bleibt.
-- Diagnose-Ausgaben im Code (`local DIAG = false`, ab Werk aus). Neuer Simulator-Ablauf `test/43-abschaltung-sf-aus.json`.
+- Diagnose-Ausgaben im Code (`local DIAG = false`, ab Werk aus).
 
 ## 0.1.4 (20.11.2026)
 
 - **Abschaltgrund als eigene Ansage:** Zwei Sprachdateien direkt nacheinander spielen am Sender nur die erste;
-  «Flammabriss» fehlte darum auch ohne Ton. Der Grund kommt jetzt als eigene Ansage 1,6 s nach «Turbine aus»
-  (im Simulator gemessen: 1,7 s). Fehlt die Grund-Datei, kommt ein Ton (Einstellung «Ton bei Alarm»).
+  «Flammabriss» fehlte darum auch ohne Ton. Der Grund kommt jetzt als eigene Ansage 1,6 s nach «Turbine aus».
+  Fehlt die Grund-Datei, kommt ein Ton (Einstellung «Ton bei Alarm»).
 - **Ansageschalter Teil für Teil:** Kraftstoff, Laufzeit und Höhe kommen nacheinander mit 2,8 s Abstand statt in
-  einem Aufruf (im Simulator gemessen: 4,1 / 7,0 / 10,0 s).
+  einem Aufruf.
 - **Mehrere Turbinen:** Gehen mehrere Turbinen kurz nacheinander aus, wird jede angesagt (Abschaltungen mit Grund
   zuerst); vorher überschrieb die letzte die anderen.
 
@@ -251,7 +235,6 @@ Nach Entscheid des Users:
   Empfang «0 dB», RX 0,0 V und Alarm (alte Verweise liefern 0). Neu zuordnen bindet jetzt jedes Feld an den Sensor der
   aktuellen Liste (gleiche AppID, Teilwert, Physical ID und Name) und weist Felder ohne Gegenstück neu zu. Quellen
   ausserhalb der Telemetrie bleiben.
-- Mac-Test `test/suche-test.lua` um diesen Fall ergänzt.
 
 ## 0.1.2 (20.11.2026)
 
@@ -264,7 +247,6 @@ Nach Entscheid des Users:
 - Der Hersteller wird auch an der empfangenen Telemetrie erkannt.
 - **«Sensoren anlegen» und «Turbinen anlegen bis» entfernt** (die angelegten Sensoren blieben am Sender leer).
 - «Turbine läuft» kommt bei mehreren Turbinen nur einmal.
-- Neuer Simulator-Ablauf `test/40-rahmen-jetcat.json` mit echten S.Port-Rahmen (JetCat, Turbine 2, fremdes Gerät).
 
 ## 0.1.1 (20.11.2026)
 
@@ -277,8 +259,7 @@ Nach Entscheid des Users:
   auf 0x1B liegt. Dasselbe geschieht nach «Sensoren anlegen».
 - **Update von 0.1.0:** Jet ordnet die Turbinenwerte einmal neu zu, und die alten RX-Grenzen 7,4 / 7,0 V werden aus.
 - **RX-Akku-Grenzen ab Werk aus** (vorher 7,4 / 7,0 V; Empfänger mit 5 V BEC waren dauernd im Alarm).
-- Neuer Mac-Test `test/suche-test.lua` (Testgeräte mit gleichen AppIDs, Xicoy, Strom, 80 Sensoren, Update von 0.1.0).
-- Sensorsuche: Kennung in mehreren Schritten geladen (höchstens rund 2'100 statt 4'900 Befehle je Aufruf).
+- Sensorsuche: Kennung in mehreren Schritten geladen.
 
 ## 0.1.0 (20.11.2026)
 
