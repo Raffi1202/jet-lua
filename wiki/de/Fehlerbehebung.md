@@ -23,7 +23,7 @@
 
 ## Lua-Speicher («too much RAM»)
 
-Alle Lua-Skripte auf dem Sender teilen sich einen Lua-Speicher (rund 2048 KB auf der X18RS). Jet braucht rund 144 KB, mit Studio-Datei rund 100–115 KB mehr. Ab 0.4.0 gibt Jet den Speicher bis auf rund 5 KB frei, wenn du auf ein Modell ohne Jet wechselst (im Simulator gemessen). Meldet der Sender «too much RAM» bzw. «Zu wenig Lua-Speicher»: **Sender aus- und wieder einschalten**, danach weniger verschiedene Lua-Widgets gleichzeitig nutzen.
+Alle Lua-Skripte auf dem Sender teilen sich einen Lua-Speicher (rund 2048 KB auf der X18RS). Jet braucht rund 144 KB, mit Studio-Datei rund 100–115 KB mehr. Ab 0.4.0 gibt Jet den Speicher bis auf rund 5 KB frei, wenn du auf ein Modell ohne Jet wechselst. Meldet der Sender «too much RAM» bzw. «Zu wenig Lua-Speicher»: **Sender aus- und wieder einschalten**, danach weniger verschiedene Lua-Widgets gleichzeitig nutzen.
 
 ---
 [← Start](../Home.md) | [Zurück](FAQ.md) | [Weiter →](Versionen.md)

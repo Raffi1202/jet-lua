@@ -23,7 +23,7 @@
 
 ## Lua memory ("too much RAM")
 
-All Lua scripts on the radio share one Lua memory (about 2048 KB on the X18RS). Jet needs about 144 KB, with a Studio file about 100–115 KB more. From 0.4.0 Jet frees its memory down to about 5 KB when you switch to a model without Jet (measured in the simulator). If the radio reports «too much RAM» or too little Lua memory: **switch the radio off and on again**, then use fewer different Lua widgets at the same time.
+All Lua scripts on the radio share one Lua memory (about 2048 KB on the X18RS). Jet needs about 144 KB, with a Studio file about 100–115 KB more. From 0.4.0 Jet frees its memory down to about 5 KB when you switch to a model without Jet. If the radio reports «too much RAM» or too little Lua memory: **switch the radio off and on again**, then use fewer different Lua widgets at the same time.
 
 ---
 [← Home](../Home.md) | [Previous](FAQ.md) | [Next →](Changelog.md)
