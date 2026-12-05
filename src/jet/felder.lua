@@ -18,7 +18,8 @@ local INHALT = {
   { { "Pumpe", "Pump" }, 7 }, { { "Schub", "Thrust" }, 8 }, { { "Höhe", "Altitude" }, 9 }, { "Speed", 10 },
   { { "Empfang", "Signal" }, 11 }, { { "Gas %", "Throttle %" }, 12 }, { { "Welle", "Shaft RPM" }, 13 },
   { { "ECU-Strom", "ECU current" }, 14 }, { { "Laufzeit", "Run time" }, 15 }, { { "Kraftstoff ml", "Fuel ml" }, 16 },
-  { { "Empfängerakku", "Receiver battery" }, 17 },
+  { { "Empfängerakku", "Receiver battery" }, 17 }, { { "Empfang 2", "Signal 2" }, 18 },
+  { { "Empfängerakku 2", "Receiver battery 2" }, 19 },
 }
 M.INHALT = INHALT
 -- Kopfleiste (0.11.0): Codes wie in kopf.lua, in allen Luas gleich und nie umnummeriert. Jet hat keine Flugphase und
@@ -50,6 +51,8 @@ M.gruppen = {
     { "gasQ", "q", { "Gas % (Sensor)", "Throttle % (sensor)" } },
     { "rssi", "q", "RSSI" },
     { "rx", "q", { "Empfängerakku", "Receiver battery" } },
+    { "rssi2", "q", "RSSI 2" },                                                     -- 0.12.0 zweiter Empfänger
+    { "rx2", "q", { "Empfängerakku 2", "Receiver battery 2" } },
   } },
   { { "Hersteller", "Manufacturer" }, {
     { "hersteller", "w", { "Hersteller", "Manufacturer" }, 0,
@@ -65,6 +68,8 @@ M.gruppen = {
   } },
   { { "Turbine", "Turbine" }, {
     { "tank", "z", { "Tankgrösse", "Tank size" }, 0, 0, 50000, 0, " ml", 50 },
+    -- 0.12.0: ohne Kraftstoff-Quelle der ECU Verbrauch = Pumpe × Faktor (ml/min je Einheit der Pumpe, 0 = aus)
+    { "spritF", "z", { "Kraftstoff aus Pumpe ×", "Fuel from pump ×" }, 1000, 0, 10000, 1, " ml/min", 5 },
     { "ecuArt", "w", { "ECU-Akkuart", "ECU battery type" }, 1,
       { { "LiPo", 1 }, { "LiFe", 2 }, { "Li-Ion", 3 }, { "NiMH", 4 } } },
     { "ecuZellen", "z", { "ECU-Akku Zellen", "ECU battery cells" }, 2, 1, 6, 0, " S" },
@@ -82,6 +87,10 @@ M.gruppen = {
     { "rxA", "z", { "RX-Akku Alarm unter", "RX batt alarm below" }, 0, 0, 2000, 2, " V", 10 },
     { "rssiW", "z", { "RSSI Warnung unter", "RSSI warning below" }, 45, 0, 120, 0, " dB" },
     { "rssiA", "z", { "RSSI Alarm unter", "RSSI alarm below" }, 40, 0, 120, 0, " dB" },
+    { "rx2W", "z", { "RX-Akku 2 Warnung unter", "RX batt 2 warn below" }, 0, 0, 2000, 2, " V", 10 },
+    { "rx2A", "z", { "RX-Akku 2 Alarm unter", "RX batt 2 alarm below" }, 0, 0, 2000, 2, " V", 10 },
+    { "rssi2W", "z", { "RSSI 2 Warnung unter", "RSSI 2 warning below" }, 45, 0, 120, 0, " dB" },
+    { "rssi2A", "z", { "RSSI 2 Alarm unter", "RSSI 2 alarm below" }, 40, 0, 120, 0, " dB" },
     { "hoeheW", "z", { "Höhe Warnung über", "Altitude warn above" }, 110, 0, 5000, 0, " m" },
     { "hoeheA", "z", { "Höhe Alarm über", "Altitude alarm above" }, 120, 0, 5000, 0, " m" },
     { "speedW", "z", { "Speed Warnung über", "Speed warn above" }, 0, 0, 1500, 0, " km/h", 10 },
@@ -96,6 +105,8 @@ M.gruppen = {
     { "ecuMA", "b", { "ECU-Akku", "ECU battery" }, true },
     { "rxMA", "b", { "Empfängerakku", "Receiver battery" }, true },
     { "rssiMA", "b", "RSSI", true },
+    { "rx2MA", "b", { "Empfängerakku 2", "Receiver battery 2" }, true },
+    { "rssi2MA", "b", "RSSI 2", true },
     { "hoeheMA", "b", { "Höhe", "Altitude" }, true },
     { "speedMA", "b", "Speed", true },
   } },
@@ -107,6 +118,7 @@ M.gruppen = {
     { "sw2", "q", { "Schalter 2", "Switch 2" } },
     { "sw2Name", "t", { "Schalter 2 Name", "Switch 2 name" }, "FAHRWERK" },
     { "gas", "q", { "Gaskanal", "Throttle channel" } },
+    { "swTank", "q", { "Tank voll bei", "Tank full at" } },                         -- 0.12.0 nur ohne Kraftstoff der ECU
     -- 0.7.1: Gas Reverse (Vollgas = Knüppel hinten): Gas % = 100 − Gas % des Kanals (Werk aus)
     { "gasInv", "b", { "Gas umkehren", "Reverse throttle" }, false },
   } },
@@ -190,14 +202,16 @@ M.folge = {
   "sprache",
   "egtMA", "kraftMA", "ecuMA", "rxMA", "rssiMA", "hoeheMA", "speedMA", "gasInv", "design",
   "kp1", "kp2", "kp3", "kf1", "kf2", "kf3",                                         -- 0.11.0 Kopfleiste (nur Datei)
+  "rssi2", "rx2", "swTank", "spritF", "rx2W", "rx2A", "rssi2W", "rssi2A", "rx2MA", "rssi2MA",   -- 0.12.0
 }
 
 -- Speicherformat der Quellen im Widget-Speicher: Nummer -> Zahl der Quellen in diesem Format.
 -- Kommt eine Quelle dazu: ans Ende von M.folge, FORMAT um eins erhöhen und hier eine Zeile anfügen. Alte Formate
 -- bleiben stehen, damit ein Update die Zuweisungen behält (Lehre Motoren ECU 1.2.0, 19.11.2026).
 -- FORMAT 2 (0.5.0): nach den Quellen folgt die im Menü gewählte Studio-Datei (Pfad, "" = automatisch).
-M.FORMAT = 2
-M.FORMATE = { [1] = 22, [2] = 22 }
+-- FORMAT 3 (0.12.0): drei Quellen mehr (RSSI 2, Empfängerakku 2, Tank voll).
+M.FORMAT = 3
+M.FORMATE = { [1] = 22, [2] = 22, [3] = 25 }
 -- Format der Datei daten/<Modell>.txt: 2 ab 0.1.1 (0.1.0 schrieb keine Nummer)
 M.DVER = 2
 

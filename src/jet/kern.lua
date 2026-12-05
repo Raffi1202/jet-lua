@@ -40,7 +40,7 @@ local GROSS = 1e7      -- Werte darüber gelten als unplausibel
 local BEREICH = { rpm = { 0, 400000 }, soll = { 0, 400000 }, egt = { -60, 1300 }, ecu = { 0, 40 }, pumpe = { 0, 40 },
   status = { -200, 200 }, ml = { 0, 100000 }, proz = { 0, 100 }, fluss = { 0, 50000 }, schub = { 0, 10000 },
   hoehe = { -1000, 20000 }, speed = { 0, 1500 }, welle = { 0, 400000 }, strom = { -50, 500 }, gasS = { 0, 100 },
-  rssi = { -150, 150 }, rx = { 0, 40 } }
+  rssi = { -150, 150 }, rx = { 0, 40 }, rssi2 = { -150, 150 }, rx2 = { 0, 40 } }
 local STUFEN = { 75, 50, 30, 10, 5 }          -- Kraftstoff-Ansagen (20 % meldet der Alarm «Kraftstoff Reserve»)
 local GRUND_WAV = { "flammabriss", "kraftstoff_leer", "akku_tief", "uebertemperatur", "failsafe" }
 -- Statustabelle je Hersteller (status.lua): JetCat 1, Xicoy 2; VSpeak nach der ECU dahinter
@@ -182,7 +182,8 @@ local function imBereich(k, x)
 end
 
 -- Grenzwerte aus den Einstellungen als Zahlen; nil = nicht gesetzt (Warnung aus).
-local GRENZEN = { { "egt", 1 }, { "kraft", 1 }, { "rx", 100 }, { "rssi", 1 }, { "hoehe", 1 }, { "speed", 1 } }
+local GRENZEN = { { "egt", 1 }, { "kraft", 1 }, { "rx", 100 }, { "rssi", 1 }, { "hoehe", 1 }, { "speed", 1 },
+  { "rx2", 100 }, { "rssi2", 1 } }
 local function grenzen(w)
   local c, g = w.cfg, w.g
   if TEST and TEST.cfg then
@@ -502,6 +503,7 @@ local function lesen(w, now, dt)
   v.rpm, v.soll, v.egt, v.ecu, v.pumpe, v.status = s(c.rpm), s(c.soll), s(c.egt), s(c.ecu), s(c.pumpe), s(c.status)
   v.ml, v.proz, v.fluss, v.schub, v.hoehe, v.speed = s(c.ml), s(c.proz), s(c.fluss), s(c.schub), s(c.hoehe), s(c.speed)
   v.welle, v.strom, v.gasS, v.rssi, v.rx = s(c.welle), s(c.strom), s(c.gasQ), s(c.rssi), s(c.rx)
+  v.rssi2, v.rx2 = s(c.rssi2), s(c.rx2)                -- 0.12.0 zweiter Empfänger
   v.vfr = w.qVfr and s(w.qVfr) or nil              -- 0.11.0: Kopfleiste Feld VFR (Quelle sucht vfr.lua)
   v.aus, v.ansageSw, v.sw1, v.sw2 = aktiv(c.swAus), aktiv(c.swAnsage), aktiv(c.sw1), aktiv(c.sw2)
   v.gasP = prozent(c.gas)
@@ -554,6 +556,8 @@ local function lesen(w, now, dt)
   -- dBm (negativ, ELRS/Crossfire): intern +120 wie ein positiver Wert (Schwellen, Balken), angezeigt wird dBm
   v.dbm = nil
   if v.rssi and v.rssi < 0 then v.rssi, v.dbm = v.rssi + 120, true end
+  v.dbm2 = nil
+  if v.rssi2 and v.rssi2 < 0 then v.rssi2, v.dbm2 = v.rssi2 + 120, true end
   v.gas = v.gasS or v.gasP
   local h = hersteller(w)
   v.pumpePW = h == 4 and c.vsEcu == 1          -- Kingtech am VSpeak: Pumpe als Leistung «PW» (2,57 V = 257 PW)
@@ -568,6 +572,42 @@ local function lesen(w, now, dt)
   v.prozVon = v.proz and 1 or nil
   if v.proz == nil and v.mlRest and tank then v.proz, v.prozVon = clamp(v.mlRest / tank * 100, 0, 100), 2 end
   if v.mlRest == nil and v.proz and tank then v.mlRest = v.proz * tank / 100 end
+  -- 0.12.0: ohne Kraftstoff der ECU (keine Quelle ml/%, kein Rahmenwert) Verbrauch aus der Pumpe: Pumpe × Faktor
+  -- (ml/min je Einheit der Pumpe). Der Rest steht als d_spritRest in der Datendatei (übersteht Neustart und
+  -- Modellwechsel); «Tank voll» setzt ihn auf die Tankgrösse.
+  local d, voll = w.dauer, aktiv(c.swTank)
+  if v.ml == nil and v.proz == nil and c.ml == nil and c.proz == nil and tank and (c.spritF or 0) > 0 then
+    local r = gut(d.spritRest) or tank
+    if voll and w.vollAlt == false then r, w.dateiOffen = tank, true end
+    if tele and v.pumpe and v.pumpe > 0 then
+      r = r - v.pumpe * c.spritF * dt / 600
+      v.fluss = v.fluss or v.pumpe * c.spritF / 10       -- Fluss dann gleich aus der Pumpe (ml/min)
+      if now - (w.tSprit or 0) >= 60 then w.tSprit, w.dateiOffen = now, true end   -- im Lauf höchstens 1×/min
+      w.spritNeu = true
+    elseif w.spritNeu then
+      w.spritNeu, w.dateiOffen = nil, true                -- Pumpe steht: Rest gleich sichern
+    end
+    r = clamp(r, 0, tank)
+    d.spritRest = r
+    if tele then v.mlRest, v.proz, v.prozVon = r, r / tank * 100, 3 end
+  end
+  w.vollAlt = voll
+  -- 0.12.0: Fluss aus der Änderung der ml, wenn die ECU keinen sendet: nur bei laufender Turbine, alle 2 s, geglättet
+  local x = v.mlRest or (v.ml and (art == 2 and -v.ml or v.ml))
+  local fl = w.fl
+  if v.fluss == nil and x and w.akt and not w.akt.steht then
+    if fl == nil or x > fl[2] + 1 then
+      fl = { now, x, fl and fl[3] }
+      w.fl = fl
+    elseif now - fl[1] >= 2 then
+      local q = max(0, (fl[2] - x) / (now - fl[1]) * 60)
+      fl[3] = fl[3] and fl[3] * 0.7 + q * 0.3 or q
+      fl[1], fl[2] = now, x
+    end
+    v.fluss = fl[3]
+  elseif fl then
+    w.fl = nil
+  end
   v.tankFehlt = tele and v.ml ~= nil and v.proz == nil and tank == nil
 
   -- Turbine 1 und die übrigen: Status und Gruppe
@@ -660,9 +700,12 @@ local UEBERWACHT = {
   { "ecu", "ecu", true, "ecu_akku_tief", "UNIT_VOLT", 1 },
   { "rx", "rx", true, "empfaengerakku", "UNIT_VOLT", 1 },
   { "rssi", "rssi", true, "empfang", "UNIT_DB", 0 },
+  { "rx2", "rx2", true, "empfaengerakku", "UNIT_VOLT", 1 },     -- 0.12.0 zweiter Empfänger (Ansage wie der erste)
+  { "rssi2", "rssi2", true, "empfang", "UNIT_DB", 0 },
   { "hoehe", "hoehe", false, "hoehe", "UNIT_METER", 0 },
   { "speed", "speed", false, "speed", "UNIT_KPH", 0 },
 }
+for _, u in ipairs(UEBERWACHT) do u.W, u.A = u[1] .. "W", u[1] .. "A" end
 
 -- Werte der Kopfleiste (Datenvertrag in kopf.lua): die Leiste rechnet im paint nichts aus (0.11.0)
 local function kopfDaten(w)
@@ -681,26 +724,32 @@ local function warnungen(w, now)
   local v, g, st, c = w.v, w.g, w.st, w.cfg
   w.nAktiv = 0
   local d = v.tele
+  local meld = w.meld
   for _, u in ipairs(UEBERWACHT) do
     local k, x = u[1], v[u[2]]
-    local gw, ga = g[k .. "W"], g[k .. "A"]
+    local mA, mW = meld[u.A], meld[u.W]
+    if x == nil and not (mA and (mA.an or mA.seit)) and not (mW and (mW.an or mW.seit)) then
+      st[k] = nil                       -- 0.12.0: kein Wert und keine laufende Meldung: nichts zu tun (Befehlsgrenze)
+    else
+    local gw, ga = g[u.W], g[u.A]
     local function jenseits(gr) return gr ~= nil and x ~= nil and ((u[3] and x < gr) or ((not u[3]) and x > gr)) end
     local al = d and jenseits(ga) or false
     local einh = _ENV[u[5]] or 0
-    local xs = (k == "rssi" and v.dbm and x) and x - 120 or x
+    local xs = (((k == "rssi" and v.dbm) or (k == "rssi2" and v.dbm2)) and x) and x - 120 or x
     local wav = u[4]
-    if w.studio and STUDIO and xs then                      -- Studio-Datei: angepassten Wert ansagen (6.4)
+    if w.studio and STUDIO and xs and STUDIO.UEBERWACHT[k] then   -- Studio-Datei: angepassten Wert ansagen (6.4)
       local a = w.studio.werte["lua:" .. STUDIO.UEBERWACHT[k][1]]
       if a then xs = xs * a.faktor + a.versatz end
     end
     if k == "kraft" then xs = nil end                       -- «Kraftstoff Reserve» ohne Zahl
     local ma = c[k .. "MA"]
-    local a = melde(w, now, k .. "A", 2, al, wav, xs, einh, u[6], ma)
-    local wn = melde(w, now, k .. "W", 1, d and not al and jenseits(gw) or false, wav, xs, einh, u[6], ma)
+    local a = melde(w, now, u.A, 2, al, wav, xs, einh, u[6], ma)
+    local wn = melde(w, now, u.W, 1, d and not al and jenseits(gw) or false, wav, xs, einh, u[6], ma)
     if x == nil or (gw == nil and ga == nil) then
       st[k] = nil
     else
       st[k] = a and 2 or ((wn or jenseits(gw)) and 1 or 0)
+    end
     end
   end
   -- Widerspruch Rahmen/Sensor (siehe lesen): Warnung nur zur Anzeige (Kopfleiste orange, Hinweis unten, alle 30 s
@@ -1106,7 +1155,8 @@ local function testZustand(w, now)
     studioHinweis = w.sHinweis or "", sDauer = w.sDauer or "", studioQuelle = w.studioQuelle or "",
     studioWahl = w.studioWahlArt or "", angepasst = w.angepasst or false, ansichtGenutzt = w.ansichtGenutzt or "", ansicht = (w.studio and w.L and w.studio.ansichten[w.L.W .. "x" .. w.L.H]) and true or false,
     tank = w.cfg.tank, egtW = w.cfg.egtW, egtA = w.cfg.egtA, ecuW = w.cfg.ecuW, ecuA = w.cfg.ecuA, kraftW = w.cfg.kraftW,
-    kraftA = w.cfg.kraftA,
+    kraftA = w.cfg.kraftA, fluss = w.v.fluss or false, rssi2 = w.v.rssi2 or false, rx2 = w.v.rx2 or false,
+    grund = w.grund or false, spritRest = w.dauer.spritRest or false,
     symbole = (w.sym and not w.symOffen) and (select(1, w.sym.zaehler())) or 0 }   -- Format 2: geladene Symbole
   local ok, e = pcall(ZUSTAND, w, now, "test-zustand.json")
   if not ok or not e then print(tostring(w.name) .. ": Fehler: Testzustand konnte nicht geschrieben werden " .. tostring(e)) end

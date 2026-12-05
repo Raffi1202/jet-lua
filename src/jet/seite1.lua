@@ -110,6 +110,15 @@ local function inhalt(w, Z, n, klein)
     return { titel = T.t17, wert = v.rx and (Z.zahl(v.rx, 1) .. "  V"), einheit = "V", anteil = v.rx and v.rx / 8.4,
       farbe = Z.stufenFarbe(st.rx, C.gruen), unten = v.rxTief and (T.tiefst .. " " .. Z.zahl(v.rxTief, 1) .. " V"),
       st = st.rx, akzent = C.akzent }
+  elseif n == 18 then                                  -- 0.12.0 zweiter Empfänger
+    local d0 = v.dbm2 and 120 or 0
+    local eh = v.dbm2 and "dBm" or "dB"
+    return { titel = T.t18, wert = v.rssi2 and (ganz(v.rssi2 - d0) .. "  " .. eh), einheit = eh,
+      anteil = v.rssi2 and v.rssi2 / 100, farbe = Z.stufenFarbe(st.rssi2, C.gruen), st = st.rssi2,
+      wertFarbe = C.sGruen, akzent = C.gruen }
+  elseif n == 19 then
+    return { titel = T.t19, wert = v.rx2 and (Z.zahl(v.rx2, 1) .. "  V"), einheit = "V", anteil = v.rx2 and v.rx2 / 8.4,
+      farbe = Z.stufenFarbe(st.rx2, C.gruen), st = st.rx2, akzent = C.akzent }
   end
   return nil
 end

@@ -13,7 +13,7 @@ local TEXT = {
   t4 = { "ECU-AKKU", "ECU BATT" }, t5 = { "STATUS", "STATUS" }, t6 = { "FLUSS", "FLOW" }, t7 = { "PUMPE", "PUMP" },
   t8 = { "SCHUB", "THRUST" }, t9 = { "HÖHE", "ALTITUDE" }, t10 = { "SPEED", "SPEED" }, t11 = { "EMPFANG", "SIGNAL" },
   t12 = { "GAS", "THROTTLE" }, t13 = { "WELLE", "SHAFT" }, t14 = { "ECU-STROM", "ECU CURR." }, t15 = { "LAUFZEIT", "RUN TIME" },
-  t16 = { "KRAFTSTOFF ML", "FUEL ML" }, t17 = { "RX-AKKU", "RX BATT" },
+  t16 = { "KRAFTSTOFF ML", "FUEL ML" }, t17 = { "RX-AKKU", "RX BATT" }, t18 = { "EMPFANG 2", "SIGNAL 2" }, t19 = { "RX-AKKU 2", "RX BATT 2" },
   umin = { "U/min", "rpm" }, volt = { "VOLT", "VOLT" },
   soll = { "SOLL", "SET" }, hoechst = { "MAX", "MAX" }, tiefst = { "MIN", "MIN" },
   verbr = { "%s ml verbr.", "%s ml used" }, seit = { "seit %s", "since %s" }, code = { "Code %s", "Code %s" },
@@ -100,6 +100,7 @@ local TEXT = {
   -- 0.9.0: Grund im farbigen Kopf bei Warnung/Alarm (Schlüssel g_ + Name des Grenzwerts)
   g_egt = { "EGT HOCH", "EGT HIGH" }, g_kraft = { "KRAFTSTOFF TIEF", "FUEL LOW" }, g_ecu = { "ECU-AKKU TIEF", "ECU BATT LOW" },
   g_rx = { "EMPFÄNGERAKKU TIEF", "RX BATT LOW" }, g_rssi = { "EMPFANG SCHWACH", "WEAK SIGNAL" },
+  g_rx2 = { "EMPFÄNGERAKKU 2 TIEF", "RX BATT 2 LOW" }, g_rssi2 = { "EMPFANG 2 SCHWACH", "WEAK SIGNAL 2" },
   g_hoehe = { "HÖHE ÜBER GRENZE", "ALTITUDE ABOVE LIMIT" }, g_speed = { "SPEED ÜBER GRENZE", "SPEED ABOVE LIMIT" },
   g_quelle = { "ECU UND SENSOR WEICHEN AB", "ECU AND SENSOR DISAGREE" },
   wName = { egt = "EGT", rpm = "Drehzahl", ecu = "ECU-Akku", proz = "Kraftstoff" },
