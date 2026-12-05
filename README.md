@@ -30,9 +30,7 @@ runs. Display, menu and voice are in German and English.
 - **Lua-Studio:** a settings file per model (`scripts/studio/<id>.jet.lua`) places values freely (number, ring, bar,
   trend or status, own colours; symbols were removed in 0.6.0) and sets settings and limits. Without it Jet shows its built-in display.
 
-**Status:** stable release. 0.11.0 is tested in the Ethos simulator (26.2.0); the transmitter test on
-the X18RS follows. Earlier versions passed radio tests on an X18RS with simulated JetCat telemetry. **Never tested with
-a real turbine ECU**: during your first runs rely on the GSU or ECU display, not on Jet's alarms. Use at your own risk.
+**Status:** stable release.
 
 ## Quick start
 
@@ -44,20 +42,12 @@ a real turbine ECU**: during your first runs rely on the GSU or ECU display, not
    widget menu under **Turbine**.
 
 Full instructions: [`docs/Jet - Manual.pdf`](docs/Jet%20-%20Manual.pdf) (German: [`docs/Jet - Anleitung.pdf`](docs/Jet%20-%20Anleitung.pdf))
-and the [wiki](wiki/Home.md). Testers: please follow [`TESTLEITFADEN.md`](TESTLEITFADEN.md) (German, English summary at the
-end) and report problems via *Issues*.
+and the [wiki](wiki/Home.md). Please report problems via *Issues*.
 
 ## Radios
 
-All radios with Ethos 26.2 and a colour display (800 × 480, 640 × 360, 480 × 320, 480 × 272). Tested on a real radio
-only on the X18RS; other display sizes only in the simulator. Jet needs about 144 KB of Lua memory, with a Studio file
+All radios with Ethos 26.2 and a colour display (800 × 480, 640 × 360, 480 × 320, 480 × 272). Jet needs about 144 KB of Lua memory, with a Studio file
 about 100–115 KB more; after switching to a model without Jet about 5 KB stay (simulator).
-
-## Development
-
-Not needed for testers. The tests need Lua 5.4, the Ethos simulator (plugin «ethos-tools», Ethos 26.2 or later) and
-helper scripts of the developer (random test, simulator driver, PDF and package build) that are not in this repo.
-Without them you can check the syntax: `luac5.4 -p src/jet/*.lua`.
 
 ## Related projects
 

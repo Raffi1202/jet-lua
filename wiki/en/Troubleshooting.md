@@ -18,7 +18,7 @@
 | No Turbines page although you have 2 | No telemetry from turbine 2 | Check the slave address of the second ECU (2) and its telemetry adapter. |
 | Only a beep and the number on alarm | The voice files are missing on the radio (folder `audio`) | Repeat chapter 2. |
 | At the bottom «Studio file broken - default», «too new» or «n errors», then «!» at the top right | The Lua-Studio file is broken, made for a newer Jet version or contains invalid entries | Transfer it again from Lua-Studio or update Jet. The log says what exactly is wrong (one line per error). |
-| Red text at the bottom left | Script error. The radio keeps working. | Take a photo of the text and report it: on GitHub under Issues, template «Fehler / Bug» (see TESTLEITFADEN.md in the repository). |
+| Red text at the bottom left | Script error. The radio keeps working. | Take a photo of the text and report it: on GitHub under Issues, template «Fehler / Bug». |
 | The widget is missing from the list | Not installed or radio not restarted | Repeat chapter 2, restart the radio. |
 
 ## Lua memory ("too much RAM")

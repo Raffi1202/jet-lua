@@ -40,12 +40,12 @@ Ohne Suite: Sender als «USB-Speicher» anschliessen und den Ordner `jet` aus de
 
 ## 11. Welche Sender
 
-| Display | Sender | Stand |
-|---|---|---|
-| 800 × 480, Berührung | X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS | im Simulator und an einer echten X18RS (simulierte Telemetrie) |
-| 640 × 360, ohne Berührung | Twin X14, X14S | im Simulator nachgestellt |
-| 480 × 320, Berührung | X18, X18S, X18SE, Twin X Lite, Twin X Lite S | im Simulator nachgestellt |
-| 480 × 272, ohne Berührung | X10, X10S, X10 Express, X12S mit Ethos | im Simulator nachgestellt |
+| Display | Sender |
+|---|---|
+| 800 × 480, Berührung | X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS |
+| 640 × 360, ohne Berührung | Twin X14, X14S |
+| 480 × 320, Berührung | X18, X18S, X18SE, Twin X Lite, Twin X Lite S |
+| 480 × 272, ohne Berührung | X10, X10S, X10 Express, X12S mit Ethos |
 
 ![480x320](../../docs/bilder-simulator/Jet%20-%20Sim%20480x320%2006%20Alarm.png)
 

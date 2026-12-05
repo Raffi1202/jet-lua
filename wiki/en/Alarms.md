@@ -2,7 +2,7 @@
 
 # Alarms
 
-> **Stable release:** version 0.11.0 is tested in the Ethos simulator; the transmitter test on the X18RS follows. Use at your own risk.
+> Stable release.
 
 ## 6. Warnings and alarms
 

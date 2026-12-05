@@ -6,9 +6,9 @@ The full list is in [CHANGELOG.md](../../CHANGELOG.md) (English from 0.4.0, olde
 
 - **0.11.0**: selectable header bar (menu Display › Header pill 1–3, field 1–3): pills state, turbine status, switch 1/2; fields VFR, RSSI, LQ, receiver battery, radio battery, signal bars, run time, clock, model name, run number. Default: state · turbine status | VFR · signal bars · radio battery. Jet finds the VFR sensor itself. Settings and runs are kept.
 - **0.10.0**: header as in Glider: status bar with pills (state, turbine, own switches), on the right model, run time, signal, radio battery and page counter; warning and alarm in their own message row with the reason. Loading and saving in small steps, safe saving, every call below 10,000 instructions (settings and runs are kept).
-- **0.9.0** (pre-release): uniform look of all Luas with the Ethos 26.2 colours, no blue any more (accent colour), «Max»/«Min» labels, space between value and unit, reason of warning/alarm in the header, menu reordered (settings stay).
-- **0.8.2** (pre-release): sensor search finds the altitude of the RB-35S (AppID 0x0F30).
-- **0.8.1** (pre-release): light theme: text on a blue or red pill is white (e.g. START).
+- **0.9.0**: uniform look of all Luas with the Ethos 26.2 colours, no blue any more (accent colour), «Max»/«Min» labels, space between value and unit, reason of warning/alarm in the header, menu reordered (settings stay).
+- **0.8.2**: sensor search finds the altitude of the RB-35S (AppID 0x0F30).
+- **0.8.1**: light theme: text on a blue or red pill is white (e.g. START).
 - **0.8.0**: light / dark theme like the radio, setting «Theme» (Like radio / Light / Dark).
 - **0.7.1**: setting «Reverse throttle» for throttle reverse (full throttle = stick back).
 - **0.7.0**: one layout for all models (`Standard.jet.lua`).
@@ -22,7 +22,7 @@ The full list is in [CHANGELOG.md](../../CHANGELOG.md) (English from 0.4.0, olde
 - **0.5.1**: one-off adapt hint without «!», ZIP for sharing named `-share`.
 - **0.5.0**: Studio layout always found: 3 search places, choose any file in the menu «Studio layout», views scaled to any window size, hint line with the reason.
 - **0.4.0**: «Alarm also with turbine off» per value, warning for contradicting sources, memory freed after a model change, a Studio entry without a limit stage gives the factory limit.
-- **0.3.1 / 0.3.0:** Lua-Studio format 2 (symbols, bold units, decorations); radio test on the X18RS passed.
+- **0.3.1 / 0.3.0:** Lua-Studio format 2 (symbols, bold units, decorations).
 - **0.2.x:** Lua-Studio settings file per model (format 1).
 - **0.1.x:** first versions: display, status texts, shutdown with reason, alarms, announcements, flight list.
 

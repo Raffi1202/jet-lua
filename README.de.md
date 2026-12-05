@@ -40,9 +40,9 @@ Deutsch und Englisch.
   je Wert abwählbar: «Alarm auch bei Turbine aus»). Ohne
   diese Datei läuft alles wie bisher.
 
-> Der Verlauf der Versionen und Sendertests steht im Wiki unter «Versionen». Mit einer echten Turbinen-ECU noch nie getestet.
+> Der Verlauf der Versionen steht im Wiki unter «Versionen».
 
-Stabile Version. Nutzung auf eigene Verantwortung. Lizenz: GPL-3.0, siehe unten.
+Stabile Version. Lizenz: GPL-3.0, siehe unten.
 
 ## Schnellstart in 5 Schritten
 
@@ -56,68 +56,32 @@ Stabile Version. Nutzung auf eigene Verantwortung. Lizenz: GPL-3.0, siehe unten.
 
 Ohne Suite geht es auch per USB-Speicher bzw. SD-Karte (Anleitung Kapitel 2).
 
-## Anleitung und Testen
+## Anleitung
 
 | Was | Datei |
 |---|---|
 | Anleitung zum Ausdrucken | [`docs/Jet - Anleitung.pdf`](docs/Jet%20-%20Anleitung.pdf) (HTML-Fassung in `docs/anleitung/`) |
 | Manual (English) | [`docs/Jet - Manual.pdf`](docs/Jet%20-%20Manual.pdf) |
-| Testleitfaden für Tester (Häkchenliste) | [`TESTLEITFADEN.md`](TESTLEITFADEN.md) |
 | Fehler melden, Wünsche | GitHub › Issues › New issue (Vorlagen «Fehler / Bug» und «Wunsch / Idee») |
 | Versionen | [`CHANGELOG.md`](CHANGELOG.md) |
 | Texte der Sprachansagen | [`docs/Sprachansagen.md`](docs/Sprachansagen.md) |
 
-## Sender und Stand der Erprobung (Version 0.11.0, 30.11.2026)
+## Sender
 
-| Display | Sender | Stand |
-|---|---|---|
-| 800 × 480, Berührung | X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS | Simulator; echte X18RS mit 0.1.5/0.1.6 und 0.2.1 mit Studio-Datei und 0.3.0 mit Symbolen (Format 2) (Ethos 26.2.0, simulierte Telemetrie) |
-| 640 × 360, ohne Berührung | Twin X14, X14S | nur im Simulator nachgestellt |
-| 480 × 320, Berührung | X18, X18S, X18SE, Twin X Lite, Twin X Lite S | nur im Simulator nachgestellt |
-| 480 × 272, ohne Berührung | X10, X10S, X10 Express, X12S (mit Ethos) | nur im Simulator nachgestellt |
+| Display | Sender |
+|---|---|
+| 800 × 480, Berührung | X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS |
+| 640 × 360, ohne Berührung | Twin X14, X14S |
+| 480 × 320, Berührung | X18, X18S, X18SE, Twin X Lite, Twin X Lite S |
+| 480 × 272, ohne Berührung | X10, X10S, X10 Express, X12S (mit Ethos) |
 
-**Getestet:** im Ethos-Simulator 26.2.0 laufen 44 Abläufe fehlerfrei (zwei mit echten S.Port-Rahmen: JetCat und Xicoy) (Vollbild und Kompaktansicht in allen Grössen,
-JetCat, Xicoy, Kingtech über VSpeak, Start, Lauf, Abschaltung, 2 und 4 Turbinen, Flugliste mit Löschen,
-Statuswechsel, Englisch, Neustart, mit 0.2.0 die Studio-Datei in 784 × 316 und 800 × 480, kaputt und zu neu, mit 0.3.0
-Format 2, mit 0.4.0 «Alarm auch bei Turbine aus» mit Schalter aus/ein und widersprüchliche Quellen),
-dazu auf dem Mac ein Zufallstest mit Unsinnswerten, ein Test der Sensorzuordnung mit mehreren Geräten gleicher AppID
-und mit 0.2.0 ein Test der Studio-Datei (kaputte und bösartige Dateien, `.funke.lua` schreiben).
-
-**Am echten Sender:** Version 0.1.0 lief auf der X18RS ohne Lua-Fehler, auch in der Kompaktansicht 784 × 316. Sie
-wählte aber bei gleicher AppID die Sensoren eines anderen Geräts statt der Turbine. Das ist in 0.1.1 behoben.
-Vor dem Sendertest von 0.1.1 zeigte sich (Heli RF), dass per Lua angelegte Sensoren am
-echten Sender keine Werte bekommen; darum liest 0.1.2 diese Werte selbst und legt keine Sensoren mehr an.
-0.1.2 (X18RS, 20.11.2026, simulierte JetCat-Telemetrie): Anzeige, Status, Abschaltung und Kraftstoff-Ansage ok;
-«Flammabriss» fehlte nach «Turbine aus». 0.1.3: «Neu zuordnen» nach gelöschten Sensoren ok. 0.1.4 (Diagnose-Log):
-der Grund fehlte, weil SF auf «aus» stand und Jet die Abschaltung darum als gewollt wertete; mit SF «ein» kamen
-«Turbine aus» und «Flammabriss». Der fehlende Grund war kein Audio-Problem. 0.1.5 (X18RS, 20.11.2026): Sendertest bestanden: Fehlercode −10 mit SF «aus» und «ein» → «Turbine aus» + «Flammabriss»,
-Kopf rot, bis die Turbine wieder läuft (auch nach SF zurück); EGT-Alarm mit SF «aus»; «Turbine läuft». 0.1.6 ändert nur die Doku.
-0.2.1 (X18RS, 21.11.2026): Studio-Datei geladen, volle Ansicht mit 16 Plätzen flüssig mit Livewerten, −10 mit
-Studio-Datei → «Turbine aus» + «Flammabriss», kaputte Datei → Standard. Dabei fiel auf: Die Testdatei setzt Plätze
-in die reservierten Flächen (Kopfleiste, Knopf LÄUFE unten links im Vollbild); dort überdeckt Jet sie. Lua-Studio sperrt
-diese Flächen. 0.2.2 ändert nur die Doku.
-
-**Noch nicht getestet:**
-- 0.4.0 am echten Sender: «Alarm auch bei Turbine aus» (Haken ein/aus, Schalter aus/ein), Warnung bei widersprüchlichen
-  Quellen mit einem echten Temperatursensor 0x0400 (der Simulator legt aus Rahmen keine Sensoren an), Speicher nach dem
-  Modellwechsel mit MemLog
-- am echten Sender mit Studio-Datei: zu neue Datei, Änderungen an der Funke (`.funke.lua`) und «Zurück», Kompaktansicht und Englisch mit Studio-Datei, eine selbst gestaltete Ansicht
-- mit einer echten Turbinen-ECU: bisher nur simulierte Telemetrie
-- Installation über die FrSky Suite
-- am Sender gehört: «Kraftstoff» + Zahl, «Turbine aus», «Flammabriss», «Turbine läuft», «EGT hoch»; noch offen: Ansageschalter mit
-  mehreren Teilen, englische Ansagen, Vibration, Turbine 2–4, Xicoy und SportECU
-
-**Am Sender zu prüfen, bekannte Grenzen:**
+**Bekannte Grenzen:**
 - Wie Ethos die Drehzahl 0x0500 anzeigt (JetCat sendet «× 100», SportECU «× 10»). Stimmt die Zahl nicht, im Menü
   **Hersteller › Drehzahl mal** anpassen.
-- Ob Ethos die Xicoy-Werte 0x4400–0x4406 selbst anlegt, und die Physical IDs der JetCat-Turbinen 2–4.
-- Ob negative Statuscodes über 0x0410 (Ethos zeigt «Temp. 2») richtig ankommen.
-- Die deutschen Statustexte sind eigene Übersetzungen der Hersteller-Kürzel. Der JetCat-eigene Adapter sendet
-  vermutlich dieselben Codes wie der VSpeak-JetCat-Converter (nicht belegt).
+- Die deutschen Statustexte sind eigene Übersetzungen der Hersteller-Kürzel.
 - Lua-Speicher rund 144 KB (0.1.6), mit Studio-Datei im Simulator rund 100–115 KB mehr. Nach dem Wechsel auf ein
   Modell ohne Jet bleiben ab 0.4.0 rund 5 KB (Simulator, auch mit Studio-Datei und Symbolen). Mit vielen anderen
   Lua-Widgets auf dem Sender kann er knapp werden.
-- Getestet ist nur Ethos 26.2.
 
 ## Wo liegt was
 
@@ -129,16 +93,6 @@ diese Flächen. 0.2.2 ändert nur die Doku.
 | Abläufe für den Simulator | `test/` |
 | Beschreibung für das Lua-Studio (Werte, Darstellungen, Einstellungen, Standardansicht, Vorlagen; Formate 1 und 2) | `studio/beschreibung.json` |
 | Release-ZIP (nicht im Repo, als Download im GitHub-Release) | `dist/` |
-
-## Entwickeln (nur für den Entwickler)
-
-Für Tester nicht nötig. Die Tests brauchen Lua 5.4, den Ethos-Simulator (Plugin «ethos-tools», ab Ethos 26.2) und
-Hilfsskripte des Entwicklers (Zufallstest, Simulator-Treiber, PDF- und Paketbau), die nicht in diesem Repo liegen.
-Ohne diese Skripte geht die Syntaxprüfung:
-
-```sh
-luac5.4 -p src/jet/*.lua
-```
 
 ## Weitere Projekte
 

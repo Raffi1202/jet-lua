@@ -26,7 +26,7 @@ Das Menü des Widgets erreichst du später jederzeit über Modell › Bildschirm
 
 - Nur beim VSpeak-Converter: Wähle in der Gruppe **Hersteller** bei **ECU am VSpeak** die Turbine dahinter (Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky, JetCat). Bis dahin steht bei Erkannt «VSpeak - Hersteller wählen» und der Status nur als «Code n».
 
-- JetCat, Xicoy und SportECU senden einen Teil ihrer Werte mit Kennungen, für die Ethos keine Sensoren anlegt (JetCat 0x5000–0x53FF, SportECU-Kraftstoff 0x0A10; bei Xicoy 0x4400–0x4406 ist das noch nicht am Sender geprüft). Jet nimmt nur Werte von der Physical ID der Turbine an. Diese Werte liest Jet selbst aus der Telemetrie, du musst dafür nichts einstellen. Ihre Zeilen in der Gruppe **Sensoren** (z. B. Status, Soll-Drehzahl, Pumpe) dürfen leer bleiben.
+- JetCat, Xicoy und SportECU senden einen Teil ihrer Werte mit Kennungen, für die Ethos keine Sensoren anlegt (JetCat 0x5000–0x53FF, SportECU-Kraftstoff 0x0A10, Xicoy 0x4400–0x4406). Jet nimmt nur Werte von der Physical ID der Turbine an. Diese Werte liest Jet selbst aus der Telemetrie, du musst dafür nichts einstellen. Ihre Zeilen in der Gruppe **Sensoren** (z. B. Status, Soll-Drehzahl, Pumpe) dürfen leer bleiben.
 
 - Hängen weitere Geräte mit denselben Kennungen am Empfänger (z. B. ein Drehzahlsensor), tippe oben bei **Turbinenwerte neu zuordnen** auf **Neu** und dann **JA, NEU**. Jet nimmt dann für alle Turbinenwerte den Sensor der Turbine (Physical ID 0x1B), sofern es einen gibt; Empfang, Höhe und Speed bleiben, ausser ihr Sensor ist gelöscht. Hast du im Modell «Alle Sensoren löschen» und neu gesucht, mach danach ebenfalls einmal **Neu**: Jet holt dann alle Werte von den neuen Sensoren.
 

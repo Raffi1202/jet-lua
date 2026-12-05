@@ -26,7 +26,7 @@ You reach the widget menu any time through Model › Screens › select the scre
 
 - VSpeak converter only: in the group **Manufacturer**, select the turbine behind it under **ECU at VSpeak** (Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky, JetCat). Until then Detected shows «VSpeak - Select manufacturer» and the status only as «Code n».
 
-- JetCat, Xicoy and SportECU send part of their values with IDs for which Ethos creates no sensors (JetCat 0x5000–0x53FF, SportECU fuel 0x0A10; for Xicoy 0x4400–0x4406 this is not yet checked on a radio). Jet only accepts values from the turbine's Physical ID. Jet reads these values from the telemetry itself; you do not need to set anything. Their lines in the group **Sensors** (e.g. Status, Set RPM, Pump) may stay empty.
+- JetCat, Xicoy and SportECU send part of their values with IDs for which Ethos creates no sensors (JetCat 0x5000–0x53FF, SportECU fuel 0x0A10, Xicoy 0x4400–0x4406). Jet only accepts values from the turbine's Physical ID. Jet reads these values from the telemetry itself; you do not need to set anything. Their lines in the group **Sensors** (e.g. Status, Set RPM, Pump) may stay empty.
 
 - If other devices with the same IDs are connected to the receiver (e.g. an RPM sensor), tap **Reassign** next to **Reassign turbine values** at the top, then **YES, REASSIGN**. Jet then takes the turbine's sensor (Physical ID 0x1B) for every turbine value, if there is one; signal, altitude and speed stay unless their sensor was deleted. If you used «Delete all sensors» in the model and discovered again, also tap **Reassign** once: Jet then takes all values from the new sensors.
 

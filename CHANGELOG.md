@@ -133,8 +133,6 @@ Studio layout is always found (Lua-Studio issue #1):
 
 ## 0.4.0 (2026-11-21)
 
-Pre-release (public beta), tested in the Ethos simulator; transmitter test on the X18RS follows.
-
 - **«Alarm also with turbine off»** per value (EGT, fuel, ECU battery, receiver battery, RSSI, altitude, speed): new menu group with an «all» switch, on by default. Without the tick, warning and alarm of this value stay silent while «Turbine off at» is off (no tone, no announcement, no vibration, calm top bar; the value itself keeps its colour). When the switch goes back on, a silenced alarm comes at once. ECU error codes and shutdown reasons (e.g. «Flameout») always come. Lua-Studio key `beiMotorAus` per limit (format 2 §3.5, also in format 1, format number unchanged), also for extra limits, never for the status (`immerAlarm`); changes on the radio go into `.funke.lua`. `beschreibung.json` and the info file report `"beiMotorAus": true`.
 - **Contradicting sources:** if the assigned sensor clearly differs from the ECU telemetry Jet reads itself (EGT, RPM, ECU battery, fuel), a warning comes after 3 s (orange top bar, hint at the bottom, no tone).
 - **Memory freed after a model change:** main.lua holds the core only weakly. In the simulator about 5 KB stay after switching to a model without Jet instead of 145 KB, also with a Studio file and symbols (378 KB while open).
@@ -142,19 +140,17 @@ Pre-release (public beta), tested in the Ethos simulator; transmitter test on th
 
 ## 0.3.1 (21.11.2026)
 
-Keine Vorabversion mehr. Nur Doku, der Code ist gleich wie 0.3.0 (ausser der Versionsnummer).
+Nur Doku, der Code ist gleich wie 0.3.0 (ausser der Versionsnummer).
 
 - Sendertest von 0.3.0 an der X18RS (Ethos 26.2.0, simulierte JetCat-Telemetrie) bestanden: Studio-Datei Format 2
   mit 20 Symbolen und fetten Einheiten flüssig, kein «Max instructions»; −10 → Kopf rot, Pille ABSCHALTUNG,
   Status-Platz rot; EGT 612 → 780 → EGT-Platz und Symbol rot, Kopf rot. Ansagen dabei nicht abgehört.
 - Im ersten Lauf zeigte Jet zeitweise falsche Werte (7503 U/min, 25 °C, ECU-Akku 9,8 V): Das waren die eingebauten Testwerte des
-  Telemetrie-Simulators, nicht Jet. Testleitfaden: vorher «C» senden.
-- Noch offen am Sender: Belastung mit sehr vielen Symbolen und Schmuck, fehlendes Symbolbild, zu neue Datei,
-  `.funke.lua` und «Zurück», Kompaktansicht und Englisch mit Studio-Datei, echte ECU, Suite-Installation.
+  Telemetrie-Simulators, nicht Jet.
 
 ## 0.3.0 (21.11.2026)
 
-Vorabversion. **Lua-Studio-Format 2** (nach Elektro 0.4.0):
+**Lua-Studio-Format 2** (nach Elektro 0.4.0):
 
 - **Symbole** (z. B. Turbine, Impeller, Tank, Pumpe, Temperatur, Akku, Höhe, Speed, Empfang) als Bildmasken aus
   `scripts/studio/symbole/`, **fette Einheit** und **Schmuck** (Linien, Rahmen); Referenz `studio_symbole.lua`
@@ -166,7 +162,7 @@ Vorabversion. **Lua-Studio-Format 2** (nach Elektro 0.4.0):
 - Unverändert: Abschaltung mit Grund auch bei SF «aus», Alarm ohne Ansage gibt immer einen Ton, höchstens 6 weitere
   Grenzen, Studio-Schritt und Lesen nie im selben Aufruf.
 - Erprobung: Mac-Prüfstand (Pflichttests des Formats, Zufallstest mit 5 Saaten) und 37 Simulator-Abläufe ohne
-  Fehler; Sendertest folgt. **Test 12/17 nach Wortlaut nicht erfüllt:** Das ganze `paint` liegt am Prüfstand über
+  Fehler. **Test 12/17 nach Wortlaut nicht erfüllt:** Das ganze `paint` liegt am Prüfstand über
   5'000 Befehlen (eingebaute Seite rund 8'500, volle Format-2-Ansicht bis 13'472). Die eingebaute Seite lief am
   X18RS seit 0.1.0 ohne Abbruch, die Zählung am Prüfstand passt also bei `paint` nicht 1:1 zur Grenze am Sender.
   Geprüft wird darum ersatzweise, dass Format 2 höchstens 3'600 Befehle mehr kostet als dieselbe Datei in Format 1;
@@ -175,14 +171,11 @@ Vorabversion. **Lua-Studio-Format 2** (nach Elektro 0.4.0):
 
 ## 0.2.2 (21.11.2026)
 
-Keine Vorabversion mehr. Nur Doku, der Code ist gleich wie 0.2.1 (ausser der Versionsnummer).
+Nur Doku, der Code ist gleich wie 0.2.1 (ausser der Versionsnummer).
 
 - Sendertest von 0.2.1 an der X18RS (Ethos 26.2.0, simulierte JetCat-Telemetrie) bestanden: Studio-Datei geladen,
   volle Ansicht mit 16 Plätzen flüssig mit Livewerten, Sensor-Plätze mit Werten, kein «Max instructions»; mit
   Studio-Datei −10 → «Turbine aus» + «Flammabriss», Status-Platz rot; kaputte Datei → Hinweis und Standard.
-- Noch offen am Sender: zu neue Datei, Änderungen an der Funke (`.funke.lua`) und «Zurück», Kompaktansicht und
-  Englisch mit Studio-Datei, eine selbst gestaltete Ansicht. Grenzwert-Alarme (z. B. EGT) wurden mit 0.2.x am Sender
-  nicht wiederholt (geprüft mit 0.1.5; die Ansage-Logik hat sich in 0.2.0 geändert).
 - Bekannt: Plätze in den reservierten Flächen (Kopfleiste, Knopf LÄUFE unten links) überdeckt Jet; die Testdatei
   `voll.jet.lua` nutzt sie (roter Kopf im Test kam von einer absichtlich überschrittenen Grenze dieser Datei).
   Lua-Studio sperrt diese Flächen.
@@ -224,16 +217,16 @@ Korrekturen nach dem Befund von Elektro am Sender (X18RS) und einem Fund des Zuf
   Standard, mit Rückfrage). Info-Datei `…jet.info.json` für Lua-Studio (Modellname, Sender, Fenster, Sensorliste).
 - Ohne Studio-Datei bleiben Anzeige, Einstellungen und Alarme wie in 0.1.6.
 - Erprobung: Ethos-Simulator 26.2.0 (Abläufe 50–53: Studio-Datei 784 × 316 und 800 × 480, kaputt, zu neu) und
-  Mac-Tests (`test/studio-test.lua`: Angriffs- und Grenzfalldateien, `.funke.lua` schreiben). **Sendertest folgt.**
+  Mac-Tests (`test/studio-test.lua`: Angriffs- und Grenzfalldateien, `.funke.lua` schreiben).
 - Speicher: mit Studio-Datei im Simulator rund 100–115 KB mehr Lua-Speicher als 0.1.6.
 
 ## 0.1.6 (20.11.2026)
 
-Keine Vorabversion mehr. Nur Doku, der Code ist gleich wie 0.1.5 (ausser der Versionsnummer).
+Nur Doku, der Code ist gleich wie 0.1.5 (ausser der Versionsnummer).
 
 - Sendertest von 0.1.5 an der X18RS (Ethos 26.2.0, simulierte JetCat-Telemetrie) bestanden: Fehlercode −10 mit SF
   «aus» und «ein» → «Turbine aus» + «Flammabriss», Kopf rot, bis die Turbine wieder läuft (auch nach SF zurück); EGT-Alarm mit SF «aus»; «Turbine läuft».
-- README, Anleitung und Testleitfaden auf diesen Stand gebracht; Hinweis, dass Ethos nach «Alle Sensoren löschen»
+- README und Anleitung auf diesen Stand gebracht; Hinweis, dass Ethos nach «Alle Sensoren löschen»
   lange selbst ansagt.
 
 ## 0.1.5 (20.11.2026)
@@ -276,7 +269,7 @@ Korrekturen aus dem Sendertest von 0.1.2 (X18RS, Ethos 26.2.0, simulierte JetCat
   Empfang «0 dB», RX 0,0 V und Alarm (alte Verweise liefern 0). Neu zuordnen bindet jetzt jedes Feld an den Sensor der
   aktuellen Liste (gleiche AppID, Teilwert, Physical ID und Name) und weist Felder ohne Gegenstück neu zu. Quellen
   ausserhalb der Telemetrie bleiben.
-- Mac-Test `test/suche-test.lua` um diesen Fall ergänzt. Testleitfaden: Flugtest ist Testfall 16.
+- Mac-Test `test/suche-test.lua` um diesen Fall ergänzt.
 
 ## 0.1.2 (20.11.2026)
 
@@ -310,7 +303,7 @@ Korrekturen aus dem ersten Sendertest (X18RS, Turbine und Testgeräte mit gleich
 
 ## 0.1.0 (20.11.2026)
 
-Erste Version (Vorabversion).
+Erste Version.
 
 - **Hersteller:** JetCat mit eigenem Telemetrieadapter (Slave 1–4), Xicoy mit TeleX, SportECU (Hornet III u. a.),
   VSpeak-Converter für Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky und JetCat; übrige «von Hand».

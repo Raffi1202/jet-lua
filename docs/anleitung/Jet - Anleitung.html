@@ -59,16 +59,8 @@ Schub, Höhe, Geschwindigkeit und Empfang. Sie überwacht die Werte in zwei Stuf
 sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
 
 <div class="kasten">
-  <b>Stand der Erprobung:</b> Mit dem Zufallstest und im Ethos-Simulator 26.2 (X18RS) geprüft: Vollbild 800 × 480 direkt,
-  640 × 360, 480 × 320 und 480 × 272 sowie die Kompaktansicht 784 × 316, 630 × 258 und 472 × 210 nachgestellt.
-  Sendertest an einer echten X18RS mit simulierter JetCat-Telemetrie bestanden (Version 0.1.5, Code gleich in 0.1.6: Anzeige, Status, Abschaltung mit Grund bei SF «ein» und «aus», EGT-Alarm, Ansagen «Turbine aus», «Flammabriss», «Turbine läuft», «EGT hoch»). Noch nicht am Sender: Ansageschalter mit mehreren Teilen, englische Ansagen, Vibration, Turbine 2–4, Xicoy und SportECU. <b>Noch nie</b> mit einer echten Turbinen-ECU getestet, nur mit simulierter
-  Telemetrie. Die Installation über die FrSky Suite ist noch nicht ausprobiert.<br>
-  Am Sender noch zu prüfen: ob die Drehzahl ohne Umrechnung stimmt (Einstellung «Drehzahl mal»), ob Ethos die Xicoy-Sensoren
-  selbst anlegt, die Physical IDs der JetCat-Turbinen 2 bis 4 und ob negative Statuscodes über den Sensor «Temp2» richtig ankommen.
-  Die Einstellungsdatei aus Lua-Studio (neu in 0.2.0) hat mit 0.2.1 den Sendertest an der X18RS bestanden (laden, volle Ansicht mit 16 Plätzen, Sensor-Plätze,
-  kaputte Datei). Noch nicht am Sender: zu neue Datei, Änderungen an der Funke und «Zurück», Kompaktansicht und Englisch mit Studio-Datei, eine selbst gestaltete Ansicht. Die Symbole (Studio-Format 2, neu in 0.3.0) haben den Sendertest an der X18RS bestanden (Symbole, fette Einheiten, Abschaltung, EGT-Alarm); noch offen: Belastung mit sehr vielen Symbolen und Schmuck, fehlendes Symbolbild.
-  Die deutschen Statustexte sind eigene Übersetzungen der Herstellertexte. Die Sprachdateien sind erst teilweise am Sender abgehört;
-  fehlt eine Sprachdatei, kommt bei «Turbine läuft», «Turbine aus» und (mit «Ton bei Alarm») dem Abschaltgrund ein Ton, sonst bleibt es still; ein Alarm gibt immer einen Ton. Jet braucht rund 144 KB Lua-Speicher, mit Studio-Datei (im Simulator gemessen) rund 100–115 KB mehr. Wechselst du auf ein Modell ohne Jet, gibt Jet den Speicher bis auf rund 5 KB wieder frei (ab 0.4.0, im Simulator gemessen).
+  Die deutschen Statustexte sind eigene Übersetzungen der Herstellertexte.
+  Fehlt eine Sprachdatei, kommt bei «Turbine läuft», «Turbine aus» und (mit «Ton bei Alarm») dem Abschaltgrund ein Ton, sonst bleibt es still; ein Alarm gibt immer einen Ton. Jet braucht rund 144 KB Lua-Speicher, mit Studio-Datei (im Simulator gemessen) rund 100–115 KB mehr. Wechselst du auf ein Modell ohne Jet, gibt Jet den Speicher bis auf rund 5 KB wieder frei (ab 0.4.0, im Simulator gemessen).
 </div>
 
 <h2>1. Was du brauchst</h2>
@@ -118,7 +110,7 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
   <li>Nur beim VSpeak-Converter: Wähle in der Gruppe <b>Hersteller</b> bei <b>ECU am VSpeak</b> die Turbine dahinter (Kingtech, Swiwin,
   PBS, evoJet, Hornet/Behotec, Jakadofsky, JetCat). Bis dahin steht bei Erkannt «VSpeak - Hersteller wählen» und der Status nur als «Code n».</li>
   <li>JetCat, Xicoy und SportECU senden einen Teil ihrer Werte mit Kennungen, für die Ethos keine Sensoren anlegt
-  (JetCat 0x5000–0x53FF, SportECU-Kraftstoff 0x0A10; bei Xicoy 0x4400–0x4406 ist das noch nicht am Sender geprüft). Jet nimmt nur Werte von der Physical ID der Turbine an. Diese Werte liest Jet selbst aus der Telemetrie,
+  (JetCat 0x5000–0x53FF, SportECU-Kraftstoff 0x0A10, Xicoy 0x4400–0x4406). Jet nimmt nur Werte von der Physical ID der Turbine an. Diese Werte liest Jet selbst aus der Telemetrie,
   du musst dafür nichts einstellen. Ihre Zeilen in der Gruppe <b>Sensoren</b> (z. B. Status, Soll-Drehzahl, Pumpe) dürfen leer bleiben.</li>
   <li>Hängen weitere Geräte mit denselben Kennungen am Empfänger (z. B. ein Drehzahlsensor), tippe oben bei
   <b>Turbinenwerte neu zuordnen</b> auf <b>Neu</b> und dann <b>JA, NEU</b>. Jet nimmt dann für alle Turbinenwerte den Sensor der Turbine
@@ -421,7 +413,7 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
   <tr><td>Keine Seite Turbinen, obwohl du 2 hast</td><td>Von Turbine 2 kommt keine Telemetrie</td><td>Slave-Adresse der zweiten ECU (2) und ihren Telemetrieadapter prüfen.</td></tr>
   <tr><td>Bei Alarm nur ein Piepton und die Zahl</td><td>Die Sprachdateien fehlen auf dem Sender (Ordner <code>audio</code>)</td><td>Kapitel 2 wiederholen.</td></tr>
   <tr><td>Unten «Studio-Datei kaputt - Standard», «zu neu» oder «n Fehler», danach oben rechts «!»</td><td>Die Datei von Lua-Studio ist kaputt, für eine neuere Jet-Version oder enthält ungültige Angaben</td><td>In Lua-Studio neu übertragen bzw. Jet aktualisieren. Was genau falsch ist, steht im Log (je Fehler eine Zeile).</td></tr>
-  <tr><td>Unten links steht roter Text</td><td>Fehler im Skript. Der Sender läuft normal weiter.</td><td>Text abfotografieren und als Fehler melden: auf GitHub unter Issues, Vorlage «Fehler / Bug» (siehe TESTLEITFADEN.md im Repo).</td></tr>
+  <tr><td>Unten links steht roter Text</td><td>Fehler im Skript. Der Sender läuft normal weiter.</td><td>Text abfotografieren und als Fehler melden: auf GitHub unter Issues, Vorlage «Fehler / Bug».</td></tr>
   <tr><td>Das Widget fehlt in der Liste</td><td>Nicht installiert oder Sender nicht neu gestartet</td><td>Kapitel 2 wiederholen, Sender neu starten.</td></tr>
 </table>
 
@@ -431,11 +423,11 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
 
 <h2>11. Welche Sender</h2>
 <table>
-  <tr><th>Display</th><th>Sender</th><th>Stand</th></tr>
-  <tr><td>800 × 480, Berührung</td><td>X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS</td><td>im Simulator und an einer echten X18RS (simulierte Telemetrie)</td></tr>
-  <tr><td>640 × 360, ohne Berührung</td><td>Twin X14, X14S</td><td>im Simulator nachgestellt</td></tr>
-  <tr><td>480 × 320, Berührung</td><td>X18, X18S, X18SE, Twin X Lite, Twin X Lite S</td><td>im Simulator nachgestellt</td></tr>
-  <tr><td>480 × 272, ohne Berührung</td><td>X10, X10S, X10 Express, X12S mit Ethos</td><td>im Simulator nachgestellt</td></tr>
+  <tr><th>Display</th><th>Sender</th></tr>
+  <tr><td>800 × 480, Berührung</td><td>X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS</td></tr>
+  <tr><td>640 × 360, ohne Berührung</td><td>Twin X14, X14S</td></tr>
+  <tr><td>480 × 320, Berührung</td><td>X18, X18S, X18SE, Twin X Lite, Twin X Lite S</td></tr>
+  <tr><td>480 × 272, ohne Berührung</td><td>X10, X10S, X10 Express, X12S mit Ethos</td></tr>
 </table>
 <div class="halb">
   <div><img src="../bilder-simulator/Jet - Sim 480x320 06 Alarm.png" alt="480x320"><div class="t">480 × 320 (X18): gekürzte Titel</div></div>

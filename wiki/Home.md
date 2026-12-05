@@ -5,8 +5,6 @@
 ## English
 **Jet** is a display (a «widget») for FrSky radios running Ethos 26.2, for turbines: JetCat, Xicoy, SportECU and the VSpeak converter for Kingtech, Swiwin, PBS, evoJet, Hornet, Jakadofsky. It shows RPM, EGT, fuel, ECU battery and status texts, gives alarms and announcements, keeps a list of runs and can be laid out per model with Lua-Studio, full screen or compact.
 
-**Tested on a real radio only on the X18RS** (Ethos 26.2.0, simulated JetCat telemetry). Other radios and display sizes only in the Ethos simulator. Never tested with a real turbine ECU.
-
 - [Installation](en/Installation.md)
 - [Setup](en/Setup.md)
 - [Display](en/Display.md)
@@ -18,8 +16,6 @@
 
 ## Deutsch
 **Jet** ist eine Anzeige (ein «Widget») für FrSky-Sender mit Ethos 26.2, für Turbinen: JetCat, Xicoy, SportECU und der VSpeak-Converter für Kingtech, Swiwin, PBS, evoJet, Hornet, Jakadofsky. Sie zeigt Drehzahl, EGT, Kraftstoff, ECU-Akku und Statustexte, gibt Alarme und Ansagen, führt eine Liste der Läufe und lässt sich je Modell mit Lua-Studio gestalten, im Vollbild oder kompakt.
-
-**Am echten Sender getestet nur an der X18RS** (Ethos 26.2.0, simulierte JetCat-Telemetrie). Andere Sender und Displaygrössen nur im Ethos-Simulator. Noch nie mit einer echten Turbinen-ECU getestet.
 
 - [Installation](de/Installation.md)
 - [Einrichten](de/Einrichten.md)

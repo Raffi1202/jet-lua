@@ -18,7 +18,7 @@
 | Keine Seite Turbinen, obwohl du 2 hast | Von Turbine 2 kommt keine Telemetrie | Slave-Adresse der zweiten ECU (2) und ihren Telemetrieadapter prüfen. |
 | Bei Alarm nur ein Piepton und die Zahl | Die Sprachdateien fehlen auf dem Sender (Ordner `audio`) | Kapitel 2 wiederholen. |
 | Unten «Studio-Datei kaputt - Standard», «zu neu» oder «n Fehler», danach oben rechts «!» | Die Datei von Lua-Studio ist kaputt, für eine neuere Jet-Version oder enthält ungültige Angaben | In Lua-Studio neu übertragen bzw. Jet aktualisieren. Was genau falsch ist, steht im Log (je Fehler eine Zeile). |
-| Unten links steht roter Text | Fehler im Skript. Der Sender läuft normal weiter. | Text abfotografieren und als Fehler melden: auf GitHub unter Issues, Vorlage «Fehler / Bug» (siehe TESTLEITFADEN.md im Repo). |
+| Unten links steht roter Text | Fehler im Skript. Der Sender läuft normal weiter. | Text abfotografieren und als Fehler melden: auf GitHub unter Issues, Vorlage «Fehler / Bug». |
 | Das Widget fehlt in der Liste | Nicht installiert oder Sender nicht neu gestartet | Kapitel 2 wiederholen, Sender neu starten. |
 
 ## Lua-Speicher («too much RAM»)
