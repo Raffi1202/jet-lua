@@ -4,6 +4,7 @@
 
 The full list is in [CHANGELOG.md](../../CHANGELOG.md) (English from 0.4.0, older entries German). Releases: [GitHub Releases](https://github.com/Raffi1202/jet-lua/releases).
 
+- **0.12.0**: fuel from the pump for ECUs without fuel telemetry (pump × factor, menu Turbine › Fuel factor pump, switch «Tank full at», remaining fuel kept after switching off); fuel flow from the change of fuel ml when the ECU sends none; second receiver (RSSI 2, receiver battery 2) as sources, fields and limits. Settings from 0.11.0 are kept.
 - **0.11.0**: selectable header bar (menu Display › Header pill 1–3, field 1–3): pills state, turbine status, switch 1/2; fields VFR, RSSI, LQ, receiver battery, radio battery, signal bars, run time, clock, model name, run number. Default: state · turbine status | VFR · signal bars · radio battery. Jet finds the VFR sensor itself. Settings and runs are kept.
 - **0.10.0**: header as in Glider: status bar with pills (state, turbine, own switches), on the right model, run time, signal, radio battery and page counter; warning and alarm in their own message row with the reason. Loading and saving in small steps, safe saving (settings and runs are kept).
 - **0.9.0**: uniform look of all Luas with the Ethos 26.2 colours, no blue any more (accent colour), «Max»/«Min» labels, space between value and unit, reason of warning/alarm in the header, menu reordered (settings stay).

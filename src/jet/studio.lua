@@ -135,13 +135,16 @@ M.WERTE = {
   laufzeit = { "!laufzeit", "s", 0, 0, 7200, nil, "Laufzeit", "Run time" },
   kraftstoff_ml = { "!ml", "ml", 0, 0, 50000, nil, "Kraftstoff ml", "Fuel ml" },
   rx_akku = { "rx", "V", 1, 0, 20, "unter", "Empfängerakku", "Receiver battery", u = "rx" },
+  empfang_2 = { "rssi2", "dB", 0, 0, 100, "unter", "Empfang 2", "Signal 2", u = "rssi2" },          -- 0.12.0
+  rx_akku_2 = { "rx2", "V", 1, 0, 20, "unter", "Empfängerakku 2", "Receiver battery 2", u = "rx2" },
   status = { "!status", "", 0, 1, 4, nil, "Status", "Status", status = true },
   laeufe = { "!laeufe", "", 0, 0, 100, nil, "Läufe", "Runs" },
 }
 -- überwachte Werte: Name in kern.lua (UEBERWACHT, GRENZEN) -> Studio-Schlüssel und Teiler im cfg. ECU-Akku: das cfg
 -- hält die Schwelle je Zelle in 1/100 V, der Wert ist die ganze Spannung (Teiler 100 / Zellen, M.teiler).
 M.UEBERWACHT = { egt = { "egt", 1 }, kraft = { "kraftstoff_proz", 1 }, ecu = { "ecu_akku", 100 }, rx = { "rx_akku", 100 },
-  rssi = { "empfang", 1 }, hoehe = { "hoehe", 1 }, speed = { "speed", 1 } }
+  rssi = { "empfang", 1 }, hoehe = { "hoehe", 1 }, speed = { "speed", 1 }, rx2 = { "rx_akku_2", 100 },
+  rssi2 = { "empfang_2", 1 } }
 function M.teiler(n, c)
   if n == "ecu" then
     local z = c and c.ecuZellen

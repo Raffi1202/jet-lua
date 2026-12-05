@@ -1,0 +1,34 @@
+{
+ "skripte": [
+  [
+   "src/jet",
+   "jet"
+  ]
+ ],
+ "widget": "jet",
+ "abbild": false,
+ "ersetze": [
+  [
+   "scripts/jet/kern.lua",
+   "local TEST = nil",
+   "local TEST = { modell = \"JET DEMO\", zustand = true, cfg = { sprache = 1, tank = 3000, hersteller = 4, vsEcu = 1, f5 = 19, f6 = 18 }, sv = { vfr = 98, rssi2 = 72, rx2 = 7.6 } }"
+  ]
+ ],
+ "schritte": [
+  {
+   "schalter": [
+    5,
+    100
+   ]
+  },
+  {
+   "makro": "test/fluss-makro.lua"
+  },
+  {
+   "bild": "docs/bilder-simulator/Jet - Sim 800x480 23b Fluss und Empfang 2.png"
+  },
+  {
+   "zeige": "jet"
+  }
+ ]
+}

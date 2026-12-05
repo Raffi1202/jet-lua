@@ -47,7 +47,7 @@
 <body>
 
 <h1>Jet</h1>
-<div class="unter">Anzeige für Turbinen · Anleitung · Version 0.11.0 · Stand 30.11.2026</div>
+<div class="unter">Anzeige für Turbinen · Anleitung · Version 0.12.0 · Stand 5.12.2026</div>
 
 <div class="bild schmal">
   <img src="../bilder-simulator/Jet - Sim 800x480 04 Normal.png" alt="Jet auf dem Sender">
@@ -72,7 +72,7 @@ sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
   <li>Am Modell die Sensoren schon gesucht (Modell › Telemetrie › Sensoren suchen).</li>
   <li>Die Grösse deines Tanks in ml, die Art und Zellenzahl deines ECU-Akkus.</li>
   <li>Einen Computer mit der FrSky Suite und ein USB-Kabel.</li>
-  <li>Die Datei <code>Jet-0.11.0.zip</code>. Sie liegt neben dieser Anleitung in <code>Jet-0.11.0-share.zip</code>. Entpacke nur die äussere ZIP, die innere nicht.</li>
+  <li>Die Datei <code>Jet-0.12.0.zip</code>. Sie liegt neben dieser Anleitung in <code>Jet-0.12.0-share.zip</code>. Entpacke nur die äussere ZIP, die innere nicht.</li>
 </ul>
 
 <h2>2. Installieren</h2>
@@ -81,7 +81,7 @@ sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
   <li>Am Sender erscheint eine Auswahl. Wähle <b>Ethos Suite</b>.</li>
   <li>Öffne am Computer die <b>FrSky Suite</b>. Der Sender wird oben angezeigt.</li>
   <li>Klicke auf <b>Lua-Bibliothek</b>, dann auf <b>Von lokaler ZIP installieren</b>.</li>
-  <li>Wähle die Datei <code>Jet-0.11.0.zip</code>. Die Suite kopiert alles an den richtigen Ort.</li>
+  <li>Wähle die Datei <code>Jet-0.12.0.zip</code>. Die Suite kopiert alles an den richtigen Ort.</li>
   <li>Ziehe das Kabel ab und starte den Sender neu.</li>
 </ol>
 <p class="klein">Ohne Suite: Sender als «USB-Speicher» anschliessen und den Ordner <code>jet</code> aus der ZIP in den
@@ -148,6 +148,7 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
   <tr><td>Höhe, Geschwindigkeit</td><td>Von der ECU (JetCat), vom Vario oder GPS.</td></tr>
   <tr><td>Gas % (Sensor)</td><td>Gasstellung von der ECU, z. B. «THRT» (Xicoy). Ohne Sensor nimmt Jet den Gaskanal (Gruppe Schalter).</td></tr>
   <tr><td>RSSI, Empfängerakku</td><td>Empfangsstärke «RSSI» und Spannung des Empfängerakkus, z. B. «RxBatt».</td></tr>
+  <tr><td>RSSI 2, Empfängerakku 2</td><td>Dasselbe für einen zweiten Empfänger. Leer lassen, wenn es keinen gibt.</td></tr>
 </table>
 <p class="klein">Turbine 2 bis 4 (JetCat) brauchen keine Zeilen im Menü: Jet liest ihre Werte selbst aus der Telemetrie. Ein selbst gelesener Wert gilt 5 Sekunden; kommt keiner mehr, gilt wieder der Sensor aus dem Menü.</p>
 <div class="halb">
@@ -182,6 +183,21 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
 Was in welchem Tacho und Feld steht, kannst du im Menü ändern (Kapitel 8, Gruppe Felder).</p>
 <p><b>Kraftstoff:</b> Liefert die ECU nur ml, rechnet Jet die % aus der <b>Tankgrösse</b>. Ob die ml der Rest im Tank oder der Verbrauch
 sind, legt <b>Kraftstoff ml ist</b> fest; ab Werk «nach Hersteller». Ist die Tankgrösse 0 und fehlen die %, steht unter dem Tacho orange «Tankgrösse einstellen».</p>
+<h3>Kraftstoff aus der Pumpe (ab 0.12.0)</h3>
+<p>Sendet die ECU keinen Kraftstoff (Kingtech ohne Fuel-Sensor, Swiwin, SportECU ohne Kraftstoffwert, Hersteller «von Hand»), rechnet Jet den Verbrauch aus der Pumpe: <b>Pumpe × Faktor</b> in ml/min. Das gilt nur, wenn unter Sensoren weder «Kraftstoff ml» noch «Kraftstoff %» zugewiesen ist und die ECU keinen Kraftstoff liefert. Sobald die ECU Kraftstoff sendet, gilt deren Wert.</p>
+<ul>
+  <li>Unter <b>Turbine</b> die <b>Tankgrösse</b> setzen. Ohne Tankgrösse rechnet Jet nicht.</li>
+  <li>Unter <b>Schalter</b> bei <b>Tank voll bei</b> eine Schalterstellung wählen. Nach dem Tanken kurz in diese Stellung schalten: Jet setzt den Kraftstoff auf die Tankgrösse.</li>
+  <li>Der Rest bleibt beim Ausschalten und beim Modellwechsel erhalten (er steht in der Datei des Modells).</li>
+  <li><b>Faktor einmessen</b> (Turbine › <b>Kraftstoff-Faktor Pumpe</b>, ab Werk 100,0 ml/min je Pumpeneinheit, 0 = aus): Tank voll machen, «Tank voll» schalten, einen Lauf machen, nachtanken und die nachgefüllte Menge messen. Neuer Faktor = alter Faktor × nachgefüllte ml ÷ verbrauchte ml laut Jet (Feld «Kraftstoff ml» oder Laufliste). Die Pumpeneinheit ist der Wert des Pumpensensors (Volt; bei Kingtech zeigt Jet ihn als «PW», 2,57 V = 257 PW).</li>
+  <li>Prozent, Anzeige, Kraftstoff-Ansagen und die Grenzwerte Kraftstoff gelten dann wie mit einer ECU, die Kraftstoff sendet.</li>
+</ul>
+<p><b>Kingtech am VSpeak ohne Fuel-Sensor:</b> Jet erkennt die ECU dann als SportECU (beide senden Status 0x0410 und Akku 0x0900). Stelle unter <b>Hersteller</b> von Hand <b>VSpeak-Converter</b> und bei <b>ECU am VSpeak</b> <b>Kingtech</b> ein.</p>
+<div class="bild"><img src="../bilder-simulator/Jet - Sim 800x480 02d Menue Pumpe.png" alt="Menü Kraftstoff aus der Pumpe"><div class="t">Menü: Kraftstoff aus der Pumpe, Tank voll, zweiter Empfänger</div></div>
+<h3>Fluss und zweiter Empfänger (ab 0.12.0)</h3>
+<p><b>Fluss:</b> Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine. Mit Kraftstoff aus der Pumpe ist der Fluss Pumpe × Faktor.</p>
+<p><b>Zweiter Empfänger:</b> Unter Sensoren gibt es <b>RSSI 2</b> und <b>Empfängerakku 2</b>, unter Felder die Inhalte <b>Empfang 2</b> und <b>Empfängerakku 2</b>. Grenzwerte (RSSI 2 ab Werk 45 / 40 dB, RX-Akku 2 ab Werk aus) und «Alarm auch bei Turbine aus» wie beim ersten Empfänger; angesagt wird «Empfang» bzw. «Empfängerakku».</p>
+<div class="bild"><img src="../bilder-simulator/Jet - Sim 800x480 23b Fluss und Empfang 2.png" alt="Fluss und Empfang 2"><div class="t">Fluss aus der Änderung der ml, Felder Empfang 2 und RX-Akku 2</div></div>
 <p><b>Mehrere Turbinen:</b> Bei 2 bis 4 Turbinen zeigen EGT, KRAFTSTOFF und ECU-AKKU den kritischsten Wert (höchste EGT, wenigster Kraftstoff,
 tiefster Akku); hinter dem Titel steht dann z. B. «T2». Alle Turbinen nebeneinander zeigt Seite 2 (Kapitel 7).</p>
 
@@ -317,31 +333,35 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><th>Gruppe</th><th>Einstellung</th><th>Ab Werk</th><th>Bereich und Wirkung</th></tr>
   <tr><td>oben</td><td>Studio-Datei</td><td>keine</td><td>Zeigt, ob eine Datei aus Lua-Studio gilt: keine, geladen, kaputt oder zu neu. Knopf <b>Zurück</b> (mit Rückfrage): mit Datei «Zurück auf Studio-Stand», ohne Datei «Zurück auf Standard». Siehe unten «Lua-Studio».</td></tr>
   <tr><td>oben</td><td>Erkannt</td><td>–</td><td>Zeigt den Hersteller, der gerade gilt, oder «noch nichts».</td></tr>
-  <tr><td>Sensoren</td><td>17 Zeilen</td><td>leer</td><td>Siehe Kapitel 4. Die erste Suche läuft von selbst.</td></tr>
+  <tr><td>Sensoren</td><td>19 Zeilen</td><td>leer</td><td>Siehe Kapitel 4. Die erste Suche läuft von selbst.</td></tr>
   <tr><td rowspan="5">Hersteller</td><td>Hersteller</td><td>automatisch</td><td>automatisch, JetCat, Xicoy, SportECU, VSpeak-Converter, von Hand. Bestimmt Statustexte und Kraftstoff.</td></tr>
   <tr><td>ECU am VSpeak</td><td>nicht gewählt</td><td>Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky, JetCat. Nur für den VSpeak-Converter.</td></tr>
   <tr><td>Kraftstoff ml ist</td><td>nach Hersteller</td><td>Rest im Tank oder verbraucht. Bei Swiwin am VSpeak selbst wählen.</td></tr>
   <tr><td>Drehzahl mal</td><td>1</td><td>1, 10 oder 100. Für ECUs, die die Drehzahl geteilt senden; Beispiel: Ethos zeigt 9840, die ECU 98 400 → 10.</td></tr>
   <tr><td>SportECU: Hornet-Texte</td><td>aus</td><td>Ein: Statuscodes der SportECU als Hornet-Texte statt «Code n».</td></tr>
-  <tr><td rowspan="5">Turbine</td><td>Tankgrösse</td><td>0 ml</td><td>0 bis 50 000 ml in 50er-Schritten. Für Kraftstoff % aus ml. 0 = nicht gesetzt.</td></tr>
+  <tr><td rowspan="6">Turbine</td><td>Tankgrösse</td><td>0 ml</td><td>0 bis 50 000 ml in 50er-Schritten. Für Kraftstoff % aus ml. 0 = nicht gesetzt.</td></tr>
+  <tr><td>Kraftstoff-Faktor Pumpe</td><td>100,0 ml/min</td><td>0 bis 1000,0 ml/min je Pumpeneinheit, 0 = aus. Nur ohne Kraftstoff von der ECU (Kapitel 5).</td></tr>
   <tr><td>ECU-Akkuart</td><td>LiPo</td><td>LiPo, LiFe, Li-Ion, NiMH. Bestimmt den Bogen leer–voll und die Werkwerte der Grenzen.</td></tr>
   <tr><td>ECU-Akku Zellen</td><td>2 S</td><td>1 bis 6 Zellen.</td></tr>
   <tr><td>Leerlauf ab</td><td>10000 U/min</td><td>500 bis 200 000 U/min. Ohne Statussensor: ab hier gilt die Turbine als «läuft», darunter 2 s = Flammabriss.</td></tr>
   <tr><td>Lauf zählt ab</td><td>30 s</td><td>0 bis 600 s. Kürzere Läufe kommen nicht in die Liste.</td></tr>
-  <tr><td rowspan="7">Grenzwerte (0 = aus)</td><td>EGT Warnung über / Alarm über</td><td>720 / 750 °C</td><td>0 bis 1200 °C, Schritt 5.</td></tr>
+  <tr><td rowspan="9">Grenzwerte (0 = aus)</td><td>EGT Warnung über / Alarm über</td><td>720 / 750 °C</td><td>0 bis 1200 °C, Schritt 5.</td></tr>
   <tr><td>Kraftstoff Warnung unter / Alarm unter</td><td>30 / 20 %</td><td>0 bis 100 %.</td></tr>
   <tr><td>ECU-Zelle Warnung unter / Alarm unter</td><td>3,70 / 3,50 V</td><td>0 bis 4,50 V je Zelle, Schritt 0,05.</td></tr>
   <tr><td>RX-Akku Warnung unter / Alarm unter</td><td>0 / 0 (aus)</td><td>0 bis 20,00 V, Schritt 0,10. Ab Werk aus, weil Empfänger mit 5 bis 8,4 V laufen; bei 2S LiPo z. B. 7,40 / 7,00 V eintragen.</td></tr>
   <tr><td>RSSI Warnung unter / Alarm unter</td><td>45 / 40 dB</td><td>0 bis 120 dB.</td></tr>
+  <tr><td>RX-Akku 2 Warnung unter / Alarm unter</td><td>0 / 0 (aus)</td><td>Wie RX-Akku, für den zweiten Empfänger.</td></tr>
+  <tr><td>RSSI 2 Warnung unter / Alarm unter</td><td>45 / 40 dB</td><td>0 bis 120 dB, für den zweiten Empfänger.</td></tr>
   <tr><td>Höhe Warnung über / Alarm über</td><td>110 / 120 m</td><td>0 bis 5000 m.</td></tr>
   <tr><td>Speed Warnung über / Alarm über</td><td>0 / 0 km/h (aus)</td><td>0 bis 1500 km/h, Schritt 10.</td></tr>
   <tr><td rowspan="2">Alarm auch bei Turbine aus</td><td>alle</td><td>ein</td><td>Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus».</td></tr>
-  <tr><td>EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed</td><td>ein</td><td>Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6.</td></tr>
-  <tr><td rowspan="5">Schalter</td><td>Turbine aus bei</td><td>SF↑</td><td>Schalterstellung, in der die Turbine aus ist. Abschalten in dieser Stellung gilt als gewollt, ohne Alarm, ausser die ECU meldet einen Fehlercode.</td></tr>
+  <tr><td>EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed, Empfängerakku 2, RSSI 2</td><td>ein</td><td>Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6.</td></tr>
+  <tr><td rowspan="6">Schalter</td><td>Turbine aus bei</td><td>SF↑</td><td>Schalterstellung, in der die Turbine aus ist. Abschalten in dieser Stellung gilt als gewollt, ohne Alarm, ausser die ECU meldet einen Fehlercode.</td></tr>
   <tr><td>Ansage bei</td><td>SG↓</td><td>Schalterstellung für die Ansage.</td></tr>
   <tr><td>Schalter 1 / Schalter 2</td><td>leer</td><td>Eigene Schalter als Pille in der Statusleiste: eingeschaltet gefüllt, ausgeschaltet grau umrandet.</td></tr>
   <tr><td>Schalter 1 Name / Schalter 2 Name</td><td>STABI / FAHRWERK</td><td>Höchstens 12 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich.</td></tr>
   <tr><td>Gaskanal</td><td>leer</td><td>Kanal des Gases, für das Feld «Gas %», wenn kein Gas-Sensor zugewiesen ist.</td></tr>
+  <tr><td>Tank voll bei</td><td>leer</td><td>Schalterstellung, die den Kraftstoff aus der Pumpe auf die Tankgrösse setzt.</td></tr>
   <tr><td>Gas umkehren</td><td>aus</td><td>Für «Gas Reverse» (Vollgas = Knüppel hinten): Jet zeigt 100 % − Kanal. Nur für den Gaskanal; «Gas %» von der ECU bleibt, wie die ECU es meldet. Ab 0.7.1.</td></tr>
   <tr><td rowspan="10">Ansagen</td><td>Alarme ansagen</td><td>ein</td><td>Aus: bei Alarm nur Ton und Anzeige.</td></tr>
   <tr><td>Warnung auch ansagen</td><td>aus</td><td>Ein: auch die orange Warnung wird angesagt.</td></tr>
@@ -353,7 +373,7 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><td>Ansage: Höhe</td><td>aus</td></tr>
   <tr><td>Ton bei Alarm</td><td>ein</td><td>Piepton vor der Alarm-Ansage; bei einer Abschaltung nur, wenn keine Sprachdatei da ist. Ist die Ansage eines Alarms aus (oder fehlt seine Sprachdatei), kommt trotzdem immer ein Ton, auch wenn diese Einstellung aus ist. Ganz still ist ein Alarm nur, wenn seine Grenze abgeschaltet ist.</td></tr>
   <tr><td>Vibration bei Alarm</td><td>aus</td><td>Der Sender vibriert bei Alarm, Abschaltung und den Kraftstoffstufen 10 und 5 %.</td></tr>
-  <tr><td rowspan="2">Felder</td><td>Tacho 1 bis 4, Feld 1 bis 6</td><td>wie im Bild</td><td>Inhalt wählbar: leer, Drehzahl, EGT, Kraftstoff %, ECU-Akku, Status, Kraftstofffluss, Pumpe, Schub, Höhe, Speed, Empfang, Gas %, Welle, ECU-Strom, Laufzeit, Kraftstoff ml, Empfängerakku.</td></tr>
+  <tr><td rowspan="2">Felder</td><td>Tacho 1 bis 4, Feld 1 bis 6</td><td>wie im Bild</td><td>Inhalt wählbar: leer, Drehzahl, EGT, Kraftstoff %, ECU-Akku, Status, Kraftstofffluss, Pumpe, Schub, Höhe, Speed, Empfang, Gas %, Welle, ECU-Strom, Laufzeit, Kraftstoff ml, Empfängerakku, Empfang 2, Empfängerakku 2.</td></tr>
   <tr><td>Tacho Drehzahl bis (0 = auto)</td><td>0</td><td>0 bis 300 000, Schritt 1000. Endwert des Drehzahlbogens; 0 = höchste gemessene Drehzahl.</td></tr>
   <tr><td rowspan="2">Anzeige</td><td>Sprache / Language</td><td>wie der Sender</td><td>Deutsch oder English für Anzeige, Menü und Ansagen. Das Menü wechselt beim nächsten Öffnen.</td></tr>
   <tr><td>Design</td><td>Wie Funke</td><td>Hell oder dunkel wie die Funke (System › Allgemein › Design), Wechsel nach höchstens etwa 1 s; oder fest «Hell» bzw. «Dunkel». Ab 0.8.0.</td></tr>
@@ -433,7 +453,7 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
   <div><img src="../bilder-simulator/Jet - Sim 480x320 06 Alarm.png" alt="480x320"><div class="t">480 × 320 (X18): gekürzte Titel</div></div>
   <div><img src="../bilder-simulator/Jet - Sim 800x480 12 Englisch.png" alt="Englisch"><div class="t">Englisch: Sprache im Menü oder wie der Sender</div></div>
 </div>
-<p class="klein">Jet Version 0.11.0 · 30.11.2026</p>
+<p class="klein">Jet Version 0.12.0 · 5.12.2026</p>
 
 </body>
 </html>

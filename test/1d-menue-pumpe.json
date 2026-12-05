@@ -1,0 +1,59 @@
+{
+ "skripte": [
+  [
+   "src/jet",
+   "jet"
+  ]
+ ],
+ "widget": "jet",
+ "abbild": false,
+ "ersetze": [],
+ "schritte": [
+  {
+   "taste": "DISP"
+  },
+  {
+   "tipp": [
+    400,
+    290
+   ]
+  },
+  {
+   "wisch": [
+    400,
+    460,
+    400,
+    60
+   ]
+  },
+  {
+   "wisch": [
+    400,
+    460,
+    400,
+    60
+   ]
+  },
+  {
+   "warte": 500
+  },
+  {
+   "tipp": [
+    300,
+    123
+   ]
+  },
+  {
+   "warte": 800
+  },
+  {
+   "bild": "docs/bilder-simulator/Jet - Sim 800x480 02d Menue Pumpe.png"
+  },
+  {
+   "taste": "RTN"
+  },
+  {
+   "taste": "RTN"
+  }
+ ]
+}

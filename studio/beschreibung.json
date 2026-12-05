@@ -1,6 +1,6 @@
 {
   "lua": "jet",
-  "luaVersion": "0.11.0",
+  "luaVersion": "0.12.0",
   "formate": [
     1,
     2
@@ -353,6 +353,46 @@
       "ansage": true
     },
     {
+      "s": "empfang_2",
+      "name": {
+        "de": "Empfang 2",
+        "en": "Signal 2"
+      },
+      "einheit": "dB",
+      "stellen": 0,
+      "min": 0,
+      "max": 100,
+      "darstellungen": [
+        "zahl",
+        "ring",
+        "balken_w",
+        "balken_s",
+        "kurve"
+      ],
+      "grenzeRichtung": "unter",
+      "ansage": true
+    },
+    {
+      "s": "rx_akku_2",
+      "name": {
+        "de": "Empfängerakku 2",
+        "en": "Receiver battery 2"
+      },
+      "einheit": "V",
+      "stellen": 1,
+      "min": 0,
+      "max": 20,
+      "darstellungen": [
+        "zahl",
+        "ring",
+        "balken_w",
+        "balken_s",
+        "kurve"
+      ],
+      "grenzeRichtung": "unter",
+      "ansage": true
+    },
+    {
       "s": "status",
       "name": {
         "de": "Status",
@@ -634,6 +674,19 @@
       "max": 50000,
       "stellen": 0,
       "einheit": "ml"
+    },
+    {
+      "s": "sprit_f",
+      "art": "z",
+      "name": {
+        "de": "Kraftstoff-Faktor Pumpe",
+        "en": "Fuel factor pump"
+      },
+      "werk": 1000,
+      "min": 0,
+      "max": 10000,
+      "stellen": 1,
+      "einheit": "ml/min"
     },
     {
       "s": "ecu_art",
@@ -1148,7 +1201,18 @@
         "richtung": "unter",
         "aus": true
       },
+      "lua:rx_akku_2": {
+        "richtung": "unter",
+        "aus": true
+      },
       "lua:empfang": {
+        "richtung": "unter",
+        "warnung": 45,
+        "alarm": 40,
+        "ansage": true,
+        "vibration": false
+      },
+      "lua:empfang_2": {
         "richtung": "unter",
         "warnung": 45,
         "alarm": 40,

@@ -4,6 +4,15 @@ The version number is in `src/jet/main.lua` (`local VERSION`). It is the same in
 here. The top section appears as release note in the FrSky Suite. From 0.4.0 on the changelog is in English;
 **older entries in German**.
 
+## 0.12.0 (2026-12-05)
+
+- Fuel from the pump for ECUs without fuel telemetry (e.g. Kingtech without fuel sensor, Swiwin, SportECU without fuel value, manual): fuel used = pump value × factor. New setting Turbine › «Fuel factor pump» (ml/min per pump unit, default 100.0, 0 = off) to calibrate. Active only when no fuel ml or fuel % source is assigned and the ECU sends no fuel value; as soon as the ECU delivers fuel, its value applies.
+- New switch Switches › «Tank full at»: sets the calculated fuel back to the tank size. The remaining fuel is kept in the model's data file, so it survives switching off and changing the model. Fuel %, display, fuel announcements and alarms work as before.
+- Fuel flow ml/min is calculated from the change of fuel ml when the ECU sends no flow (smoothed, only while the turbine runs). With fuel from the pump the flow is pump value × factor.
+- Second receiver: new sources RSSI 2 and receiver battery 2, new fields «Signal 2» and «Receiver battery 2», limits and «Alarm also with turbine off» as for the first receiver (default RSSI 2 warning 45 / alarm 40 dB, receiver battery 2 off).
+- Lua-Studio: new values «empfang_2» and «rx_akku_2», new setting «sprit_f».
+- Storage format 3 (three new sources). Settings, sensor assignments, counters and runs from 0.11.0 are kept; the new settings start with the default.
+
 ## 0.11.0 (2026-11-30)
 
 - Selectable header bar (same in all our Luas, kopf.lua from Glider): up to 3 pills on the left, up to 3 fields on the right, page counter always on the far right. Menu: Display › Header pill 1–3 and Header field 1–3.

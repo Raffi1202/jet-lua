@@ -4,6 +4,7 @@
 
 Die ganze Liste steht in [CHANGELOG.md](../../CHANGELOG.md). Releases: [GitHub Releases](https://github.com/Raffi1202/jet-lua/releases).
 
+- **0.12.0**: Kraftstoff aus der Pumpe für ECUs ohne Kraftstoff-Telemetrie (Pumpe × Faktor, Menü Turbine › Kraftstoff-Faktor Pumpe, Schalter «Tank voll bei», Rest bleibt nach dem Ausschalten); Fluss aus der Änderung der Kraftstoff-ml, wenn die ECU keinen sendet; zweiter Empfänger (RSSI 2, Empfängerakku 2) als Quellen, Felder und Grenzwerte. Einstellungen von 0.11.0 bleiben.
 - **0.11.0**: Kopfleiste wählbar (Menü Anzeige › Kopfleiste Pille 1–3, Feld 1–3): Pillen Zustand, Turbinenstatus, Schalter 1/2; Felder VFR, RSSI, LQ, Empfängerakku, Senderakku, Empfangsbalken, Laufzeit, Uhrzeit, Modellname, Laufnummer. Werk: Zustand · Turbinenstatus | VFR · Empfangsbalken · Senderakku. VFR-Sensor findet Jet selbst. Einstellungen und Läufe bleiben.
 - **0.10.0**: Kopf wie Glider: Statusleiste mit Pillen (Zustand, Turbine, eigene Schalter), rechts Modell, Laufzeit, Empfang, Senderakku und Seitenzähler; Warnung und Alarm in einer eigenen Meldezeile mit dem Grund. Laden und Speichern in Häppchen, sicheres Speichern (Einstellungen und Läufe bleiben).
 - **0.9.0**: einheitliches Aussehen aller Luas mit den Farben von Ethos 26.2, kein Blau mehr (Akzentfarbe), «Max»/«Min» statt «Höchst»/«Tiefst», Wert und Einheit mit Leerzeichen, Grund von Warnung/Alarm in der Kopfzeile, Menü neu geordnet (Einstellungen bleiben).

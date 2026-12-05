@@ -64,6 +64,7 @@ Jet schaut auf die AppID der zugewiesenen Sensoren (eine Kennnummer, die du unte
 | Höhe, Geschwindigkeit | Von der ECU (JetCat), vom Vario oder GPS. |
 | Gas % (Sensor) | Gasstellung von der ECU, z. B. «THRT» (Xicoy). Ohne Sensor nimmt Jet den Gaskanal (Gruppe Schalter). |
 | RSSI, Empfängerakku | Empfangsstärke «RSSI» und Spannung des Empfängerakkus, z. B. «RxBatt». |
+| RSSI 2, Empfängerakku 2 | Dasselbe für einen zweiten Empfänger. Leer lassen, wenn es keinen gibt. |
 
 Turbine 2 bis 4 (JetCat) brauchen keine Zeilen im Menü: Jet liest ihre Werte selbst aus der Telemetrie. Ein selbst gelesener Wert gilt 5 Sekunden; kommt keiner mehr, gilt wieder der Sensor aus dem Menü.
 
@@ -75,6 +76,26 @@ Xicoy: Fluss und Speed fehlen (Strich), ein Feld zeigt GAS
 
 Kingtech am VSpeak: Pumpe als Leistung «PW»
 
+### Kraftstoff aus der Pumpe, Fluss und zweiter Empfänger
+
+**Kraftstoff aus der Pumpe.** Sendet die ECU keinen Kraftstoff (Kingtech ohne Fuel-Sensor, Swiwin, SportECU ohne Kraftstoffwert, Hersteller «von Hand»), rechnet Jet den Verbrauch aus der Pumpe: Pumpe × Faktor in ml/min. Das gilt nur, wenn unter Sensoren weder «Kraftstoff ml» noch «Kraftstoff %» zugewiesen ist und die ECU keinen Kraftstoff liefert. Sobald die ECU Kraftstoff sendet, gilt deren Wert.
+
+- Unter **Turbine** die **Tankgrösse** setzen. Ohne Tankgrösse rechnet Jet nicht.
+- Unter **Schalter** bei **Tank voll bei** eine Schalterstellung wählen. Nach dem Tanken kurz in diese Stellung schalten: Jet setzt den Kraftstoff auf die Tankgrösse.
+- Der Rest bleibt beim Ausschalten und beim Modellwechsel erhalten (er steht in der Datei des Modells).
+- **Faktor einmessen** (Turbine › **Kraftstoff-Faktor Pumpe**, ab Werk 100,0 ml/min je Pumpeneinheit, 0 = aus): Tank voll machen, «Tank voll» schalten, einen Lauf machen, danach nachtanken und die nachgefüllte Menge messen. Neuer Faktor = alter Faktor × nachgefüllte ml ÷ verbrauchte ml laut Jet (Feld «Kraftstoff ml» bzw. Laufliste). Die Pumpeneinheit ist der Wert des Pumpensensors (Volt; bei Kingtech zeigt Jet ihn als «PW», 2,57 V = 257 PW).
+- Prozent, Anzeige, Kraftstoff-Ansagen und die Grenzwerte Kraftstoff gelten dann wie mit einer ECU, die Kraftstoff sendet.
+
+**Kingtech am VSpeak ohne Fuel-Sensor:** Jet erkennt die ECU dann als SportECU (beide senden Status 0x0410 und Akku 0x0900). Stelle unter **Hersteller** von Hand **VSpeak-Converter** und bei **ECU am VSpeak** **Kingtech** ein, damit Statustexte und Pumpe stimmen.
+
+**Fluss.** Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine. Mit Kraftstoff aus der Pumpe ist der Fluss Pumpe × Faktor. Steht die Turbine, zeigt das Feld einen Strich.
+
+**Zweiter Empfänger.** Unter Sensoren gibt es **RSSI 2** und **Empfängerakku 2**, unter Felder die Inhalte **Empfang 2** und **Empfängerakku 2**. Die Grenzwerte (RSSI 2 ab Werk 45 / 40 dB, RX-Akku 2 ab Werk aus) und «Alarm auch bei Turbine aus» funktionieren wie beim ersten Empfänger; angesagt wird «Empfang» bzw. «Empfängerakku».
+
+![Fluss und Empfang 2](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2023b%20Fluss%20und%20Empfang%202.png)
+
+![Menü Kraftstoff aus der Pumpe](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2002d%20Menue%20Pumpe.png)
+
 ## 8. Alle Einstellungen
 
 Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget antippen. Jede Änderung gilt sofort und bleibt gespeichert.
@@ -83,13 +104,14 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 |---|---|---|---|
 | oben | Studio-Datei | keine | Zeigt, ob eine Datei aus Lua-Studio gilt: keine, geladen, kaputt oder zu neu. Knopf **Zurück** (mit Rückfrage): mit Datei «Zurück auf Studio-Stand», ohne Datei «Zurück auf Standard». Siehe unten «Lua-Studio». |
 | oben | Erkannt | – | Zeigt den Hersteller, der gerade gilt, oder «noch nichts». |
-| Sensoren | 17 Zeilen | leer | Siehe Kapitel 4. Die erste Suche läuft von selbst. |
+| Sensoren | 19 Zeilen | leer | Siehe Kapitel 4. Die erste Suche läuft von selbst. |
 | Hersteller | Hersteller | automatisch | automatisch, JetCat, Xicoy, SportECU, VSpeak-Converter, von Hand. Bestimmt Statustexte und Kraftstoff. |
 | Hersteller | ECU am VSpeak | nicht gewählt | Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky, JetCat. Nur für den VSpeak-Converter. |
 | Hersteller | Kraftstoff ml ist | nach Hersteller | Rest im Tank oder verbraucht. Bei Swiwin am VSpeak selbst wählen. |
 | Hersteller | Drehzahl mal | 1 | 1, 10 oder 100. Für ECUs, die die Drehzahl geteilt senden; Beispiel: Ethos zeigt 9840, die ECU 98 400 → 10. |
 | Hersteller | SportECU: Hornet-Texte | aus | Ein: Statuscodes der SportECU als Hornet-Texte statt «Code n». |
 | Turbine | Tankgrösse | 0 ml | 0 bis 50 000 ml in 50er-Schritten. Für Kraftstoff % aus ml. 0 = nicht gesetzt. |
+| Turbine | Kraftstoff-Faktor Pumpe | 100,0 ml/min | 0 bis 1000,0 ml/min je Pumpeneinheit, 0 = aus. Nur ohne Kraftstoff von der ECU (siehe oben). |
 | Turbine | ECU-Akkuart | LiPo | LiPo, LiFe, Li-Ion, NiMH. Bestimmt den Bogen leer–voll und die Werkwerte der Grenzen. |
 | Turbine | ECU-Akku Zellen | 2 S | 1 bis 6 Zellen. |
 | Turbine | Leerlauf ab | 10000 U/min | 500 bis 200 000 U/min. Ohne Statussensor: ab hier gilt die Turbine als «läuft», darunter 2 s = Flammabriss. |
@@ -99,15 +121,18 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Grenzwerte (0 = aus) | ECU-Zelle Warnung unter / Alarm unter | 3,70 / 3,50 V | 0 bis 4,50 V je Zelle, Schritt 0,05. |
 | Grenzwerte (0 = aus) | RX-Akku Warnung unter / Alarm unter | 0 / 0 (aus) | 0 bis 20,00 V, Schritt 0,10. Ab Werk aus, weil Empfänger mit 5 bis 8,4 V laufen; bei 2S LiPo z. B. 7,40 / 7,00 V eintragen. |
 | Grenzwerte (0 = aus) | RSSI Warnung unter / Alarm unter | 45 / 40 dB | 0 bis 120 dB. |
+| Grenzwerte (0 = aus) | RX-Akku 2 Warnung unter / Alarm unter | 0 / 0 (aus) | Wie RX-Akku, für den zweiten Empfänger. |
+| Grenzwerte (0 = aus) | RSSI 2 Warnung unter / Alarm unter | 45 / 40 dB | 0 bis 120 dB, für den zweiten Empfänger. |
 | Grenzwerte (0 = aus) | Höhe Warnung über / Alarm über | 110 / 120 m | 0 bis 5000 m. |
 | Grenzwerte (0 = aus) | Speed Warnung über / Alarm über | 0 / 0 km/h (aus) | 0 bis 1500 km/h, Schritt 10. |
 | Alarm auch bei Turbine aus | alle | ein | Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus». |
-| Alarm auch bei Turbine aus | EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed | ein | Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6. |
+| Alarm auch bei Turbine aus | EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed, Empfängerakku 2, RSSI 2 | ein | Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6. |
 | Schalter | Turbine aus bei | SF↑ | Schalterstellung, in der die Turbine aus ist. Abschalten in dieser Stellung gilt als gewollt, ohne Alarm, ausser die ECU meldet einen Fehlercode. |
 | Schalter | Ansage bei | SG↓ | Schalterstellung für die Ansage. |
 | Schalter | Schalter 1 / Schalter 2 | leer | Eigene Schalter als Pille in der Statusleiste: eingeschaltet gefüllt, ausgeschaltet grau umrandet. |
 | Schalter | Schalter 1 Name / Schalter 2 Name | STABI / FAHRWERK | Höchstens 12 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich. |
 | Schalter | Gaskanal | leer | Kanal des Gases, für das Feld «Gas %», wenn kein Gas-Sensor zugewiesen ist. |
+| Schalter | Tank voll bei | leer | Schalterstellung, die den Kraftstoff aus der Pumpe auf die Tankgrösse setzt. |
 | Schalter | Gas umkehren | aus | Für «Gas Reverse» (Vollgas = Knüppel hinten): Jet zeigt 100 % − Kanal. Nur für den Gaskanal; «Gas %» von der ECU bleibt, wie die ECU es meldet. Ab 0.7.1. |
 | Ansagen | Alarme ansagen | ein | Aus: bei Alarm nur Ton und Anzeige. |
 | Ansagen | Warnung auch ansagen | aus | Ein: auch die orange Warnung wird angesagt. |
@@ -119,7 +144,7 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Ansagen | Ansage: Höhe | aus | Was auf dem Ansageschalter gesagt wird. |
 | Ansagen | Ton bei Alarm | ein | Piepton vor der Alarm-Ansage; bei einer Abschaltung nur, wenn keine Sprachdatei da ist. Ist die Ansage eines Alarms aus (oder fehlt seine Sprachdatei), kommt trotzdem immer ein Ton, auch wenn diese Einstellung aus ist. Ganz still ist ein Alarm nur, wenn seine Grenze abgeschaltet ist. |
 | Ansagen | Vibration bei Alarm | aus | Der Sender vibriert bei Alarm, Abschaltung und den Kraftstoffstufen 10 und 5 %. |
-| Felder | Tacho 1 bis 4, Feld 1 bis 6 | wie im Bild | Inhalt wählbar: leer, Drehzahl, EGT, Kraftstoff %, ECU-Akku, Status, Kraftstofffluss, Pumpe, Schub, Höhe, Speed, Empfang, Gas %, Welle, ECU-Strom, Laufzeit, Kraftstoff ml, Empfängerakku. |
+| Felder | Tacho 1 bis 4, Feld 1 bis 6 | wie im Bild | Inhalt wählbar: leer, Drehzahl, EGT, Kraftstoff %, ECU-Akku, Status, Kraftstofffluss, Pumpe, Schub, Höhe, Speed, Empfang, Gas %, Welle, ECU-Strom, Laufzeit, Kraftstoff ml, Empfängerakku, Empfang 2, Empfängerakku 2. |
 | Felder | Tacho Drehzahl bis (0 = auto) | 0 | 0 bis 300 000, Schritt 1000. Endwert des Drehzahlbogens; 0 = höchste gemessene Drehzahl. |
 | Anzeige | Sprache / Language | wie der Sender | Deutsch oder English für Anzeige, Menü und Ansagen. Das Menü wechselt beim nächsten Öffnen. |
 | Anzeige | Design | Wie Funke | Hell oder dunkel wie die Funke (System › Allgemein › Design), Wechsel nach höchstens etwa 1 s; oder fest «Hell» bzw. «Dunkel». Ab 0.8.0. |
