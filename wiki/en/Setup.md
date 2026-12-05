@@ -83,7 +83,7 @@ Kingtech at VSpeak: pump as power «PW»
 - Set the **Tank size** under **Turbine**. Without a tank size Jet does not calculate.
 - Under **Switches**, choose a switch position at **Tank full at**. After refuelling, flip to this position briefly: Jet sets the fuel to the tank size.
 - «Tank full» only works while the turbine stands; then «Tank full» shows briefly in the message row. If no remaining fuel is stored yet, Jet shows a dash and «Switch tank full».
-- During telemetry gaps Jet keeps calculating with the last pump value for up to 30 s. If a gap with the pump running lasts longer, an orange «?» follows the ml: the remaining fuel is uncertain until «Tank full» is switched again. Display, announcements and alarms keep working.
+- During telemetry gaps Jet keeps calculating with the last pump value, without a time limit. If the turbine has actually stopped, Jet rather shows too little than too much remaining fuel. If a gap with the pump running lasts longer than 30 s, an orange «?» follows the ml and FLOW shows a dash: the remaining fuel is uncertain until «Tank full» is switched again. Display, announcements and alarms keep working.
 - The remaining fuel is kept when you switch off or change the model (it is stored in the model's file).
 - **Calibrate the factor** (Turbine › **Fuel factor pump**, default 0 = off): fill the tank, flip «Tank full», do a run, then refill and measure the amount. New factor = old factor × refilled ml ÷ used ml shown by Jet («ml used» below FLOW or column ml of the run list). The pump unit is the value of the pump sensor as the ECU sends it (e.g. volts; with Kingtech Jet shows it as «PW», 2.57 V = 257 PW).
 - Fuel %, display, fuel announcements and the fuel limits then work as with an ECU that sends fuel.

@@ -576,13 +576,15 @@ local function lesen(w, now, dt)
   -- steht als d_spritRest in der Datendatei (übersteht Neustart und Modellwechsel). Nur mit Faktor > 0 UND
   -- zugewiesenem «Tank voll», nie bei JetCat/Xicoy und nie mehr, sobald in dieser Sitzung ein Kraftstoffwert (ml oder %)
   -- kam. 0.12.1: Angezeigt wird erst 10 s nach der ersten Telemetrie der Sitzung (einmal; Lücken sperren nicht neu).
-  -- In Lücken rechnet Jet bis 30 s mit dem letzten Pumpenwert weiter (lieber zu viel abziehen); längere Lücke mit
-  -- laufender Pumpe: Rest gilt als unsicher (d_spritUns, «?»), bis «Tank voll». «Tank voll» nur bei stehender Turbine.
+  -- In Lücken rechnet Jet ohne Zeitgrenze mit dem letzten Pumpenwert weiter (lieber zu viel abziehen); ab 30 s Lücke
+  -- mit laufender Pumpe gilt der Rest als unsicher (d_spritUns, «?») bis «Tank voll», der Fluss zeigt dann einen Strich.
+  -- «Tank voll» nur bei stehender Turbine.
   -- Ohne gesicherten Rest: Strich und «Tank voll schalten». Gesichert wird alle 10 s, wenn sich der Rest änderte.
   local d, voll = w.dauer, aktiv(c.swTank)
   if v.ml or v.proz then w.kraftDa = true end
   if tele then w.tTele = w.tTele or now end
   v.spritUns, v.tankVoll = nil, nil
+  local lang = false
   if not w.kraftDa and h ~= 1 and h ~= 2 and c.ml == nil and c.proz == nil and c.swTank ~= nil and tank
     and (c.spritF or 0) > 0 then
     local r = gut(d.spritRest)
@@ -593,8 +595,11 @@ local function lesen(w, now, dt)
     local p = v.pumpe
     if p then w.pLetzt, w.pZeit = p, now
     elseif w.pLetzt and w.pLetzt > 0 then
-      if now - w.pZeit <= 30 then p = w.pLetzt                       -- Lücke: mit dem letzten Wert weiter
-      else w.pLetzt = nil if r then d.spritUns = 1 end end           -- zu lange: Rest unsicher
+      p = w.pLetzt                                                   -- Lücke: mit dem letzten Wert weiter (ohne Grenze)
+      if now - w.pZeit > 30 then
+        lang = true                                                  -- lange Lücke: Rest unsicher, Fluss Strich
+        if r then d.spritUns = 1 end
+      end
     end
     if r and p and p > 0 then
       r = clamp(r - p * c.spritF * dt / 600, 0, tank)
@@ -617,7 +622,8 @@ local function lesen(w, now, dt)
   -- fl = { Zeit des letzten Wechsels (nil = noch keiner), Wert dort, Fluss, Haltezeit }
   local x = v.mlRest or (v.ml and (art == 2 and -v.ml or v.ml))
   local fl = w.fl
-  if v.fluss == nil and x and w.akt and not w.akt.steht then
+  if lang then fl, w.fl = nil, nil end                  -- lange Lücke: Strich, danach neu messen
+  if v.fluss == nil and not lang and x and w.akt and not w.akt.steht then
     if fl == nil or x > fl[2] + 0.5 then                 -- Beginn oder nachgetankt: neu anfangen
       fl = { nil, x, nil, 10 }
       w.fl = fl

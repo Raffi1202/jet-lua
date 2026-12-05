@@ -2,8 +2,9 @@
 -- Ein Lauf über 300 s mit Telemetrie-Lücken von 0,5 s alle 8 s und einer Lücke von 40 s (100–140 s), in der die
 -- Turbine weiterläuft. Pumpe 3,0 V, Faktor 200 ml/min je V = 600 ml/min, Tank 3000 ml, Rest am Anfang 3000 ml.
 -- Erwartet:
---   - Kraftstoff nach den ersten 10 s immer sichtbar (auch in den Lücken), Rest nie über der Wahrheit bei Lücken bis 30 s
---   - nach der Lücke über 30 s gilt der Rest als unsicher («?»)
+--   - Kraftstoff nach den ersten 10 s immer sichtbar (auch in den Lücken), Rest in allen Lücken nie über der Wahrheit
+--   - nach der Lücke über 30 s gilt der Rest als unsicher («?»), der Fluss zeigt einen Strich
+--   - steht die Turbine in einer Lücke wirklich, zeigt Jet weniger Rest als wahr (sichere Richtung)
 --   - der Reserve-Alarm (unter 20 %) kommt und bleibt bis zum Schluss
 --   - «Tank voll» bei laufender Turbine ändert nichts, bei stehender Turbine setzt es auf 3000 ml und nimmt das «?» weg
 --   - ohne gesicherten Rest: kein Wert, Hinweis «Tank voll schalten»
@@ -105,6 +106,7 @@ pruefe(w.v.mlRest == TANK and not w.v.spritUns and w.hinweis == w.T.tankVoll, "�
 
 -- 2) Lauf 300 s mit Lücken
 local t0, wahr = T, TANK
+local flussLang
 local n, sichtbar, ueber, maxUeber, alarmAb, alarmWeg, unsicherAb = 0, 0, 0, 0, nil, false, nil
 LTEST.v = LAUF
 while T - t0 < 300 - 1e-9 do
@@ -119,10 +121,11 @@ while T - t0 < 300 - 1e-9 do
   if v.proz then
     sichtbar = sichtbar + 1
     local d = v.mlRest - wahr
-    if t < 100 and d > 0.01 then ueber = ueber + 1 end
+    if d > 0.01 then ueber = ueber + 1 end
     if d > maxUeber then maxUeber = d end
   end
   if v.spritUns and not unsicherAb then unsicherAb = t end
+  if t >= 131 and t < 140 and v.fluss ~= nil then flussLang = (flussLang or 0) + 1 end
   local m = w.meld.kraftA
   if m and m.an then alarmAb = alarmAb or t elseif alarmAb then alarmWeg = true end
 end
@@ -131,9 +134,9 @@ print_(string.format("        Lauf 300 s: Kraftstoff sichtbar %d von %d Schritte
 print_(string.format("        Reserve-Alarm ab %.1f s, unsicher ab %.1f s, Rest höchstens %.1f ml über der Wahrheit",
   alarmAb or -1, unsicherAb or -1, maxUeber))
 pruefe(sichtbar / n >= 0.96, "Kraftstoff fast immer sichtbar (nur die ersten 10 s nicht)")
-pruefe(ueber == 0, "Lücken bis 30 s: Rest nie über der Wahrheit")
+pruefe(ueber == 0, "alle Lücken: Rest nie über der Wahrheit")
 pruefe(unsicherAb and unsicherAb >= 130 and unsicherAb < 141, "Lücke über 30 s: Rest als unsicher markiert")
-pruefe(maxUeber <= 10 / 60 * VERBRAUCH + 1, "nach der langen Lücke höchstens 10 s Verbrauch zu viel Rest")
+pruefe(flussLang == nil, "lange Lücke ab 30 s: Fluss Strich")
 pruefe(alarmAb ~= nil and not alarmWeg, "Reserve-Alarm kommt und bleibt")
 
 -- 3) «Tank voll» bei laufender Turbine: nichts
@@ -147,6 +150,17 @@ tankVoll()
 for _ = 1, 110 do schritt() end
 pruefe(w.v.mlRest == TANK and not w.v.spritUns and w.dauer.spritRest == TANK and w.dauer.spritUns == nil,
   "«Tank voll» bei stehender Turbine: 3000 ml, nicht mehr unsicher")
+
+-- 5) Turbine steht in der Lücke wirklich: 60 s Lauf, dann 60 s Lücke (wahr: Turbine aus), dann Telemetrie, Turbine steht
+LTEST.v, LTEST.tele = LAUF, true
+local t1, wahr2 = T, TANK
+while T - t1 < 60 - 1e-9 do schritt() wahr2 = wahr2 - VERBRAUCH * 0.1 / 60 end
+LTEST.tele = false
+for _ = 1, 600 do schritt() end
+LTEST.v, LTEST.tele = STEHT, true
+for _ = 1, 30 do schritt() end
+print_(string.format("        Turbine in der Lücke aus: Rest Jet %.0f ml, Wahrheit %.0f ml", w.v.mlRest or -1, wahr2))
+pruefe(w.v.mlRest and w.v.mlRest <= wahr2 and w.v.spritUns, "Turbine in der Lücke aus: Rest unter der Wahrheit, unsicher")
 
 os.execute("rm -rf '" .. tmp .. "'")
 print_(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))
