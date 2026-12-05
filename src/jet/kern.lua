@@ -37,7 +37,7 @@ local STEHT_RPM = 1000 -- U/min: darunter steht die Turbine
 local SLOP = 14        -- Pixel: ab hier gilt eine Bewegung als Wisch
 local GROSS = 1e7      -- Werte darüber gelten als unplausibel
 -- Glaubhafter Bereich je Messwert: was ausserhalb liegt, gilt als «kein Wert» (Strich).
-local BEREICH = { rpm = { 0, 400000 }, soll = { 0, 400000 }, egt = { -60, 1300 }, ecu = { 0, 40 }, pumpe = { 0, 1000 },
+local BEREICH = { rpm = { 0, 400000 }, soll = { 0, 400000 }, egt = { -60, 1300 }, ecu = { 0, 40 }, pumpe = { 0, 40 },
   status = { -200, 200 }, ml = { 0, 100000 }, proz = { 0, 100 }, fluss = { 0, 50000 }, schub = { 0, 10000 },
   hoehe = { -1000, 20000 }, speed = { 0, 1500 }, welle = { 0, 400000 }, strom = { -50, 500 }, gasS = { 0, 100 },
   rssi = { -150, 150 }, rx = { 0, 40 }, rssi2 = { -150, 150 }, rx2 = { 0, 40 } }
@@ -572,58 +572,13 @@ local function lesen(w, now, dt)
   v.prozVon = v.proz and 1 or nil
   if v.proz == nil and v.mlRest and tank then v.proz, v.prozVon = clamp(v.mlRest / tank * 100, 0, 100), 2 end
   if v.mlRest == nil and v.proz and tank then v.mlRest = v.proz * tank / 100 end
-  -- 0.12.0: ohne Kraftstoff der ECU Verbrauch aus der Pumpe: Pumpe × Faktor (ml/min je Einheit der Pumpe). Der Rest
-  -- steht als d_spritRest in der Datendatei (übersteht Neustart und Modellwechsel). Nur mit Faktor > 0 UND
-  -- zugewiesenem «Tank voll», nie bei JetCat/Xicoy und nie mehr, sobald in dieser Sitzung ein Kraftstoffwert (ml oder %)
-  -- kam. 0.12.1: Angezeigt wird erst 10 s nach der ersten Telemetrie der Sitzung (einmal; Lücken sperren nicht neu).
-  -- In Lücken rechnet Jet ohne Zeitgrenze mit dem letzten Pumpenwert weiter (lieber zu viel abziehen); ab 30 s Lücke
-  -- mit laufender Pumpe gilt der Rest als unsicher (d_spritUns, «?») bis «Tank voll», der Fluss zeigt dann einen Strich.
-  -- «Tank voll» nur bei stehender Turbine.
-  -- Ohne gesicherten Rest: Strich und «Tank voll schalten». Gesichert wird alle 10 s, wenn sich der Rest änderte.
-  local d, voll = w.dauer, aktiv(c.swTank)
-  if v.ml or v.proz then w.kraftDa = true end
-  if tele then w.tTele = w.tTele or now end
-  v.spritUns, v.tankVoll = nil, nil
-  local lang = false
-  if not w.kraftDa and h ~= 1 and h ~= 2 and c.ml == nil and c.proz == nil and c.swTank ~= nil and tank
-    and (c.spritF or 0) > 0 then
-    local r = gut(d.spritRest)
-    if voll and w.vollAlt == false and (v.pumpe or 0) <= 0 and (v.rpm or 0) < STEHT_RPM then
-      r, d.spritUns, w.pLetzt, w.rGes, w.dateiOffen = tank, nil, nil, tank, true
-      hinweis(w, w.T.tankVoll, now)
-    end
-    local p = v.pumpe
-    if p then w.pLetzt, w.pZeit = p, now
-    elseif w.pLetzt and w.pLetzt > 0 then
-      p = w.pLetzt                                                   -- Lücke: mit dem letzten Wert weiter (ohne Grenze)
-      if now - w.pZeit > 30 then
-        lang = true                                                  -- lange Lücke: Rest unsicher, Fluss Strich
-        if r then d.spritUns = 1 end
-      end
-    end
-    if r and p and p > 0 then
-      r = clamp(r - p * c.spritF * dt / 600, 0, tank)
-      v.fluss = v.fluss or (v.pumpe and v.pumpe * c.spritF / 10)     -- Fluss gleich aus der Pumpe (ml/min)
-    end
-    if r then
-      w.rGes = w.rGes or r
-      if r ~= w.rGes and now - (w.tSprit or 0) >= 10 then w.tSprit, w.rGes, w.dateiOffen = now, r, true end
-      d.spritRest = r
-    end
-    if w.tTele and now - w.tTele >= 10 then
-      if r then v.mlRest, v.proz, v.prozVon, v.spritUns = r, r / tank * 100, 3, d.spritUns ~= nil
-      else v.tankVoll = true end
-    end
-  end
-  w.vollAlt = voll
   -- Fluss aus der Änderung der ml, wenn die ECU keinen sendet, nur bei laufender Turbine (0.12.0). 0.12.1: gemessen
   -- wird die Zeit zwischen zwei Wertwechseln (mindestens 2 s auseinander), so stimmt er auch bei grober Auflösung
   -- (ml aus ganzen %); geglättet. Ändert sich der Wert länger nicht (10 s bzw. doppelter letzter Abstand): Strich.
   -- fl = { Zeit des letzten Wechsels (nil = noch keiner), Wert dort, Fluss, Haltezeit }
   local x = v.mlRest or (v.ml and (art == 2 and -v.ml or v.ml))
   local fl = w.fl
-  if lang then fl, w.fl = nil, nil end                  -- lange Lücke: Strich, danach neu messen
-  if v.fluss == nil and not lang and x and w.akt and not w.akt.steht then
+  if v.fluss == nil and x and w.akt and not w.akt.steht then
     if fl == nil or x > fl[2] + 0.5 then                 -- Beginn oder nachgetankt: neu anfangen
       fl = { nil, x, nil, 10 }
       w.fl = fl
@@ -1195,7 +1150,7 @@ local function testZustand(w, now)
     studioWahl = w.studioWahlArt or "", angepasst = w.angepasst or false, ansichtGenutzt = w.ansichtGenutzt or "", ansicht = (w.studio and w.L and w.studio.ansichten[w.L.W .. "x" .. w.L.H]) and true or false,
     tank = w.cfg.tank, egtW = w.cfg.egtW, egtA = w.cfg.egtA, ecuW = w.cfg.ecuW, ecuA = w.cfg.ecuA, kraftW = w.cfg.kraftW,
     kraftA = w.cfg.kraftA, fluss = w.v.fluss or false, rssi2 = w.v.rssi2 or false, rx2 = w.v.rx2 or false,
-    grund = w.grund or false, spritRest = w.dauer.spritRest or false,
+    grund = w.grund or false,
     symbole = (w.sym and not w.symOffen) and (select(1, w.sym.zaehler())) or 0 }   -- Format 2: geladene Symbole
   local ok, e = pcall(ZUSTAND, w, now, "test-zustand.json")
   if not ok or not e then print(tostring(w.name) .. ": Fehler: Testzustand konnte nicht geschrieben werden " .. tostring(e)) end
@@ -1818,7 +1773,8 @@ end
 function K.lies(w)
   local F = lade("felder.lua")
   w.gelesen = F.lies(w)
-  w.kraftDa, w.fl, w.tTele, w.pLetzt, w.rGes = nil, nil, nil, nil, nil -- 0.12.1: anderes Modell, Kraftstoffquelle neu beurteilen
+  w.fl = nil                                       -- 0.12.1: anderes Modell, Fluss neu messen
+  w.dauer.spritRest, w.dauer.spritUns = nil, nil  -- 0.12.1: Werte der entfernten Pumpenrechnung (0.12.0) ignorieren
   -- Die Studio-Datei gilt über den gelesenen Einstellungen: nach jedem Lesen neu anwenden
   w.studio, w.studioFertig, w.studioJob, w.studioErg, w.studioF = nil, false, nil, nil, nil
   symFrei(w)

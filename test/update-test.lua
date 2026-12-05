@@ -169,14 +169,17 @@ local q3 = 0
 for i, k in ipairs(NEU.quellen()) do if ns2.cfg[k] and ns2.cfg[k].nr == i then q3 = q3 + 1 end end
 pruefe(q3 == 25 and ns2.studioWahl == "studio/x.lua", "FORMAT 3 Rundlauf: " .. q3 .. " von 25 Quellen")
 storage = nil
--- 5. d_spritRest (Pumpenrechnung) bleibt in der Datendatei
+-- 5. Datendatei aus 0.12.0 mit d_spritRest/d_spritUns (Pumpenrechnung, in 0.12.1 entfernt): liest ohne Fehler,
+-- alle übrigen Werte bleiben (der Kern verwirft die beiden Werte nach dem Lesen, siehe K.lies)
 local wd = { name = "Jet" }
 NEU.lies(wd)
-wd.dauer.spritRest = 1234.5
-pruefe(NEU.schreibeDatei(wd), "Datei mit d_spritRest geschrieben")
+local vorher = wert(wd.cfg) .. wert(wd.dauer) .. wert(wd.liste)
+wd.dauer.spritRest, wd.dauer.spritUns = 1234.5, 1
+pruefe(NEU.schreibeDatei(wd), "Datei mit d_spritRest/d_spritUns geschrieben")
 local wd2 = { name = "Jet" }
-NEU.lies(wd2)
-pruefe(wd2.dauer.spritRest == 1234.5, "d_spritRest nach Lesen " .. tostring(wd2.dauer.spritRest))
+local ok = pcall(NEU.lies, wd2)
+wd2.dauer.spritRest, wd2.dauer.spritUns = nil, nil
+pruefe(ok and wert(wd2.cfg) .. wert(wd2.dauer) .. wert(wd2.liste) == vorher, "0.12.0-Datei mit d_spritRest: übrige Werte gleich")
 
 os.execute("rm -rf '" .. tmp .. "'")
 print(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))

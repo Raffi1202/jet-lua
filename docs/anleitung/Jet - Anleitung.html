@@ -183,21 +183,9 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
 Was in welchem Tacho und Feld steht, kannst du im Menü ändern (Kapitel 8, Gruppe Felder).</p>
 <p><b>Kraftstoff:</b> Liefert die ECU nur ml, rechnet Jet die % aus der <b>Tankgrösse</b>. Ob die ml der Rest im Tank oder der Verbrauch
 sind, legt <b>Kraftstoff ml ist</b> fest; ab Werk «nach Hersteller». Ist die Tankgrösse 0 und fehlen die %, steht unter dem Tacho orange «Tankgrösse einstellen».</p>
-<h3>Kraftstoff aus der Pumpe (ab 0.12.0)</h3>
-<p>Sendet die ECU keinen Kraftstoff (Kingtech ohne Fuel-Sensor, Swiwin, SportECU ohne Kraftstoffwert, Hersteller «von Hand»), rechnet Jet den Verbrauch aus der Pumpe: <b>Pumpe × Faktor</b> in ml/min. Ab Werk ist das aus. <b>Einschalten:</b> Faktor setzen und «Tank voll bei» zuweisen. Das gilt nur, wenn unter Sensoren weder «Kraftstoff ml» noch «Kraftstoff %» zugewiesen ist und die ECU keinen Kraftstoff liefert (JetCat und Xicoy liefern ihn immer). Der gerechnete Wert erscheint 10 s nach dem ersten Empfang der Telemetrie (einmal je Sitzung, Lücken sperren nicht erneut); kam in dieser Sitzung einmal ein Kraftstoffwert der ECU, bleibt die Rechnung bis zum Modellwechsel aus. Sobald die ECU Kraftstoff sendet, gilt deren Wert.</p>
-<ul>
-  <li>Unter <b>Turbine</b> die <b>Tankgrösse</b> setzen. Ohne Tankgrösse rechnet Jet nicht.</li>
-  <li>Unter <b>Schalter</b> bei <b>Tank voll bei</b> eine Schalterstellung wählen. Nach dem Tanken kurz in diese Stellung schalten: Jet setzt den Kraftstoff auf die Tankgrösse.</li>
-  <li>«Tank voll» wirkt nur, wenn die Turbine steht; danach steht kurz «Tank voll» in der Meldezeile. Ist noch kein Rest gespeichert, zeigt Jet einen Strich und «Tank voll schalten».</li>
-  <li>Bei Telemetrie-Lücken rechnet Jet mit dem letzten Pumpenwert weiter, ohne Zeitgrenze. Steht die Turbine in Wirklichkeit, zeigt Jet so eher zu wenig als zu viel Rest. Dauert eine Lücke bei laufender Pumpe länger als 30 s, steht hinter den ml ein orangefarbenes «?» und FLUSS zeigt einen Strich: Der Rest ist unsicher, bis wieder «Tank voll» geschaltet wird. Anzeige, Ansagen und Alarme laufen weiter.</li>
-  <li>Der Rest bleibt beim Ausschalten und beim Modellwechsel erhalten (er steht in der Datei des Modells).</li>
-  <li><b>Faktor einmessen</b> (Turbine › <b>Kraftstoff-Faktor Pumpe</b>, ab Werk 0 = aus): Tank voll machen, «Tank voll» schalten, einen Lauf machen, nachtanken und die nachgefüllte Menge messen. Neuer Faktor = alter Faktor × nachgefüllte ml ÷ verbrauchte ml laut Jet («ml verbr.» unter FLUSS oder Spalte ml der Laufliste). Die Pumpeneinheit ist der Wert des Pumpensensors, wie die ECU ihn sendet (z. B. Volt; bei Kingtech zeigt Jet ihn als «PW», 2,57 V = 257 PW).</li>
-  <li>Prozent, Anzeige, Kraftstoff-Ansagen und die Grenzwerte Kraftstoff gelten dann wie mit einer ECU, die Kraftstoff sendet.</li>
-</ul>
-<p><b>Kingtech am VSpeak ohne Fuel-Sensor:</b> Jet erkennt die ECU dann als SportECU (beide senden Status 0x0410 und Akku 0x0900). Stelle unter <b>Hersteller</b> von Hand <b>VSpeak-Converter</b> und bei <b>ECU am VSpeak</b> <b>Kingtech</b> ein.</p>
-<div class="bild"><img src="../bilder-simulator/Jet - Sim 800x480 02d Menue Pumpe.png" alt="Menü Kraftstoff aus der Pumpe"><div class="t">Menü Turbine: Tankgrösse und Kraftstoff-Faktor Pumpe</div></div>
 <h3>Fluss und zweiter Empfänger (ab 0.12.0)</h3>
-<p><b>Fluss:</b> Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine. Mit Kraftstoff aus der Pumpe ist der Fluss Pumpe × Faktor.</p>
+<p><b>Kingtech am VSpeak ohne Fuel-Sensor:</b> Jet erkennt die ECU dann als SportECU (beide senden Status 0x0410 und Akku 0x0900). Stelle unter <b>Hersteller</b> von Hand <b>VSpeak-Converter</b> und bei <b>ECU am VSpeak</b> <b>Kingtech</b> ein.</p>
+<p><b>Fluss:</b> Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine.</p>
 <p><b>Zweiter Empfänger:</b> Unter Sensoren gibt es <b>RSSI 2</b> und <b>Empfängerakku 2</b>, unter Felder die Inhalte <b>Empfang 2</b> und <b>Empfängerakku 2</b>. Grenzwerte (RSSI 2 ab Werk 45 / 40 dB, RX-Akku 2 ab Werk aus) und «Alarm auch bei Turbine aus» wie beim ersten Empfänger; angesagt wird «Empfang» bzw. «Empfängerakku».</p>
 <div class="bild"><img src="../bilder-simulator/Jet - Sim 800x480 23b Fluss und Empfang 2.png" alt="Fluss und Empfang 2"><div class="t">Fluss aus der Änderung der ml, Felder Empfang 2 und RX-Akku 2</div></div>
 <p><b>Mehrere Turbinen:</b> Bei 2 bis 4 Turbinen zeigen EGT, KRAFTSTOFF und ECU-AKKU den kritischsten Wert (höchste EGT, wenigster Kraftstoff,
@@ -344,7 +332,6 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><td>Drehzahl mal</td><td>1</td><td>1, 10 oder 100. Für ECUs, die die Drehzahl geteilt senden; Beispiel: Ethos zeigt 9840, die ECU 98 400 → 10.</td></tr>
   <tr><td>SportECU: Hornet-Texte</td><td>aus</td><td>Ein: Statuscodes der SportECU als Hornet-Texte statt «Code n».</td></tr>
   <tr><td rowspan="6">Turbine</td><td>Tankgrösse</td><td>0 ml</td><td>0 bis 50 000 ml in 50er-Schritten. Für Kraftstoff % aus ml. 0 = nicht gesetzt.</td></tr>
-  <tr><td>Kraftstoff-Faktor Pumpe</td><td>0 (aus)</td><td>0 bis 1000,0 ml/min je Pumpeneinheit. Rechnet nur mit Faktor &gt; 0, zugewiesenem «Tank voll bei» und ohne Kraftstoff von der ECU (Kapitel 5).</td></tr>
   <tr><td>ECU-Akkuart</td><td>LiPo</td><td>LiPo, LiFe, Li-Ion, NiMH. Bestimmt den Bogen leer–voll und die Werkwerte der Grenzen.</td></tr>
   <tr><td>ECU-Akku Zellen</td><td>2 S</td><td>1 bis 6 Zellen.</td></tr>
   <tr><td>Leerlauf ab</td><td>10000 U/min</td><td>500 bis 200 000 U/min. Ohne Statussensor: ab hier gilt die Turbine als «läuft», darunter 2 s = Flammabriss.</td></tr>
@@ -365,7 +352,6 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><td>Schalter 1 / Schalter 2</td><td>leer</td><td>Eigene Schalter als Pille in der Statusleiste: eingeschaltet gefüllt, ausgeschaltet grau umrandet.</td></tr>
   <tr><td>Schalter 1 Name / Schalter 2 Name</td><td>STABI / FAHRWERK</td><td>Höchstens 12 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich.</td></tr>
   <tr><td>Gaskanal</td><td>leer</td><td>Kanal des Gases, für das Feld «Gas %», wenn kein Gas-Sensor zugewiesen ist.</td></tr>
-  <tr><td>Tank voll bei</td><td>leer</td><td>Schalterstellung, die den Kraftstoff aus der Pumpe auf die Tankgrösse setzt.</td></tr>
   <tr><td>Gas umkehren</td><td>aus</td><td>Für «Gas Reverse» (Vollgas = Knüppel hinten): Jet zeigt 100 % − Kanal. Nur für den Gaskanal; «Gas %» von der ECU bleibt, wie die ECU es meldet. Ab 0.7.1.</td></tr>
   <tr><td rowspan="10">Ansagen</td><td>Alarme ansagen</td><td>ein</td><td>Aus: bei Alarm nur Ton und Anzeige.</td></tr>
   <tr><td>Warnung auch ansagen</td><td>aus</td><td>Ein: auch die orange Warnung wird angesagt.</td></tr>
@@ -430,8 +416,6 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
   <tr><td>Menü: Erkannt «noch nichts»</td><td>Keine Turbinen-Sensoren zugewiesen</td><td>Kapitel 4: Hersteller wählen, Suchen. Bei JetCat, Xicoy und SportECU erkennt Jet den Hersteller, sobald Telemetrie der Turbine kommt.</td></tr>
   <tr><td>STATUS zeigt «Code 27» o. ä.</td><td>Hersteller oder ECU am VSpeak nicht gewählt, oder ein Code, den Jet nicht kennt</td><td>Menü › Hersteller kontrollieren. Bleibt es bei «Code n»: Code und Anzeige der ECU notieren und melden.</td></tr>
   <tr><td>Orange «Tankgrösse einstellen» unter KRAFTSTOFF</td><td>Die ECU liefert nur ml, Tankgrösse ist 0</td><td>Menü › Turbine › Tankgrösse einstellen.</td></tr>
-  <tr><td>Orange «Tank voll schalten» unter KRAFTSTOFF</td><td>Kraftstoff aus der Pumpe, noch kein Rest gespeichert</td><td>Tank füllen, Turbine aus, Schalter «Tank voll bei» kurz schalten.</td></tr>
-  <tr><td>Orange «?» hinter den ml unter KRAFTSTOFF</td><td>Kraftstoff aus der Pumpe, Telemetrie-Lücke über 30 s bei laufender Pumpe: Rest unsicher</td><td>Nach der Landung nachtanken und «Tank voll» schalten.</td></tr>
   <tr><td>Kraftstoff % steigt statt fällt</td><td>«Kraftstoff ml ist» passt nicht zur ECU</td><td>Menü › Hersteller › «Kraftstoff ml ist» umstellen.</td></tr>
   <tr><td>Drehzahl 10- oder 100-mal zu klein</td><td>Die ECU sendet die Drehzahl geteilt</td><td>Menü › Hersteller › «Drehzahl mal» auf 10 oder 100.</td></tr>
   <tr><td>Rot ABSCHALTUNG, obwohl du selbst abgestellt hast</td><td>«Turbine aus bei» ist nicht dein Schalter</td><td>Menü › Schalter › «Turbine aus bei» die Stellung wählen.</td></tr>

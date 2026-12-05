@@ -76,27 +76,15 @@ Xicoy: flow and speed missing (dash), one field shows THROTTLE
 
 Kingtech at VSpeak: pump as power «PW»
 
-### Fuel from the pump, fuel flow and second receiver
-
-**Fuel from the pump.** If the ECU sends no fuel value (Kingtech without fuel sensor, Swiwin, SportECU without fuel value, manufacturer «manual»), Jet calculates the fuel used from the pump: pump × factor in ml/min. It is off by default. **To switch it on:** set the factor and assign «Tank full at». It applies only when neither «Fuel ml» nor «Fuel %» is assigned under Sensors and the ECU delivers no fuel (JetCat and Xicoy always do). The calculated value appears 10 s after telemetry is first received (once per session, gaps do not block it again); once the ECU has sent a fuel value in this session, the calculation stays off until the model is changed. As soon as the ECU sends fuel, its value applies.
-
-- Set the **Tank size** under **Turbine**. Without a tank size Jet does not calculate.
-- Under **Switches**, choose a switch position at **Tank full at**. After refuelling, flip to this position briefly: Jet sets the fuel to the tank size.
-- «Tank full» only works while the turbine stands; then «Tank full» shows briefly in the message row. If no remaining fuel is stored yet, Jet shows a dash and «Switch tank full».
-- During telemetry gaps Jet keeps calculating with the last pump value, without a time limit. If the turbine has actually stopped, Jet rather shows too little than too much remaining fuel. If a gap with the pump running lasts longer than 30 s, an orange «?» follows the ml and FLOW shows a dash: the remaining fuel is uncertain until «Tank full» is switched again. Display, announcements and alarms keep working.
-- The remaining fuel is kept when you switch off or change the model (it is stored in the model's file).
-- **Calibrate the factor** (Turbine › **Fuel factor pump**, default 0 = off): fill the tank, flip «Tank full», do a run, then refill and measure the amount. New factor = old factor × refilled ml ÷ used ml shown by Jet («ml used» below FLOW or column ml of the run list). The pump unit is the value of the pump sensor as the ECU sends it (e.g. volts; with Kingtech Jet shows it as «PW», 2.57 V = 257 PW).
-- Fuel %, display, fuel announcements and the fuel limits then work as with an ECU that sends fuel.
+### Fuel flow and second receiver
 
 **Kingtech at the VSpeak without fuel sensor:** Jet then detects the ECU as SportECU (both send status 0x0410 and battery 0x0900). Set **Manufacturer** to **VSpeak converter** and **ECU at VSpeak** to **Kingtech** by hand, so status texts and pump are right.
 
-**Fuel flow.** If the ECU sends no fuel flow (e.g. Kingtech at the VSpeak, which sends only «used ml»), Jet calculates ml/min from the change of fuel ml, smoothed and only while the turbine runs. With fuel from the pump the flow is pump × factor. When the turbine stands, the field shows a dash.
+**Fuel flow.** If the ECU sends no fuel flow (e.g. Kingtech at the VSpeak, which sends only «used ml»), Jet calculates ml/min from the change of fuel ml, smoothed and only while the turbine runs. When the turbine stands, the field shows a dash.
 
 **Second receiver.** Under Sensors there are **RSSI 2** and **Receiver battery 2**, under Fields the contents **Signal 2** and **Receiver battery 2**. The limits (RSSI 2 default 45 / 40 dB, RX battery 2 default off) and «Alarm also with turbine off» work as for the first receiver; the announcement is «Signal» or «Receiver battery».
 
 ![Fuel flow and signal 2](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2023b%20Fluss%20und%20Empfang%202.png)
-
-![Menu Turbine: tank size and fuel factor pump](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2002d%20Menue%20Pumpe.png)
 
 ## 8. All settings
 
@@ -113,7 +101,6 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 | Manufacturer | RPM times | 1 | 1, 10 or 100. For ECUs that send the RPM divided; example: Ethos shows 9840, the ECU 98,400 → 10. |
 | Manufacturer | SportECU: Hornet texts | off | On: SportECU status codes as Hornet texts instead of «Code n». |
 | Turbine | Tank size | 0 ml | 0 to 50,000 ml in steps of 50. For fuel % from ml. 0 = not set. |
-| Turbine | Fuel factor pump | 0 (off) | 0 to 1000.0 ml/min per pump unit. Calculates only with factor > 0, «Tank full at» assigned and no fuel from the ECU (see above). |
 | Turbine | ECU battery type | LiPo | LiPo, LiFe, Li-Ion, NiMH. Sets the arc empty–full and the default limits. |
 | Turbine | ECU battery cells | 2 S | 1 to 6 cells. |
 | Turbine | Idle from | 10000 rpm | 500 to 200,000 rpm. Without a status sensor: from here the turbine counts as «running», 2 s below = flameout. |
@@ -134,7 +121,6 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 | Switches | Switch 1 / Switch 2 | empty | Your own switches as a pill in the status bar: filled when on, grey outline when off. |
 | Switches | Switch 1 name / Switch 2 name | STABI / FAHRWERK | At most 12 characters: letters, digits, space, dot, hyphen. |
 | Switches | Throttle channel | empty | Throttle channel, for the field «Throttle %» when no throttle sensor is assigned. |
-| Switches | Tank full at | empty | Switch position that sets the fuel from the pump to the tank size. |
 | Switches | Reverse throttle | off | For «throttle reverse» (full throttle = stick back): Jet shows 100 % − channel. Only the throttle channel; «Throttle %» from the ECU stays as the ECU reports it. From 0.7.1. |
 | Announcements | Announce alarms | on | Off: on alarm only tone and display. |
 | Announcements | Announce warnings too | off | On: the orange warning is announced as well. |

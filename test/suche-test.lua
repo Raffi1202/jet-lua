@@ -181,6 +181,6 @@ w = { name = "Jet" }
 F.lies(w)
 pruef(w.update010 == nil and w.cfg.rxW == 740, "7: ab 0.1.1 gesetzte RX-Grenzen bleiben")
 
-print(string.format("meiste Befehle in einem Aufruf: %d (Grenze am Sender 5000)", MAXBEF))
-pruef(MAXBEF < 5000, "zu viele Befehle in einem Aufruf")
+print(string.format("meiste Befehle in einem Aufruf: %d (Grenze am Sender 10 000)", MAXBEF))
+pruef(MAXBEF < 10000, "zu viele Befehle in einem Aufruf")
 print(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))

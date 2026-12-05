@@ -31,8 +31,6 @@ local function inhalt(w, Z, n, klein)
   elseif n == 3 then
     local unten, uf = v.mlRest and (ganz(v.mlRest) .. " ml") or nil, C.weiss
     if v.tankFehlt then unten, uf = T.tankEinst, C.sOrange
-    elseif v.tankVoll then unten, uf = T.tankVollS, C.sOrange
-    elseif v.spritUns then unten, uf = unten .. " ?", C.sOrange
     elseif v.ml and v.mlRest == nil then unten = ganz(v.ml) .. " ml" end
     return { titel = (klein and T.t3k or T.t3) .. tn(w, "proz"), wert = ganz(v.proz), einheit = "%",
       anteil = v.proz and v.proz / 100, farbe = Z.stufenFarbe(st.kraft, C.gruen), unten = unten, untenFarbe = uf,

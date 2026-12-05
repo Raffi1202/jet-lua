@@ -68,9 +68,6 @@ M.gruppen = {
   } },
   { { "Turbine", "Turbine" }, {
     { "tank", "z", { "Tankgrösse", "Tank size" }, 0, 0, 50000, 0, " ml", 50 },
-    -- 0.12.0: ohne Kraftstoff-Quelle der ECU Verbrauch = Pumpe × Faktor (ml/min je Einheit der Pumpe, 0 = aus;
-    -- Werk 0 seit 0.12.1, rechnet nur mit zugewiesenem «Tank voll bei»)
-    { "spritF", "z", { "Kraftstoff-Faktor Pumpe", "Fuel factor pump" }, 0, 0, 10000, 1, " ml/min", 5 },
     { "ecuArt", "w", { "ECU-Akkuart", "ECU battery type" }, 1,
       { { "LiPo", 1 }, { "LiFe", 2 }, { "Li-Ion", 3 }, { "NiMH", 4 } } },
     { "ecuZellen", "z", { "ECU-Akku Zellen", "ECU battery cells" }, 2, 1, 6, 0, " S" },
@@ -119,7 +116,6 @@ M.gruppen = {
     { "sw2", "q", { "Schalter 2", "Switch 2" } },
     { "sw2Name", "t", { "Schalter 2 Name", "Switch 2 name" }, "FAHRWERK" },
     { "gas", "q", { "Gaskanal", "Throttle channel" } },
-    { "swTank", "q", { "Tank voll bei", "Tank full at" } },                         -- 0.12.0 nur ohne Kraftstoff der ECU
     -- 0.7.1: Gas Reverse (Vollgas = Knüppel hinten): Gas % = 100 − Gas % des Kanals (Werk aus)
     { "gasInv", "b", { "Gas umkehren", "Reverse throttle" }, false },
   } },
@@ -189,6 +185,14 @@ function M.eigen(v)
   return v
 end
 
+-- Platzhalter (0.12.1): Plätze aus 0.12.0, die nicht mehr im Menü stehen. Sie bleiben in M.folge und im Speicher
+-- (Quelle Nr. 25 «swTank», Datei-Zeile «spritF»), werden gelesen und unverändert geschrieben, aber nirgends benutzt.
+-- So verschiebt sich beim Update von 0.11.0/0.12.0 nichts, und FORMAT 3 bleibt gültig.
+M.platz = {
+  { "swTank", "q", { "", "" } },
+  { "spritF", "z", { "", "" }, 0, 0, 10000, 1, "", 5 },
+}
+
 -- Reihenfolge im Speicher. Ethos speichert Quellen nach Reihenfolge, nicht nach Namen:
 -- neue Einstellungen kommen immer ANS ENDE dieser Liste, nie dazwischen. Jede Einstellung aus M.gruppen steht hier.
 M.folge = {
@@ -210,7 +214,7 @@ M.folge = {
 -- Kommt eine Quelle dazu: ans Ende von M.folge, FORMAT um eins erhöhen und hier eine Zeile anfügen. Alte Formate
 -- bleiben stehen, damit ein Update die Zuweisungen behält (Lehre Motoren ECU 1.2.0, 19.11.2026).
 -- FORMAT 2 (0.5.0): nach den Quellen folgt die im Menü gewählte Studio-Datei (Pfad, "" = automatisch).
--- FORMAT 3 (0.12.0): drei Quellen mehr (RSSI 2, Empfängerakku 2, Tank voll).
+-- FORMAT 3 (0.12.0): drei Quellen mehr (RSSI 2, Empfängerakku 2, Tank voll; Tank voll ab 0.12.1 nur Platzhalter).
 M.FORMAT = 3
 M.FORMATE = { [1] = 22, [2] = 22, [3] = 25 }
 -- Format der Datei daten/<Modell>.txt: 2 ab 0.1.1 (0.1.0 schrieb keine Nummer)
@@ -224,6 +228,7 @@ local function index()
     for _, g in ipairs(M.gruppen) do
       for _, f in ipairs(g[2]) do INDEX[f[1]] = f end
     end
+    for _, f in ipairs(M.platz) do INDEX[f[1]] = f end
   end
   return INDEX
 end
@@ -267,6 +272,9 @@ function M.standard()
     for _, f in ipairs(g[2]) do
       if f[2] ~= "q" then c[f[1]] = f[4] end
     end
+  end
+  for _, f in ipairs(M.platz) do
+    if f[2] ~= "q" then c[f[1]] = f[4] end
   end
   return c
 end
@@ -385,6 +393,10 @@ function M.lies(w)
         ix[f[1]] = f
         if f[2] ~= "q" then c[f[1]] = f[4] end
       end
+    end
+    for _, f in ipairs(M.platz) do
+      ix[f[1]] = f
+      if f[2] ~= "q" then c[f[1]] = f[4] end
     end
     INDEX = ix
   else

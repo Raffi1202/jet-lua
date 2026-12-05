@@ -156,8 +156,8 @@ local function ausgangsdatei()             -- vor jedem Fall neu: jeder Fall sta
 end
 
 -- Zustand: 4 Turbinen JetCat, Alarm (EGT hoch, Kraftstoff tief), laufender Lauf
--- 0.12.1: feste Zusatzfälle (nur 800x480 dunkel): «pumpe» = ohne ml/%/Fluss, Kraftstoff aus der Pumpe mit «Tank voll»;
--- «ml» = ml ohne Fluss (Fluss aus der ml-Änderung). Beide mit zweitem Empfänger im Alarm (RSSI 2 = 30, RX-Akku 2 = 4,1 V).
+-- 0.12.1: fester Zusatzfall (nur 800x480 dunkel): «ml» = ml ohne Fluss (Fluss aus der ml-Änderung), mit zweitem
+-- Empfänger im Alarm (RSSI 2 = 30, RX-Akku 2 = 4,1 V).
 local function zustand(seite, art)
   local z = { modell = "TEST", erkannt = 1, seite = seite, lief = true,
     v = { rpm = 98400, soll = 98500, egt = 768, ecu = 6.1, pumpe = 0.92, status = 13, ml = 240, proz = 8, fluss = 290,
@@ -167,11 +167,7 @@ local function zustand(seite, art)
   if art then
     z.erkannt, z.turb = 4, nil
     z.v.rssi2, z.v.rx2, z.v.fluss, z.v.status = 30, 4.1, nil, 20
-    if art == "pumpe" then
-      z.v.ml, z.v.proz = nil, nil
-      z.cfg = { swTank = { value = function() return 1024 end }, spritF = 1000 }
-    end
-    z.cfg = z.cfg or {}
+    z.cfg = {}
     z.cfg.tank, z.cfg.rx2W, z.cfg.rx2A = 3000, 700, 650   -- die Studio-Datei stellt RX-Akku 2 sonst auf Werk (aus)
   end
   return z
@@ -230,7 +226,6 @@ local function fall(g, dunkel, seite, art)
   local nR = messe(R.read, w)
   if nR > maxRead then maxRead = nR end
   if art then w.cfg.ml, w.cfg.proz, w.cfg.fluss = nil, nil, nil end   -- Zusatzfälle: ohne Kraftstoff-/Flussquelle
-  if art == "pumpe" then w.dauer.spritRest = 2500 end                 -- gesicherter Rest (sonst «Tank voll schalten»)
   -- Schalter-Pillen der Kopfleiste brauchen eine Quelle (die Datei kennt keine): Ersatzquelle mit Wert
   local sq = { value = function() return 1024 end }
   w.cfg.sw1, w.cfg.sw2 = w.cfg.sw1 or sq, w.cfg.sw2 or sq
@@ -268,11 +263,8 @@ local function fall(g, dunkel, seite, art)
     local nS = messe(R.write, w)
     maxWrite = nS
   end
-  if art == "pumpe" and not (w.v.proz and w.v.prozVon == 3 and w.v.fluss and w.st.rssi2 == 2 and w.st.rx2 == 2) then
-    print_("FEHLER  Fall pumpe: Pumpenrechnung oder Alarme RSSI 2/RX-Akku 2 laufen nicht") fehler = fehler + 1
-  end
-  if art == "ml" and not (w.v.prozVon ~= 3 and w.st.rssi2 == 2 and w.st.rx2 == 2) then
-    print_("FEHLER  Fall ml: Alarme RSSI 2/RX-Akku 2 laufen nicht oder Pumpenrechnung trotz ml") fehler = fehler + 1
+  if art == "ml" and not (w.v.proz and w.st.rssi2 == 2 and w.st.rx2 == 2) then
+    print_("FEHLER  Fall ml: Kraftstoff oder Alarme RSSI 2/RX-Akku 2 laufen nicht") fehler = fehler + 1
   end
   widgetFehler(name, w)
   return w
@@ -290,7 +282,7 @@ for kf, kopf in ipairs(KOPF_FAELLE) do
 end
 
 KOPF = KOPF_FAELLE[1]
-for _, art in ipairs({ "pumpe", "ml" }) do
+for _, art in ipairs({ "ml" }) do
   for _, s in ipairs(SEITEN) do fall(GROESSEN[1], true, s, art) end
 end
 

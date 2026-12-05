@@ -19,8 +19,8 @@ local TEXT = {
   verbr = { "%s ml verbr.", "%s ml used" }, seit = { "seit %s", "since %s" }, code = { "Code %s", "Code %s" },
   turbineAus = { "Turbine aus %s", "Turbine off %s" }, absch = { "Abschaltung %s", "Shutdown %s" },
   laeufe = { "%s Läufe", "%s runs" }, lauf1 = { "1 Lauf", "1 run" },
-  tankEinst = { "Tankgrösse einstellen", "Set tank size" }, tankVollS = { "Tank voll schalten", "Switch tank full" },
-  tankVoll = { "Tank voll", "Tank full" }, ausMl = { "aus ml", "from ml" },
+  tankEinst = { "Tankgrösse einstellen", "Set tank size" },
+  ausMl = { "aus ml", "from ml" },
   hersteller = { "JetCat", "Xicoy", "SportECU", "VSpeak", "von Hand" },
   herstellerEn = { "JetCat", "Xicoy", "SportECU", "VSpeak", "manual" },
   -- Seite 2 (Turbinen)

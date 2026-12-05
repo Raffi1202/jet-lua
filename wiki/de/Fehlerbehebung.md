@@ -11,8 +11,6 @@
 | Menü: Erkannt «noch nichts» | Keine Turbinen-Sensoren zugewiesen | Kapitel 4: Hersteller wählen, Suchen. Bei JetCat, Xicoy und SportECU erkennt Jet den Hersteller, sobald Telemetrie der Turbine kommt. |
 | STATUS zeigt «Code 27» o. ä. | Hersteller oder ECU am VSpeak nicht gewählt, oder ein Code, den Jet nicht kennt | Menü › Hersteller kontrollieren. Bleibt es bei «Code n»: Code und Anzeige der ECU notieren und melden. |
 | Orange «Tankgrösse einstellen» unter KRAFTSTOFF | Die ECU liefert nur ml, Tankgrösse ist 0 | Menü › Turbine › Tankgrösse einstellen. |
-| Orange «Tank voll schalten» unter KRAFTSTOFF | Kraftstoff aus der Pumpe, noch kein Rest gespeichert | Tank füllen, Turbine aus, Schalter «Tank voll bei» kurz schalten. |
-| Orange «?» hinter den ml unter KRAFTSTOFF | Kraftstoff aus der Pumpe, Telemetrie-Lücke über 30 s bei laufender Pumpe: Rest unsicher | Nach der Landung nachtanken und «Tank voll» schalten. |
 | Kraftstoff % steigt statt fällt | «Kraftstoff ml ist» passt nicht zur ECU | Menü › Hersteller › «Kraftstoff ml ist» umstellen. |
 | Drehzahl 10- oder 100-mal zu klein | Die ECU sendet die Drehzahl geteilt | Menü › Hersteller › «Drehzahl mal» auf 10 oder 100. |
 | Rot ABSCHALTUNG, obwohl du selbst abgestellt hast | «Turbine aus bei» ist nicht dein Schalter | Menü › Schalter › «Turbine aus bei» die Stellung wählen. |

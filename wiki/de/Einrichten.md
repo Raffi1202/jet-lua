@@ -76,27 +76,15 @@ Xicoy: Fluss und Speed fehlen (Strich), ein Feld zeigt GAS
 
 Kingtech am VSpeak: Pumpe als Leistung «PW»
 
-### Kraftstoff aus der Pumpe, Fluss und zweiter Empfänger
-
-**Kraftstoff aus der Pumpe.** Sendet die ECU keinen Kraftstoff (Kingtech ohne Fuel-Sensor, Swiwin, SportECU ohne Kraftstoffwert, Hersteller «von Hand»), rechnet Jet den Verbrauch aus der Pumpe: Pumpe × Faktor in ml/min. Ab Werk ist das aus. **Einschalten:** Faktor setzen und «Tank voll bei» zuweisen. Das gilt nur, wenn unter Sensoren weder «Kraftstoff ml» noch «Kraftstoff %» zugewiesen ist und die ECU keinen Kraftstoff liefert (JetCat und Xicoy liefern ihn immer). Der gerechnete Wert erscheint 10 s nach dem ersten Empfang der Telemetrie (einmal je Sitzung, Lücken sperren nicht erneut); kam in dieser Sitzung einmal ein Kraftstoffwert der ECU, bleibt die Rechnung bis zum Modellwechsel aus. Sobald die ECU Kraftstoff sendet, gilt deren Wert.
-
-- Unter **Turbine** die **Tankgrösse** setzen. Ohne Tankgrösse rechnet Jet nicht.
-- Unter **Schalter** bei **Tank voll bei** eine Schalterstellung wählen. Nach dem Tanken kurz in diese Stellung schalten: Jet setzt den Kraftstoff auf die Tankgrösse.
-- «Tank voll» wirkt nur, wenn die Turbine steht; danach steht kurz «Tank voll» in der Meldezeile. Ist noch kein Rest gespeichert, zeigt Jet einen Strich und «Tank voll schalten».
-- Bei Telemetrie-Lücken rechnet Jet mit dem letzten Pumpenwert weiter, ohne Zeitgrenze. Steht die Turbine in Wirklichkeit, zeigt Jet so eher zu wenig als zu viel Rest. Dauert eine Lücke bei laufender Pumpe länger als 30 s, steht hinter den ml ein orangefarbenes «?» und FLUSS zeigt einen Strich: Der Rest ist unsicher, bis wieder «Tank voll» geschaltet wird. Anzeige, Ansagen und Alarme laufen weiter.
-- Der Rest bleibt beim Ausschalten und beim Modellwechsel erhalten (er steht in der Datei des Modells).
-- **Faktor einmessen** (Turbine › **Kraftstoff-Faktor Pumpe**, ab Werk 0 = aus): Tank voll machen, «Tank voll» schalten, einen Lauf machen, danach nachtanken und die nachgefüllte Menge messen. Neuer Faktor = alter Faktor × nachgefüllte ml ÷ verbrauchte ml laut Jet («ml verbr.» unter FLUSS oder Spalte ml der Laufliste). Die Pumpeneinheit ist der Wert des Pumpensensors, wie die ECU ihn sendet (z. B. Volt; bei Kingtech zeigt Jet ihn als «PW», 2,57 V = 257 PW).
-- Prozent, Anzeige, Kraftstoff-Ansagen und die Grenzwerte Kraftstoff gelten dann wie mit einer ECU, die Kraftstoff sendet.
+### Fluss und zweiter Empfänger
 
 **Kingtech am VSpeak ohne Fuel-Sensor:** Jet erkennt die ECU dann als SportECU (beide senden Status 0x0410 und Akku 0x0900). Stelle unter **Hersteller** von Hand **VSpeak-Converter** und bei **ECU am VSpeak** **Kingtech** ein, damit Statustexte und Pumpe stimmen.
 
-**Fluss.** Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine. Mit Kraftstoff aus der Pumpe ist der Fluss Pumpe × Faktor. Steht die Turbine, zeigt das Feld einen Strich.
+**Fluss.** Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine. Steht die Turbine, zeigt das Feld einen Strich.
 
 **Zweiter Empfänger.** Unter Sensoren gibt es **RSSI 2** und **Empfängerakku 2**, unter Felder die Inhalte **Empfang 2** und **Empfängerakku 2**. Die Grenzwerte (RSSI 2 ab Werk 45 / 40 dB, RX-Akku 2 ab Werk aus) und «Alarm auch bei Turbine aus» funktionieren wie beim ersten Empfänger; angesagt wird «Empfang» bzw. «Empfängerakku».
 
 ![Fluss und Empfang 2](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2023b%20Fluss%20und%20Empfang%202.png)
-
-![Menü Turbine: Tankgrösse und Kraftstoff-Faktor Pumpe](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2002d%20Menue%20Pumpe.png)
 
 ## 8. Alle Einstellungen
 
@@ -113,7 +101,6 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Hersteller | Drehzahl mal | 1 | 1, 10 oder 100. Für ECUs, die die Drehzahl geteilt senden; Beispiel: Ethos zeigt 9840, die ECU 98 400 → 10. |
 | Hersteller | SportECU: Hornet-Texte | aus | Ein: Statuscodes der SportECU als Hornet-Texte statt «Code n». |
 | Turbine | Tankgrösse | 0 ml | 0 bis 50 000 ml in 50er-Schritten. Für Kraftstoff % aus ml. 0 = nicht gesetzt. |
-| Turbine | Kraftstoff-Faktor Pumpe | 0 (aus) | 0 bis 1000,0 ml/min je Pumpeneinheit. Rechnet nur mit Faktor > 0, zugewiesenem «Tank voll bei» und ohne Kraftstoff von der ECU (siehe oben). |
 | Turbine | ECU-Akkuart | LiPo | LiPo, LiFe, Li-Ion, NiMH. Bestimmt den Bogen leer–voll und die Werkwerte der Grenzen. |
 | Turbine | ECU-Akku Zellen | 2 S | 1 bis 6 Zellen. |
 | Turbine | Leerlauf ab | 10000 U/min | 500 bis 200 000 U/min. Ohne Statussensor: ab hier gilt die Turbine als «läuft», darunter 2 s = Flammabriss. |
@@ -134,7 +121,6 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Schalter | Schalter 1 / Schalter 2 | leer | Eigene Schalter als Pille in der Statusleiste: eingeschaltet gefüllt, ausgeschaltet grau umrandet. |
 | Schalter | Schalter 1 Name / Schalter 2 Name | STABI / FAHRWERK | Höchstens 12 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich. |
 | Schalter | Gaskanal | leer | Kanal des Gases, für das Feld «Gas %», wenn kein Gas-Sensor zugewiesen ist. |
-| Schalter | Tank voll bei | leer | Schalterstellung, die den Kraftstoff aus der Pumpe auf die Tankgrösse setzt. |
 | Schalter | Gas umkehren | aus | Für «Gas Reverse» (Vollgas = Knüppel hinten): Jet zeigt 100 % − Kanal. Nur für den Gaskanal; «Gas %» von der ECU bleibt, wie die ECU es meldet. Ab 0.7.1. |
 | Ansagen | Alarme ansagen | ein | Aus: bei Alarm nur Ton und Anzeige. |
 | Ansagen | Warnung auch ansagen | aus | Ein: auch die orange Warnung wird angesagt. |

@@ -29,9 +29,6 @@ Deutsch und Englisch.
   vier Tachos und acht Feldern.
 - **Kraftstoff:** % von der ECU oder aus ml und Tankgrösse (Rest oder verbraucht). Ansagen bei 75, 50, 30, 10 und 5 %,
   «Kraftstoff Reserve» unter 20 %.
-- **Kraftstoff aus der Pumpe (neu in 0.12.0):** Sendet die ECU keinen Kraftstoff (z. B. Kingtech ohne Fuel-Sensor,
-  Swiwin, SportECU ohne Kraftstoffwert), rechnet Jet den Verbrauch aus der Pumpe × Faktor. Einschalten mit Faktor und Schalter «Tank voll»; er
-  setzt auf die Tankgrösse zurück; der Rest bleibt auch nach dem Ausschalten erhalten.
 - **Fluss (neu in 0.12.0):** Sendet die ECU keinen Fluss, rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml.
 - **Zweiter Empfänger (neu in 0.12.0):** RSSI 2 und Empfängerakku 2 als Quellen und Felder, mit Grenzwerten.
 - **Abschaltung ohne SF↑ oder mit Fehlercode der ECU:** «Turbine aus» mit Grund («Flammabriss», «Kraftstoff leer», «Akku tief» …).

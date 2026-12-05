@@ -676,19 +676,6 @@
       "einheit": "ml"
     },
     {
-      "s": "sprit_f",
-      "art": "z",
-      "name": {
-        "de": "Kraftstoff-Faktor Pumpe",
-        "en": "Fuel factor pump"
-      },
-      "werk": 0,
-      "min": 0,
-      "max": 10000,
-      "stellen": 1,
-      "einheit": "ml/min"
-    },
-    {
       "s": "ecu_art",
       "art": "w",
       "name": {
