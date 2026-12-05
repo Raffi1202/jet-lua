@@ -27,7 +27,7 @@ runs. Display, menu and voice are in German and English.
   stops without the turbine-off switch or with an ECU error code.
 - **Alarm also with turbine off** (new in 0.4.0): per value, on by default. ECU error codes and shutdown reasons always come.
 - **Fuel from the pump** (new in 0.12.0): if the ECU sends no fuel value (e.g. Kingtech without fuel sensor, Swiwin,
-  SportECU without fuel value), Jet calculates the fuel used from pump × factor. The switch «Tank full» resets it to the
+  SportECU without fuel value), Jet calculates the fuel used from pump × factor. Switch it on with the factor and the switch «Tank full»; it resets the fuel to the
   tank size; the remaining fuel is kept after switching off.
 - **Fuel flow** (new in 0.12.0): if the ECU sends no flow, Jet calculates ml/min from the change of fuel ml.
 - **Second receiver** (new in 0.12.0): RSSI 2 and receiver battery 2 as sources and fields, with limits.
@@ -39,7 +39,7 @@ runs. Display, menu and voice are in German and English.
 
 ## Quick start
 
-1. Download `Jet-0.12.0.zip` from the latest [release](https://github.com/Raffi1202/jet-lua/releases).
+1. Download `Jet-0.12.1.zip` from the latest [release](https://github.com/Raffi1202/jet-lua/releases).
 2. Connect the radio via USB, choose **Ethos Suite** on the radio and open the **FrSky Suite** on the computer.
 3. Suite › **Lua library** › **Install from local ZIP** › choose the ZIP. Restart the radio.
 4. Model › Screens › **+** › layout **Full screen** (or with bars) › tap the box › widget **Jet**.

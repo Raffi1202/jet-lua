@@ -10,8 +10,8 @@
 -- ausgegeben: die eingebaute Seite von Jet liegt schon ohne Studio-Datei darüber (wie Elektro 0.4.0, rund 8800 hier,
 -- läuft am X18RS seit 0.1.x ohne Abbruch). Fehler nur, wenn Format 2 das paint um mehr als die Referenz verteuert
 -- (Vergleich mit derselben Datei als Format 1, Grenze 3600 Befehle; 0.5.6 vorübergehend 5000 wegen der Symbole, seit
--- 0.6.0 ohne Symbole wieder 3600. Begründung für 0.5.6: Sendertest
--- X18RS 0.5.3–0.5.5 mit ~14 500 je paint ohne «Max instructions»; die Spitze entsteht nur beim Laden der Symbole
+-- 0.6.0 ohne Symbole wieder 3600. Begründung für 0.5.6: am Sender
+-- liefen 0.5.3–0.5.5 mit ~14 500 je paint ohne «Max instructions»; die Spitze entsteht nur beim Laden der Symbole
 -- (Platzköpfe werden bis zum Ende des Ladens je paint neu gewählt), der Dauerbetrieb danach liegt tiefer, siehe MESSUNG).
 local quelle = arg[0]:gsub("test/format2%-test%.lua$", "") .. "src/jet"
 local testOrdner = arg[1] or os.getenv("JET_FORMAT2_TESTDATEIEN")
@@ -265,7 +265,7 @@ for _, fm in ipairs({ 1, 2 }) do
   end
 end
 
--- Testdatei für den Sendertest (test/studio/format2.jet.lua): lädt ohne Fehler, Symbole da, Befehle unter der Grenze
+-- Testdatei für den Sender (test/studio/format2.jet.lua): lädt ohne Fehler, Symbole da, Befehle unter der Grenze
 do
   local a = io_open(quelle:gsub("src/jet$", "") .. "test/studio/format2.jet.lua", "rb")
   if a then

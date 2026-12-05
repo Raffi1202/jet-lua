@@ -78,12 +78,12 @@ Kingtech am VSpeak: Pumpe als Leistung «PW»
 
 ### Kraftstoff aus der Pumpe, Fluss und zweiter Empfänger
 
-**Kraftstoff aus der Pumpe.** Sendet die ECU keinen Kraftstoff (Kingtech ohne Fuel-Sensor, Swiwin, SportECU ohne Kraftstoffwert, Hersteller «von Hand»), rechnet Jet den Verbrauch aus der Pumpe: Pumpe × Faktor in ml/min. Das gilt nur, wenn unter Sensoren weder «Kraftstoff ml» noch «Kraftstoff %» zugewiesen ist und die ECU keinen Kraftstoff liefert. Sobald die ECU Kraftstoff sendet, gilt deren Wert.
+**Kraftstoff aus der Pumpe.** Sendet die ECU keinen Kraftstoff (Kingtech ohne Fuel-Sensor, Swiwin, SportECU ohne Kraftstoffwert, Hersteller «von Hand»), rechnet Jet den Verbrauch aus der Pumpe: Pumpe × Faktor in ml/min. Ab Werk ist das aus. **Einschalten:** Faktor setzen und «Tank voll bei» zuweisen. Das gilt nur, wenn unter Sensoren weder «Kraftstoff ml» noch «Kraftstoff %» zugewiesen ist und die ECU keinen Kraftstoff liefert (JetCat und Xicoy liefern ihn immer). Der gerechnete Wert erscheint, wenn die Telemetrie 10 s lang ohne Kraftstoffwert der ECU lief; kam in dieser Sitzung einmal ein Kraftstoffwert der ECU, bleibt die Rechnung bis zum Modellwechsel aus. Sobald die ECU Kraftstoff sendet, gilt deren Wert.
 
 - Unter **Turbine** die **Tankgrösse** setzen. Ohne Tankgrösse rechnet Jet nicht.
 - Unter **Schalter** bei **Tank voll bei** eine Schalterstellung wählen. Nach dem Tanken kurz in diese Stellung schalten: Jet setzt den Kraftstoff auf die Tankgrösse.
 - Der Rest bleibt beim Ausschalten und beim Modellwechsel erhalten (er steht in der Datei des Modells).
-- **Faktor einmessen** (Turbine › **Kraftstoff-Faktor Pumpe**, ab Werk 100,0 ml/min je Pumpeneinheit, 0 = aus): Tank voll machen, «Tank voll» schalten, einen Lauf machen, danach nachtanken und die nachgefüllte Menge messen. Neuer Faktor = alter Faktor × nachgefüllte ml ÷ verbrauchte ml laut Jet (Feld «Kraftstoff ml» bzw. Laufliste). Die Pumpeneinheit ist der Wert des Pumpensensors (Volt; bei Kingtech zeigt Jet ihn als «PW», 2,57 V = 257 PW).
+- **Faktor einmessen** (Turbine › **Kraftstoff-Faktor Pumpe**, ab Werk 0 = aus): Tank voll machen, «Tank voll» schalten, einen Lauf machen, danach nachtanken und die nachgefüllte Menge messen. Neuer Faktor = alter Faktor × nachgefüllte ml ÷ verbrauchte ml laut Jet («ml verbr.» unter FLUSS oder Spalte ml der Laufliste). Die Pumpeneinheit ist der Wert des Pumpensensors (Volt; bei Kingtech zeigt Jet ihn als «PW», 2,57 V = 257 PW).
 - Prozent, Anzeige, Kraftstoff-Ansagen und die Grenzwerte Kraftstoff gelten dann wie mit einer ECU, die Kraftstoff sendet.
 
 **Kingtech am VSpeak ohne Fuel-Sensor:** Jet erkennt die ECU dann als SportECU (beide senden Status 0x0410 und Akku 0x0900). Stelle unter **Hersteller** von Hand **VSpeak-Converter** und bei **ECU am VSpeak** **Kingtech** ein, damit Statustexte und Pumpe stimmen.
@@ -94,7 +94,7 @@ Kingtech am VSpeak: Pumpe als Leistung «PW»
 
 ![Fluss und Empfang 2](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2023b%20Fluss%20und%20Empfang%202.png)
 
-![Menü Kraftstoff aus der Pumpe](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2002d%20Menue%20Pumpe.png)
+![Menü Turbine: Tankgrösse und Kraftstoff-Faktor Pumpe](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2002d%20Menue%20Pumpe.png)
 
 ## 8. Alle Einstellungen
 
@@ -111,7 +111,7 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Hersteller | Drehzahl mal | 1 | 1, 10 oder 100. Für ECUs, die die Drehzahl geteilt senden; Beispiel: Ethos zeigt 9840, die ECU 98 400 → 10. |
 | Hersteller | SportECU: Hornet-Texte | aus | Ein: Statuscodes der SportECU als Hornet-Texte statt «Code n». |
 | Turbine | Tankgrösse | 0 ml | 0 bis 50 000 ml in 50er-Schritten. Für Kraftstoff % aus ml. 0 = nicht gesetzt. |
-| Turbine | Kraftstoff-Faktor Pumpe | 100,0 ml/min | 0 bis 1000,0 ml/min je Pumpeneinheit, 0 = aus. Nur ohne Kraftstoff von der ECU (siehe oben). |
+| Turbine | Kraftstoff-Faktor Pumpe | 0 (aus) | 0 bis 1000,0 ml/min je Pumpeneinheit. Rechnet nur mit Faktor > 0, zugewiesenem «Tank voll bei» und ohne Kraftstoff von der ECU (siehe oben). |
 | Turbine | ECU-Akkuart | LiPo | LiPo, LiFe, Li-Ion, NiMH. Bestimmt den Bogen leer–voll und die Werkwerte der Grenzen. |
 | Turbine | ECU-Akku Zellen | 2 S | 1 bis 6 Zellen. |
 | Turbine | Leerlauf ab | 10000 U/min | 500 bis 200 000 U/min. Ohne Statussensor: ab hier gilt die Turbine als «läuft», darunter 2 s = Flammabriss. |

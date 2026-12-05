@@ -1,5 +1,5 @@
 -- Sensorkennung für Ethos-Luas: AppID-Bereich und Teilwert -> Bedeutung.
--- Quelle: Sensorscan Ethos 26.2 (alle 65 536 AppIDs, alle 28 Physical IDs) und Gegenprobe am echten Sender (X18RS, 20.11.2026).
+-- Quelle: Sensorscan Ethos 26.2 (alle 65 536 AppIDs, alle 28 Physical IDs) und Gegenprobe am echten Sender.
 -- Erzeugt aus «Ethos 26.2 Sensornamen je AppID.md», nicht von Hand ändern. Wird nur während der Sensorsuche geladen.
 -- Eintrag: {von, bis, teilwert (nil = ohne Teilwert), schluessel}. D-Hub-IDs (unter 0x0100) haben die Schlüssel «d_…».
 return {

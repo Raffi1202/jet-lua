@@ -156,12 +156,25 @@ local function ausgangsdatei()             -- vor jedem Fall neu: jeder Fall sta
 end
 
 -- Zustand: 4 Turbinen JetCat, Alarm (EGT hoch, Kraftstoff tief), laufender Lauf
-local function zustand(seite)
-  return { modell = "TEST", erkannt = 1, seite = seite, lief = true,
+-- 0.12.1: feste Zusatzfälle (nur 800x480 dunkel): «pumpe» = ohne ml/%/Fluss, Kraftstoff aus der Pumpe mit «Tank voll»;
+-- «ml» = ml ohne Fluss (Fluss aus der ml-Änderung). Beide mit zweitem Empfänger im Alarm (RSSI 2 = 30, RX-Akku 2 = 4,1 V).
+local function zustand(seite, art)
+  local z = { modell = "TEST", erkannt = 1, seite = seite, lief = true,
     v = { rpm = 98400, soll = 98500, egt = 768, ecu = 6.1, pumpe = 0.92, status = 13, ml = 240, proz = 8, fluss = 290,
       schub = 118, hoehe = 84, speed = 212, rssi = 30, rx = 4.1, aus = false, vfr = 97, sw1 = true, sw2 = false },
     akt = { 121, 252, 1080, 655, 121000, 64, 131, 268, 7.8, ml0 = 3000 },
     turb = { { 97900, 728, 61, 7.8, 13, 900 }, { 98100, 605, 63, 8.0, 13, 950 }, { 98600, 618, 62, 7.9, 13, 980 } } }
+  if art then
+    z.erkannt, z.turb = 4, nil
+    z.v.rssi2, z.v.rx2, z.v.fluss, z.v.status = 30, 4.1, nil, 20
+    if art == "pumpe" then
+      z.v.ml, z.v.proz = nil, nil
+      z.cfg = { swTank = { value = function() return 1024 end }, spritF = 1000 }
+    end
+    z.cfg = z.cfg or {}
+    z.cfg.tank, z.cfg.rx2W, z.cfg.rx2A = 3000, 700, 650   -- die Studio-Datei stellt RX-Akku 2 sonst auf Werk (aus)
+  end
+  return z
 end
 
 -- Messen: nur Befehle aus Dateien im Ordner jet/
@@ -202,20 +215,21 @@ local EREIGNISSE = { { EVT_KEY, KEY_ROTARY_RIGHT }, { EVT_KEY, KEY_ROTARY_LEFT }
 
 local maxRead, maxWrite, maxConf, maxWake, maxPaint, maxEvt = 0, 0, 0, 0, 0, 0
 local studioGeladen = false
-local function fall(g, dunkel, seite)
+local function fall(g, dunkel, seite, art)
   W, H, DUNKEL = g[1], g[2], dunkel
   ausgangsdatei()
-  _G.LASTTEST = zustand(seite)
+  _G.LASTTEST = zustand(seite, art)
   _G.WIDGET = nil
   local M = assert(loadfile("main.lua"))()
   M.init()
   local R = assert(_G.WIDGET, "registerWidget nicht aufgerufen")
   local name = string.format("%dx%d%s %s Seite %d", g[1], g[2], g[3] and " kompakt" or "", dunkel and "dunkel" or "hell", seite)
-    .. (g[3] and "" or (" Kopf " .. KOPF[1]))
+    .. (g[3] and "" or (" Kopf " .. KOPF[1])) .. (art and (" Fall " .. art) or "")
   local w = R.create()
   assert(hakenDa, "Testhaken «" .. TESTZEILE .. "» fehlt in kern.lua")
   local nR = messe(R.read, w)
   if nR > maxRead then maxRead = nR end
+  if art then w.cfg.ml, w.cfg.proz, w.cfg.fluss = nil, nil, nil end   -- Zusatzfälle: ohne Kraftstoff-/Flussquelle
   -- Schalter-Pillen der Kopfleiste brauchen eine Quelle (die Datei kennt keine): Ersatzquelle mit Wert
   local sq = { value = function() return 1024 end }
   w.cfg.sw1, w.cfg.sw2 = w.cfg.sw1 or sq, w.cfg.sw2 or sq
@@ -253,6 +267,12 @@ local function fall(g, dunkel, seite)
     local nS = messe(R.write, w)
     maxWrite = nS
   end
+  if art == "pumpe" and not (w.v.proz and w.v.prozVon == 3 and w.v.fluss and w.st.rssi2 == 2 and w.st.rx2 == 2) then
+    print_("FEHLER  Fall pumpe: Pumpenrechnung oder Alarme RSSI 2/RX-Akku 2 laufen nicht") fehler = fehler + 1
+  end
+  if art == "ml" and not (w.v.prozVon ~= 3 and w.st.rssi2 == 2 and w.st.rx2 == 2) then
+    print_("FEHLER  Fall ml: Alarme RSSI 2/RX-Akku 2 laufen nicht oder Pumpenrechnung trotz ml") fehler = fehler + 1
+  end
   widgetFehler(name, w)
   return w
 end
@@ -266,6 +286,11 @@ for kf, kopf in ipairs(KOPF_FAELLE) do
       end
     end
   end
+end
+
+KOPF = KOPF_FAELLE[1]
+for _, art in ipairs({ "pumpe", "ml" }) do
+  for _, s in ipairs(SEITEN) do fall(GROESSEN[1], true, s, art) end
 end
 
 -- Rundlauf: Datei nach dem Speichern noch vollständig?

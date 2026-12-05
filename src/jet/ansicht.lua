@@ -138,7 +138,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i)
     local SY = w.sym
     if SY and q.roh then
       local zeitOderStatus = q.s == "laufzeit" or d == "status"
-      -- 0.5.2 (Sendertest 22.11.): keine grosse, fette Einheit im Kopf. «fett» gilt wie «Einheit am Wert» (klein);
+      -- 0.5.2: keine grosse, fette Einheit im Kopf. «fett» gilt wie «Einheit am Wert» (klein);
       -- steht die Einheit schon im Titel (z. B. «Kraftstoff %»), entfällt sie ganz.
       local r = {}
       for k2, v in pairs(q.roh) do r[k2] = v end

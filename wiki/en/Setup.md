@@ -78,12 +78,12 @@ Kingtech at VSpeak: pump as power «PW»
 
 ### Fuel from the pump, fuel flow and second receiver
 
-**Fuel from the pump.** If the ECU sends no fuel value (Kingtech without fuel sensor, Swiwin, SportECU without fuel value, manufacturer «manual»), Jet calculates the fuel used from the pump: pump × factor in ml/min. This applies only when neither «Fuel ml» nor «Fuel %» is assigned under Sensors and the ECU delivers no fuel. As soon as the ECU sends fuel, its value applies.
+**Fuel from the pump.** If the ECU sends no fuel value (Kingtech without fuel sensor, Swiwin, SportECU without fuel value, manufacturer «manual»), Jet calculates the fuel used from the pump: pump × factor in ml/min. It is off by default. **To switch it on:** set the factor and assign «Tank full at». It applies only when neither «Fuel ml» nor «Fuel %» is assigned under Sensors and the ECU delivers no fuel (JetCat and Xicoy always do). The calculated value appears after 10 s of telemetry without a fuel value from the ECU; once the ECU has sent a fuel value in this session, the calculation stays off until the model is changed. As soon as the ECU sends fuel, its value applies.
 
 - Set the **Tank size** under **Turbine**. Without a tank size Jet does not calculate.
 - Under **Switches**, choose a switch position at **Tank full at**. After refuelling, flip to this position briefly: Jet sets the fuel to the tank size.
 - The remaining fuel is kept when you switch off or change the model (it is stored in the model's file).
-- **Calibrate the factor** (Turbine › **Fuel factor pump**, default 100.0 ml/min per pump unit, 0 = off): fill the tank, flip «Tank full», do a run, then refill and measure the amount. New factor = old factor × refilled ml ÷ used ml shown by Jet (field «Fuel ml» or run list). The pump unit is the value of the pump sensor (volts; with Kingtech Jet shows it as «PW», 2.57 V = 257 PW).
+- **Calibrate the factor** (Turbine › **Fuel factor pump**, default 0 = off): fill the tank, flip «Tank full», do a run, then refill and measure the amount. New factor = old factor × refilled ml ÷ used ml shown by Jet («ml used» below FLOW or column ml of the run list). The pump unit is the value of the pump sensor (volts; with Kingtech Jet shows it as «PW», 2.57 V = 257 PW).
 - Fuel %, display, fuel announcements and the fuel limits then work as with an ECU that sends fuel.
 
 **Kingtech at the VSpeak without fuel sensor:** Jet then detects the ECU as SportECU (both send status 0x0410 and battery 0x0900). Set **Manufacturer** to **VSpeak converter** and **ECU at VSpeak** to **Kingtech** by hand, so status texts and pump are right.
@@ -94,7 +94,7 @@ Kingtech at VSpeak: pump as power «PW»
 
 ![Fuel flow and signal 2](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2023b%20Fluss%20und%20Empfang%202.png)
 
-![Menu fuel from the pump](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2002d%20Menue%20Pumpe.png)
+![Menu Turbine: tank size and fuel factor pump](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2002d%20Menue%20Pumpe.png)
 
 ## 8. All settings
 
@@ -111,7 +111,7 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 | Manufacturer | RPM times | 1 | 1, 10 or 100. For ECUs that send the RPM divided; example: Ethos shows 9840, the ECU 98,400 → 10. |
 | Manufacturer | SportECU: Hornet texts | off | On: SportECU status codes as Hornet texts instead of «Code n». |
 | Turbine | Tank size | 0 ml | 0 to 50,000 ml in steps of 50. For fuel % from ml. 0 = not set. |
-| Turbine | Fuel factor pump | 100.0 ml/min | 0 to 1000.0 ml/min per pump unit, 0 = off. Only without fuel from the ECU (see above). |
+| Turbine | Fuel factor pump | 0 (off) | 0 to 1000.0 ml/min per pump unit. Calculates only with factor > 0, «Tank full at» assigned and no fuel from the ECU (see above). |
 | Turbine | ECU battery type | LiPo | LiPo, LiFe, Li-Ion, NiMH. Sets the arc empty–full and the default limits. |
 | Turbine | ECU battery cells | 2 S | 1 to 6 cells. |
 | Turbine | Idle from | 10000 rpm | 500 to 200,000 rpm. Without a status sensor: from here the turbine counts as «running», 2 s below = flameout. |

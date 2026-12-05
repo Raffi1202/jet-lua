@@ -1,6 +1,6 @@
 {
   "lua": "jet",
-  "luaVersion": "0.12.0",
+  "luaVersion": "0.12.1",
   "formate": [
     1,
     2
@@ -682,7 +682,7 @@
         "de": "Kraftstoff-Faktor Pumpe",
         "en": "Fuel factor pump"
       },
-      "werk": 1000,
+      "werk": 0,
       "min": 0,
       "max": 10000,
       "stellen": 1,

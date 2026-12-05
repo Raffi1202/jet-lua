@@ -1,4 +1,4 @@
--- Jet: Sensorzuordnung auf dem Mac mit nachgebildeten Ethos-Sensoren, Lage wie beim Sendertest 20.11.2026:
+-- Jet: Sensorzuordnung auf dem Mac mit nachgebildeten Ethos-Sensoren, Lage wie an einem echten Sender:
 -- Testgeräte mit denselben AppIDs auf anderen Physical IDs (0x02, 0x04, 0x05, 0x06, 0x0E) und die Turbine auf 0x1B.
 -- Aufruf (im Projektordner): /opt/homebrew/opt/lua@5.4/bin/lua test/suche-test.lua src/jet
 local ordner = arg[1] or "src/jet"
@@ -88,7 +88,7 @@ pruef(c.ml == neu.ml and c.soll == neu.soll and c.pumpe == neu.pumpe, "2: ml, So
 pruef(c.proz == jc.proz, "2: Kraftstoff % von 0x1B erwartet")
 pruef(c.rssi == rssi, "2: Nicht-Turbinenfeld mit gültigem Sensor muss bleiben")
 
--- 2c. «Alle Sensoren löschen» + neu suchen, dann Neu zuordnen (Sendertest X18RS 20.11.2026): alte Verweise
+-- 2c. «Alle Sensoren löschen» + neu suchen, dann Neu zuordnen: alte Verweise
 -- (nicht mehr in der Liste, Wert 0) werden durch die neuen Sensoren ersetzt; eine Quelle ausserhalb der Telemetrie bleibt.
 local altRssi = sensor("RSSI", 0xF101, 0, 0x00, nil, 0)
 local altRx = sensor("RxBatt", 0xF104, 0, 0x00, UNIT_VOLT, 0)

@@ -23,7 +23,7 @@ local TURBINE = {
 }
 
 -- Rangfolge der Schlüssel je Feld. «kraftstoff» (0x0600) ist bei JetCat Rest %, beim VSpeak-Converter ml und bei
--- Betaflight/INAV verbrauchte mAh: entschieden wird nach den übrigen Sensoren (siehe unten).
+-- Flugsteuerungen (INAV u. a.) verbrauchte mAh: entschieden wird nach den übrigen Sensoren (siehe unten).
 local RANG = {
   rpm = { "xc_rpm", "rpm" }, soll = { "jc_soll" }, egt = { "xc_egt", "temp1" },
   ecu = { "akku_u", "xc_ecu", "adc3" }, pumpe = { "jc_pumpe", "xc_pumpe", "adc4" },
@@ -34,7 +34,7 @@ local RANG = {
   rssi = { "rssi", "rx_rssi1", "d_rssi" }, rx = { "rx_batt", "rx_batt1" },
 }
 -- Turbinenwerte: bei gleicher AppID auf mehreren Physical IDs gewinnt die Turbinen-ID 0x1B (JetCat Slave 1,
--- Xicoy, SportECU, VSpeak ab Werk; Sendertest 20.11.2026: Testgeräte auf 0x04/0x05/0x06 wurden sonst gewählt).
+-- Xicoy, SportECU, VSpeak ab Werk; Geräte auf 0x04/0x05/0x06 wurden sonst gewählt).
 local TURB = { rpm = true, soll = true, egt = true, ecu = true, pumpe = true, status = true, ml = true, proz = true,
   fluss = true, schub = true, welle = true, strom = true, gasQ = true }
 local PHYS_TURBINE = 0x1B
@@ -217,7 +217,7 @@ return function(w)
     J.neu = nil
     -- Zuerst jedes zugewiesene Feld neu an den Sensor der aktuellen Liste binden (gleiche AppID, Teilwert, Physical
     -- ID und Name). Nach «Alle Sensoren löschen» + neu suchen liefern alte Verweise am Sender 0 statt nichts
-    -- (Sendertest X18RS 20.11.2026: Empfang «0 dB», RX 0,0 V, Alarm). Ohne Gegenstück wird das Feld frei und neu zugewiesen.
+    -- (sonst Empfang «0 dB», RX 0,0 V, Alarm). Ohne Gegenstück wird das Feld frei und neu zugewiesen.
     local function kenn(id, teil, phys, name)
       return tostring(id) .. ":" .. tostring(teil) .. ":" .. tostring(phys) .. ":" .. tostring(name)
     end

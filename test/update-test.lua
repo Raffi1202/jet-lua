@@ -4,7 +4,8 @@
 -- schreiben (sicheres Speichern) und wieder lesen: gleich, keine .neu bleibt liegen. Rückweg: 0.11.0 liest die neue
 -- Datei ohne Verlust. Widget-Speicher (Ethos liest nach Reihenfolge): 0.11.0 schreibt FORMAT 2 mit 22 Quellen, der
 -- neue Code liest alle 22 und die Studio-Wahl; FORMAT 3 schreibt und liest 25 Quellen. Exit-Code 0 = gut, 1 = Fehler.
--- Aufruf aus dem Repo-Ordner: /opt/homebrew/opt/lua@5.4/bin/lua test/update-test.lua
+-- Aufruf aus dem Repo-Ordner: /opt/homebrew/opt/lua@5.4/bin/lua test/update-test.lua [Ausgangsstand]
+-- Ausgangsstand: 216aa40 (0.11.0, Werk) oder v0.12.0 (gleiches FORMAT 3, keine neuen Einstellungen).
 local quelle = arg[0]:gsub("test/update%-test%.lua$", "") .. "src/jet/felder.lua"
 local tmp = os.tmpname()
 os.remove(tmp)
@@ -17,7 +18,9 @@ os.rename = function(a, b) return os_rename(pfad(a), pfad(b)) end
 model = { path = function() return "models/update.bin" end, name = function() return "UPDATE" end }
 storage = nil
 
-local h = assert(io.popen("git show 216aa40:src/jet/felder.lua"))
+local BASIS = arg[1] or "216aa40"
+local VON12 = BASIS ~= "216aa40"
+local h = assert(io.popen("git show " .. BASIS .. ":src/jet/felder.lua"))
 local altText = h:read("a") h:close()
 assert(#altText > 1000, "0.11.0 felder.lua nicht lesbar (git show 216aa40)")
 local ALT = assert(load(altText, "@felder-0.11.0.lua"))()
@@ -86,10 +89,10 @@ for k, v in pairs(STD_NEU) do
     if n.cfg[k] == v then aufWerk = aufWerk + 1 end
   end
 end
-pruefe(nNeu == 7 and aufWerk == nNeu, nNeu .. " neue Einstellungen ohne Quellen (0.12.0), " .. aufWerk .. " davon auf Werk")
-pruefe(n.cfg.spritF == 1000 and n.cfg.rx2W == 0 and n.cfg.rx2A == 0 and n.cfg.rssi2W == 45 and n.cfg.rssi2A == 40
-  and n.cfg.rx2MA == true and n.cfg.rssi2MA == true, "Werk 0.12.0: Faktor 100,0, RX-Akku 2 aus, RSSI 2 45/40, Alarm auch bei aus")
-pruefe(NEU.FORMAT == ALT.FORMAT + 1 and NEU.FORMATE[ALT.FORMAT] == ALT.FORMATE[ALT.FORMAT] and #ALT.folge < #NEU.folge,
+pruefe(nNeu == (VON12 and 0 or 7) and aufWerk == nNeu, nNeu .. " neue Einstellungen ohne Quellen, " .. aufWerk .. " davon auf Werk")
+pruefe(VON12 or n.cfg.spritF == 0 and n.cfg.rx2W == 0 and n.cfg.rx2A == 0 and n.cfg.rssi2W == 45 and n.cfg.rssi2A == 40
+  and n.cfg.rx2MA == true and n.cfg.rssi2MA == true, "Werk 0.12.x: Faktor 0 (aus), RX-Akku 2 aus, RSSI 2 45/40, Alarm auch bei aus")
+pruefe(NEU.FORMAT == ALT.FORMAT + (VON12 and 0 or 1) and NEU.FORMATE[ALT.FORMAT] == ALT.FORMATE[ALT.FORMAT] and #ALT.folge <= #NEU.folge,
   "FORMAT " .. ALT.FORMAT .. " -> " .. NEU.FORMAT .. ", altes Format lesbar, Reihenfolge nur hinten verlängert")
 for i = 1, #ALT.folge do
   if ALT.folge[i] ~= NEU.folge[i] then pruefe(false, "Reihenfolge geändert an Stelle " .. i) break end
@@ -119,6 +122,8 @@ NEU.lies(rk)
 while rk.listeRoh do NEU.flugHappen(rk, 4) end
 pruefe(rk.cfg.spritF == 125 and rk.cfg.rx2W == 720 and rk.cfg.rx2A == 680 and rk.cfg.rssi2W == 50 and rk.cfg.rssi2A == 35
   and rk.cfg.rx2MA == false and rk.cfg.rssi2MA == false, "Einstellungen 0.12.0 nach Speichern und Lesen gleich")
+for _, k in ipairs({ "spritF", "rx2W", "rx2A", "rssi2W", "rssi2A", "rx2MA", "rssi2MA" }) do r.cfg[k] = a.cfg[k] end
+if VON12 then pruefe(NEU.schreibeDatei(r), "Werte wieder wie " .. BASIS .. " gespeichert") end
 -- Rückweg: 0.11.0 liest die Datei der neuen Fassung, alle alten Einstellungen und Läufe bleiben
 local zr = { name = "Jet" }
 ALT.lies(zr)
@@ -145,14 +150,15 @@ local function quelle(i) return { value = function() return i end, nr = i } end
 local ws = { name = "Jet", cfg = {}, studioWahl = "studio/x.lua" }
 for i, k in ipairs(ALT.quellen()) do ws.cfg[k] = quelle(i) end
 ALT.schreibe(ws)
-pruefe(#SP == 25 and SP[1] == 2, "0.11.0 schreibt FORMAT 2: " .. #SP .. " Einträge")
+local nAlt = #ALT.quellen()
+pruefe(#SP == nAlt + 3 and SP[1] == ALT.FORMAT, BASIS .. " schreibt FORMAT " .. ALT.FORMAT .. ": " .. #SP .. " Einträge")
 pos = 0
 local ns = { name = "Jet" }
 NEU.lies(ns)
 local gleichQ = 0
 for i, k in ipairs(ALT.quellen()) do if ns.cfg[k] and ns.cfg[k].nr == i then gleichQ = gleichQ + 1 end end
-pruefe(gleichQ == 22 and ns.studioWahl == "studio/x.lua", "neu liest FORMAT 2: " .. gleichQ .. " von 22 Quellen, Studio-Wahl gleich")
-pruefe(ns.cfg.rssi2 == nil and ns.cfg.rx2 == nil and ns.cfg.swTank == nil, "neue Quellen leer")
+pruefe(gleichQ == nAlt and ns.studioWahl == "studio/x.lua", "neu liest FORMAT " .. ALT.FORMAT .. ": " .. gleichQ .. " von " .. nAlt .. " Quellen, Studio-Wahl gleich")
+pruefe(VON12 or (ns.cfg.rssi2 == nil and ns.cfg.rx2 == nil and ns.cfg.swTank == nil), "neue Quellen leer")
 ns.cfg.rssi2, ns.cfg.rx2, ns.cfg.swTank = quelle(23), quelle(24), quelle(25)
 SP, pos = {}, 0
 NEU.schreibe(ns)

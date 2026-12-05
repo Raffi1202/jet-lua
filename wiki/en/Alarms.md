@@ -15,6 +15,8 @@ Every watched value has two limits: warning (orange) and alarm (red, frame, tone
 | ECU cell (limit per cell × ECU battery cells) | below 3.70 V (with 2 cells 7.4 V) | below 3.50 V (with 2 cells 7.0 V), «Warning! E C U battery low» and the voltage |
 | RX battery | off by default (0); e.g. 7.40 V for 2S LiPo | off by default (0); e.g. 7.00 V for 2S LiPo, «Warning! Receiver battery low» and the number |
 | RSSI (for dBm values: limit = dBm + 120, e.g. 40 = -80 dBm) | below 45 dB | below 40 dB, «Warning! Signal low» and the number |
+| RX battery 2 (second receiver) | off by default (0) | off by default (0); announced like RX battery |
+| RSSI 2 (second receiver) | below 45 dB | below 40 dB; announced like RSSI |
 | Altitude | above 110 m | above 120 m, «Altitude» and the number |
 | Speed | off | off; when set: «Speed» and the number |
 
@@ -32,7 +34,7 @@ A warning or alarm starts when the value has been beyond the limit for 1 second 
 
 ### Alarm also with turbine off
 
-By default all warnings and alarms also come when «Turbine off at» (default SF↑) is in the off position. In the menu group **Alarm also with turbine off** you can change this per value (EGT, fuel, ECU battery, receiver battery, RSSI, altitude, speed); **all** at the top switches all ticks at once. Without the tick this value stays silent while the switch is off: no tone, no announcement, no vibration, no message row. The value itself still turns orange or red. If you switch back on and the value is still beyond its limit, the alarm comes at once. ECU error codes and shutdown reasons (e.g. «Flameout») always come, they cannot be deselected.
+By default all warnings and alarms also come when «Turbine off at» (default SF↑) is in the off position. In the menu group **Alarm also with turbine off** you can change this per value (EGT, fuel, ECU battery, receiver battery, RSSI, altitude, speed, receiver battery 2, RSSI 2); **all** at the top switches all ticks at once. Without the tick this value stays silent while the switch is off: no tone, no announcement, no vibration, no message row. The value itself still turns orange or red. If you switch back on and the value is still beyond its limit, the alarm comes at once. ECU error codes and shutdown reasons (e.g. «Flameout») always come, they cannot be deselected.
 
 ### Contradicting sources
 

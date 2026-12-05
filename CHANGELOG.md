@@ -4,6 +4,12 @@ The version number is in `src/jet/main.lua` (`local VERSION`). It is the same in
 here. The top section appears as release note in the FrSky Suite. From 0.4.0 on the changelog is in English;
 **older entries in German**.
 
+## 0.12.1 (2026-12-05)
+
+- Fuel from the pump is off by default (factor 0) and only calculates when a factor is set and «Tank full at» is assigned. It never runs for JetCat and Xicoy, shows its value only after 10 s of telemetry without a fuel value, and stays off once fuel ml or fuel % has been received from the ECU (until the model is changed). So a late first frame or a telemetry gap no longer causes a wrong fuel display, announcement or alarm interruption.
+- Fuel flow from fuel ml: calculated from the time between two changes of the value (at least 2 s apart, implausible jumps ignored), so it stays steady when the ECU sends fuel in coarse steps (e.g. whole %). If the value does not change for a while, the field shows a dash instead of 0.
+- Documentation: alarms for RSSI 2 and receiver battery 2, switching on the fuel calculation, calibrating with «ml used» below FLOW.
+
 ## 0.12.0 (2026-12-05)
 
 - Fuel from the pump for ECUs without fuel telemetry (e.g. Kingtech without fuel sensor, Swiwin, SportECU without fuel value, manual): fuel used = pump value × factor. New setting Turbine › «Fuel factor pump» (ml/min per pump unit, default 100.0, 0 = off) to calibrate. Active only when no fuel ml or fuel % source is assigned and the ECU sends no fuel value; as soon as the ECU delivers fuel, its value applies.

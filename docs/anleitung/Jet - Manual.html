@@ -47,7 +47,7 @@
 <body>
 
 <h1>Jet</h1>
-<div class="unter">Display for turbines · Manual · Version 0.12.0 · 5 Dec 2026</div>
+<div class="unter">Display for turbines · Manual · Version 0.12.1 · 5 Dec 2026</div>
 
 <div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 12 Englisch.png" alt="Jet on the radio"></div>
 
@@ -70,7 +70,7 @@ a list of your runs. The pictures in this manual show the German display except 
   <li>The model's sensors already discovered (Model › Telemetry › Discover sensors).</li>
   <li>Your tank size in ml, the type and cell count of your ECU battery.</li>
   <li>A computer with FrSky Suite and a USB cable.</li>
-  <li>The file <code>Jet-0.12.0.zip</code>. It is inside <code>Jet-0.12.0-share.zip</code>. Unzip only the outer ZIP, not the inner one.</li>
+  <li>The file <code>Jet-0.12.1.zip</code>. It is inside <code>Jet-0.12.1-share.zip</code>. Unzip only the outer ZIP, not the inner one.</li>
 </ul>
 
 <h2>2. Install</h2>
@@ -79,7 +79,7 @@ a list of your runs. The pictures in this manual show the German display except 
   <li>The radio shows a choice. Select <b>Ethos Suite</b>.</li>
   <li>Open <b>FrSky Suite</b> on the computer. The radio appears at the top.</li>
   <li>Click <b>Lua library</b>, then <b>Install from local ZIP</b>.</li>
-  <li>Select <code>Jet-0.12.0.zip</code>. The Suite copies everything to the right place.</li>
+  <li>Select <code>Jet-0.12.1.zip</code>. The Suite copies everything to the right place.</li>
   <li>Unplug the cable and restart the radio.</li>
 </ol>
 <p class="klein">Without the Suite: connect the radio as «USB storage» and copy the folder <code>jet</code> from the ZIP into
@@ -182,16 +182,16 @@ You can change what each gauge and field shows in the menu (chapter 8, group Fie
 <p><b>Fuel:</b> If the ECU sends only ml, Jet calculates the % from the <b>Tank size</b>. Whether the ml are the remaining fuel or the used fuel
 is set by <b>Fuel ml is</b>; default «by manufacturer». If the tank size is 0 and there is no %, the gauge shows «Set tank size» in orange.</p>
 <h3>Fuel from the pump (from 0.12.0)</h3>
-<p>If the ECU sends no fuel value (Kingtech without fuel sensor, Swiwin, SportECU without fuel value, manufacturer «manual»), Jet calculates the fuel used from the pump: <b>pump × factor</b> in ml/min. This applies only when neither «Fuel ml» nor «Fuel %» is assigned under Sensors and the ECU delivers no fuel. As soon as the ECU sends fuel, its value applies.</p>
+<p>If the ECU sends no fuel value (Kingtech without fuel sensor, Swiwin, SportECU without fuel value, manufacturer «manual»), Jet calculates the fuel used from the pump: <b>pump × factor</b> in ml/min. It is off by default. <b>To switch it on:</b> set the factor and assign «Tank full at». It applies only when neither «Fuel ml» nor «Fuel %» is assigned under Sensors and the ECU delivers no fuel (JetCat and Xicoy always do). The calculated value appears after 10 s of telemetry without a fuel value from the ECU; once the ECU has sent a fuel value in this session, the calculation stays off until the model is changed. As soon as the ECU sends fuel, its value applies.</p>
 <ul>
   <li>Set the <b>Tank size</b> under <b>Turbine</b>. Without a tank size Jet does not calculate.</li>
   <li>Under <b>Switches</b>, choose a switch position at <b>Tank full at</b>. After refuelling, flip to this position briefly: Jet sets the fuel to the tank size.</li>
   <li>The remaining fuel is kept when you switch off or change the model (it is stored in the model's file).</li>
-  <li><b>Calibrate the factor</b> (Turbine › <b>Fuel factor pump</b>, default 100.0 ml/min per pump unit, 0 = off): fill the tank, flip «Tank full», do a run, refill and measure the amount. New factor = old factor × refilled ml ÷ used ml shown by Jet (field «Fuel ml» or run list). The pump unit is the value of the pump sensor (volts; with Kingtech Jet shows it as «PW», 2.57 V = 257 PW).</li>
+  <li><b>Calibrate the factor</b> (Turbine › <b>Fuel factor pump</b>, default 0 = off): fill the tank, flip «Tank full», do a run, refill and measure the amount. New factor = old factor × refilled ml ÷ used ml shown by Jet («ml used» below FLOW or column ml of the run list). The pump unit is the value of the pump sensor (volts; with Kingtech Jet shows it as «PW», 2.57 V = 257 PW).</li>
   <li>Fuel %, display, fuel announcements and the fuel limits then work as with an ECU that sends fuel.</li>
 </ul>
 <p><b>Kingtech at the VSpeak without fuel sensor:</b> Jet then detects the ECU as SportECU (both send status 0x0410 and battery 0x0900). Set <b>Manufacturer</b> to <b>VSpeak converter</b> and <b>ECU at VSpeak</b> to <b>Kingtech</b> by hand.</p>
-<div class="bild"><img src="../bilder-simulator/Jet - Sim 800x480 02d Menue Pumpe.png" alt="Menu fuel from the pump"><div class="t">Menu: fuel from the pump, tank full, second receiver</div></div>
+<div class="bild"><img src="../bilder-simulator/Jet - Sim 800x480 02d Menue Pumpe.png" alt="Menu fuel from the pump"><div class="t">Menu Turbine: tank size and fuel factor pump</div></div>
 <h3>Fuel flow and second receiver (from 0.12.0)</h3>
 <p><b>Fuel flow:</b> If the ECU sends no fuel flow (e.g. Kingtech at the VSpeak, which sends only «used ml»), Jet calculates ml/min from the change of fuel ml, smoothed and only while the turbine runs. With fuel from the pump the flow is pump × factor.</p>
 <p><b>Second receiver:</b> Under Sensors there are <b>RSSI 2</b> and <b>Receiver battery 2</b>, under Fields the contents <b>Signal 2</b> and <b>Receiver battery 2</b>. Limits (RSSI 2 default 45 / 40 dB, RX battery 2 default off) and «Alarm also with turbine off» as for the first receiver; the announcement is «Signal» or «Receiver battery».</p>
@@ -225,6 +225,8 @@ You set both in the menu group <b>Limits (0 = off)</b>; 0 switches a limit off. 
   <tr><td>ECU cell (limit per cell × ECU battery cells)</td><td>below 3.70 V (with 2 cells 7.4 V)</td><td>below 3.50 V (with 2 cells 7.0 V), «Warning! E C U battery low» and the voltage</td></tr>
   <tr><td>RX battery</td><td>off by default (0); e.g. 7.40 V for 2S LiPo</td><td>off by default (0); e.g. 7.00 V for 2S LiPo, «Warning! Receiver battery low» and the number</td></tr>
   <tr><td>RSSI (for dBm values: limit = dBm + 120, e.g. 40 = -80 dBm)</td><td>below 45 dB</td><td>below 40 dB, «Warning! Signal low» and the number</td></tr>
+  <tr><td>RX battery 2 (second receiver)</td><td>off by default (0)</td><td>off by default (0); announced like RX battery</td></tr>
+  <tr><td>RSSI 2 (second receiver)</td><td>below 45 dB</td><td>below 40 dB; announced like RSSI</td></tr>
   <tr><td>Altitude</td><td>above 110 m</td><td>above 120 m, «Altitude» and the number</td></tr>
   <tr><td>Speed</td><td>off</td><td>off; when set: «Speed» and the number</td></tr>
 </table>
@@ -241,7 +243,7 @@ There are always at least 3 seconds between two announcements. Without telemetry
 
 <h3>Alarm also with turbine off</h3>
 <p>By default all warnings and alarms also come when «Turbine off at» (default SF↑) is in the off position. In the menu group
-<b>Alarm also with turbine off</b> you can change this per value (EGT, fuel, ECU battery, receiver battery, RSSI, altitude, speed);
+<b>Alarm also with turbine off</b> you can change this per value (EGT, fuel, ECU battery, receiver battery, RSSI, altitude, speed, receiver battery 2, RSSI 2);
 <b>all</b> at the top switches all ticks at once. Without the tick this value stays silent while the switch is off: no tone, no
 announcement, no vibration, no message row. The value itself still turns orange or red. If you switch back on and the value
 is still beyond its limit, the alarm comes at once. ECU error codes and shutdown reasons (e.g. «Flameout») always come, they cannot be
@@ -333,7 +335,7 @@ number at «Run no. to delete») and <b>Delete whole list</b>, each with a confi
   <tr><td>RPM times</td><td>1</td><td>1, 10 or 100. For ECUs that send the RPM divided; example: Ethos shows 9840, the ECU 98,400 → 10.</td></tr>
   <tr><td>SportECU: Hornet texts</td><td>off</td><td>On: SportECU status codes as Hornet texts instead of «Code n».</td></tr>
   <tr><td rowspan="6">Turbine</td><td>Tank size</td><td>0 ml</td><td>0 to 50,000 ml in steps of 50. For fuel % from ml. 0 = not set.</td></tr>
-  <tr><td>Fuel factor pump</td><td>100.0 ml/min</td><td>0 to 1000.0 ml/min per pump unit, 0 = off. Only without fuel from the ECU (chapter 5).</td></tr>
+  <tr><td>Fuel factor pump</td><td>0 (off)</td><td>0 to 1000.0 ml/min per pump unit. Calculates only with factor &gt; 0, «Tank full at» assigned and no fuel from the ECU (chapter 5).</td></tr>
   <tr><td>ECU battery type</td><td>LiPo</td><td>LiPo, LiFe, Li-Ion, NiMH. Sets the arc empty–full and the default limits.</td></tr>
   <tr><td>ECU battery cells</td><td>2 S</td><td>1 to 6 cells.</td></tr>
   <tr><td>Idle from</td><td>10000 rpm</td><td>500 to 200,000 rpm. Without a status sensor: from here the turbine counts as «running», 2 s below = flameout.</td></tr>
@@ -447,7 +449,7 @@ itself. Jet reads the file when the model is loaded.</p>
   <div><img src="../bilder-simulator/Jet - Sim 480x320 06 Alarm.png" alt="480x320"><div class="t">480 × 320 (X18): shortened titles</div></div>
   <div><img src="../bilder-simulator/Jet - Sim 800x480 12 Englisch.png" alt="English"><div class="t">English: language in the menu or as the radio</div></div>
 </div>
-<p class="klein">Jet version 0.12.0 · 5 Dec 2026</p>
+<p class="klein">Jet version 0.12.1 · 5 Dec 2026</p>
 
 </body>
 </html>

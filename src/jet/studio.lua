@@ -760,7 +760,7 @@ function M.funkeSchreiben(kennung, text)
     pcall(os.remove, basis .. ".funke.neu")
     return false
   end
-  -- Am Sender überschreibt os.rename eine vorhandene Datei nicht (gemessen X18RS 20.11.2026): erst löschen
+  -- Am Sender überschreibt os.rename eine vorhandene Datei nicht: erst löschen
   local alt = io.open(basis .. ".funke.lua", "r")
   if alt then alt:close() pcall(os.remove, basis .. ".funke.lua") end
   local okR, r = pcall(os.rename, basis .. ".funke.neu", basis .. ".funke.lua")
@@ -777,7 +777,7 @@ local function jtext(t)
 end
 M.jtext = jtext
 
--- Liste aller Telemetriesensoren. Am Sender (X18RS, Ethos 26.2.0, 20.11.2026, Befund Elektro) liefert getSources mit
+-- Liste aller Telemetriesensoren. Am Sender (Ethos 26.2.0) liefert getSources mit
 -- einer Tabelle { category = … } eine LEERE Liste; mit der Kategorie als Zahl geht es (wie die Sensorsuche).
 local function sensorListe()
   if not (system.getSources and CATEGORY_TELEMETRY_SENSOR) then return {} end
@@ -976,7 +976,7 @@ function M.quellenSchritt(w)
     end
   elseif art == "sensor" then
     -- Sensorliste in Stücken durchgehen (AppID, Teilwert, Physical ID falls angegeben). Nicht über getSource mit
-    -- appId: am Sender lieferte das ein Objekt ohne Wert (value nil, Befund Elektro X18RS 20.11.2026).
+    -- appId: am Sender lieferte das ein Objekt ohne Wert (value nil).
     local P = S.phys
     if P == nil or P.key ~= key then
       S.phys = { key = key, l = S.sensoren or sensorListe(), i = 0 }

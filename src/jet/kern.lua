@@ -26,7 +26,7 @@ local AN_S = 1.0       -- s: so lange muss eine Bedingung gelten, bis die Warnun
 local AUS_S = 3.0      -- s: so lange muss sie weg sein, bis die Warnung geht
 local ANSAGE_ABSTAND = 3.0
 -- Mehrteilige Ansagen laufen über eine Warteschlange (w.folge), ein Teil je Durchlauf: zwei playFile direkt
--- nacheinander spielen am Sender nur die erste Datei (Nachtest X18RS 20.11.2026). Pause nach einem Teil:
+-- nacheinander spielen am Sender nur die erste Datei. Pause nach einem Teil:
 -- nur Datei («Turbine n aus» höchstens 1,25 s) bzw. Datei + Zahl («Kraftstoff 50 Prozent»).
 local GRUND_PAUSE = 1.6
 local ZAHL_PAUSE = 2.8
@@ -357,7 +357,7 @@ K.statusText = statusText
 
 -- ---------------------------------------------------------------- Rahmen lesen (JetCat, Xicoy, SportECU)
 -- Ethos legt für 0x5000–0x53FF, 0x4400–0x4406 und 0x0A10 keine Sensoren an, und per Lua angelegte DIY-Sensoren
--- bekommen am echten Sender keine Werte (X18RS, 20.11.2026, Befund Heli RF). Darum liest Jet diese S.Port-Rahmen
+-- bekommen am echten Sender keine Werte. Darum liest Jet diese S.Port-Rahmen
 -- selbst (sport.getSensor + popFrame, wie Heli RF 1.9.1). Ein Wert gilt GILT_S Sekunden, danach gilt wieder ein
 -- zugewiesener Sensor. Je Leser und Weckruf höchstens 16 Rahmen (Befehlsgrenze).
 local GILT_S = 5
@@ -572,11 +572,16 @@ local function lesen(w, now, dt)
   v.prozVon = v.proz and 1 or nil
   if v.proz == nil and v.mlRest and tank then v.proz, v.prozVon = clamp(v.mlRest / tank * 100, 0, 100), 2 end
   if v.mlRest == nil and v.proz and tank then v.mlRest = v.proz * tank / 100 end
-  -- 0.12.0: ohne Kraftstoff der ECU (keine Quelle ml/%, kein Rahmenwert) Verbrauch aus der Pumpe: Pumpe × Faktor
-  -- (ml/min je Einheit der Pumpe). Der Rest steht als d_spritRest in der Datendatei (übersteht Neustart und
-  -- Modellwechsel); «Tank voll» setzt ihn auf die Tankgrösse.
+  -- 0.12.0: ohne Kraftstoff der ECU Verbrauch aus der Pumpe: Pumpe × Faktor (ml/min je Einheit der Pumpe). Der Rest
+  -- steht als d_spritRest in der Datendatei (übersteht Neustart und Modellwechsel); «Tank voll» setzt ihn auf die
+  -- Tankgrösse. 0.12.1: nur mit Faktor > 0 UND zugewiesenem «Tank voll», nie bei JetCat/Xicoy (Rahmen mit Kraftstoff)
+  -- und nie mehr, sobald in dieser Sitzung ein Kraftstoffwert (ml oder %) kam (Rahmenlücken). Angezeigt wird der
+  -- gerechnete Wert erst, wenn die Telemetrie 10 s ohne Kraftstoffwert lief (Start vor dem ersten Rahmen der ECU).
   local d, voll = w.dauer, aktiv(c.swTank)
-  if v.ml == nil and v.proz == nil and c.ml == nil and c.proz == nil and tank and (c.spritF or 0) > 0 then
+  if v.ml or v.proz then w.kraftDa = true end
+  if tele then w.tTele = w.tTele or now else w.tTele = nil end
+  if not w.kraftDa and h ~= 1 and h ~= 2 and c.ml == nil and c.proz == nil and c.swTank ~= nil and tank
+    and (c.spritF or 0) > 0 then
     local r = gut(d.spritRest) or tank
     if voll and w.vollAlt == false then r, w.dateiOffen = tank, true end
     if tele and v.pumpe and v.pumpe > 0 then
@@ -589,21 +594,35 @@ local function lesen(w, now, dt)
     end
     r = clamp(r, 0, tank)
     d.spritRest = r
-    if tele then v.mlRest, v.proz, v.prozVon = r, r / tank * 100, 3 end
+    if tele and now - w.tTele >= 10 then v.mlRest, v.proz, v.prozVon = r, r / tank * 100, 3 end
   end
   w.vollAlt = voll
-  -- 0.12.0: Fluss aus der Änderung der ml, wenn die ECU keinen sendet: nur bei laufender Turbine, alle 2 s, geglättet
+  -- Fluss aus der Änderung der ml, wenn die ECU keinen sendet, nur bei laufender Turbine (0.12.0). 0.12.1: gemessen
+  -- wird die Zeit zwischen zwei Wertwechseln (mindestens 2 s auseinander), so stimmt er auch bei grober Auflösung
+  -- (ml aus ganzen %); geglättet. Ändert sich der Wert länger nicht (10 s bzw. doppelter letzter Abstand): Strich.
+  -- fl = { Zeit des letzten Wechsels (nil = noch keiner), Wert dort, Fluss, Haltezeit }
   local x = v.mlRest or (v.ml and (art == 2 and -v.ml or v.ml))
   local fl = w.fl
   if v.fluss == nil and x and w.akt and not w.akt.steht then
-    if fl == nil or x > fl[2] + 1 then
-      fl = { now, x, fl and fl[3] }
+    if fl == nil or x > fl[2] + 0.5 then                 -- Beginn oder nachgetankt: neu anfangen
+      fl = { nil, x, nil, 10 }
       w.fl = fl
-    elseif now - fl[1] >= 2 then
-      local q = max(0, (fl[2] - x) / (now - fl[1]) * 60)
-      fl[3] = fl[3] and fl[3] * 0.7 + q * 0.3 or q
-      fl[1], fl[2] = now, x
+    elseif x < fl[2] then
+      if fl[1] == nil then
+        fl[1], fl[2] = now, x                            -- erster Wechsel: ab hier messen
+      elseif now - fl[1] >= 2 then
+        local dz = now - fl[1]
+        local q = (fl[2] - x) / dz * 60
+        if q > 5000 then                                 -- unglaubhaft (Quelle gewechselt, Sprung): neu anfangen
+          fl[1], fl[3] = nil, nil
+        else
+          fl[3] = fl[3] and fl[3] * 0.6 + q * 0.4 or q
+          fl[4] = max(10, dz * 2)
+        end
+        fl[1], fl[2] = fl[3] and now or nil, x
+      end
     end
+    if fl[3] and now - fl[1] > fl[4] then fl[1], fl[3] = nil, nil end   -- zu lange kein Wechsel: Strich, neu messen
     v.fluss = fl[3]
   elseif fl then
     w.fl = nil
@@ -1779,6 +1798,7 @@ end
 function K.lies(w)
   local F = lade("felder.lua")
   w.gelesen = F.lies(w)
+  w.kraftDa, w.fl, w.tTele = nil, nil, nil       -- 0.12.1: anderes Modell, Kraftstoffquelle neu beurteilen
   -- Die Studio-Datei gilt über den gelesenen Einstellungen: nach jedem Lesen neu anwenden
   w.studio, w.studioFertig, w.studioJob, w.studioErg, w.studioF = nil, false, nil, nil, nil
   symFrei(w)

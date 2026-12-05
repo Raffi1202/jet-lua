@@ -15,6 +15,8 @@ Jeder überwachte Wert hat zwei Grenzen: Warnung (orange) und Alarm (rot, Rahmen
 | ECU-Zelle (Grenze je Zelle × ECU-Akku Zellen) | unter 3,70 V (bei 2 Zellen 7,4 V) | unter 3,50 V (bei 2 Zellen 7,0 V), «Achtung! Akku der Turbinensteuerung tief» und die Spannung |
 | RX-Akku | ab Werk aus (0); z. B. 7,40 V bei 2S LiPo | ab Werk aus (0); z. B. 7,00 V bei 2S LiPo, «Achtung! Empfängerakku tief» und die Zahl |
 | RSSI (bei dBm-Werten: Schwelle = dBm + 120, z. B. 40 = -80 dBm) | unter 45 dB | unter 40 dB, «Achtung! Empfang schwach» und die Zahl |
+| RX-Akku 2 (zweiter Empfänger) | ab Werk aus (0) | ab Werk aus (0); Ansage wie RX-Akku |
+| RSSI 2 (zweiter Empfänger) | unter 45 dB | unter 40 dB; Ansage wie RSSI |
 | Höhe | über 110 m | über 120 m, «Höhe» und die Zahl |
 | Speed | aus | aus; gesetzt: «Geschwindigkeit» und die Zahl |
 
@@ -32,7 +34,7 @@ Eine Warnung oder ein Alarm gilt, wenn der Wert 1 Sekunde lang jenseits der Gren
 
 ### Alarm auch bei Turbine aus
 
-Ab Werk kommen alle Warnungen und Alarme auch dann, wenn «Turbine aus bei» (ab Werk SF↑) auf aus steht. Im Menü in der Gruppe **Alarm auch bei Turbine aus** kannst du das je Wert ändern (EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed), oben schaltet **alle** alle Haken auf einmal. Ohne Haken schweigt dieser Wert, solange der Schalter auf aus steht: kein Ton, keine Ansage, keine Vibration, keine Meldezeile. Der Wert selbst wird trotzdem orange bzw. rot. Schaltest du den Schalter wieder ein und der Wert liegt noch jenseits der Grenze, kommt der Alarm sofort. Fehlercodes der ECU und Abschaltgründe (z. B. «Flammabriss») kommen immer, sie lassen sich nicht abwählen.
+Ab Werk kommen alle Warnungen und Alarme auch dann, wenn «Turbine aus bei» (ab Werk SF↑) auf aus steht. Im Menü in der Gruppe **Alarm auch bei Turbine aus** kannst du das je Wert ändern (EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed, Empfängerakku 2, RSSI 2), oben schaltet **alle** alle Haken auf einmal. Ohne Haken schweigt dieser Wert, solange der Schalter auf aus steht: kein Ton, keine Ansage, keine Vibration, keine Meldezeile. Der Wert selbst wird trotzdem orange bzw. rot. Schaltest du den Schalter wieder ein und der Wert liegt noch jenseits der Grenze, kommt der Alarm sofort. Fehlercodes der ECU und Abschaltgründe (z. B. «Flammabriss») kommen immer, sie lassen sich nicht abwählen.
 
 ### Widersprüchliche Quellen
 

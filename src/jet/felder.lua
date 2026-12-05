@@ -68,8 +68,9 @@ M.gruppen = {
   } },
   { { "Turbine", "Turbine" }, {
     { "tank", "z", { "Tankgrösse", "Tank size" }, 0, 0, 50000, 0, " ml", 50 },
-    -- 0.12.0: ohne Kraftstoff-Quelle der ECU Verbrauch = Pumpe × Faktor (ml/min je Einheit der Pumpe, 0 = aus)
-    { "spritF", "z", { "Kraftstoff-Faktor Pumpe", "Fuel factor pump" }, 1000, 0, 10000, 1, " ml/min", 5 },
+    -- 0.12.0: ohne Kraftstoff-Quelle der ECU Verbrauch = Pumpe × Faktor (ml/min je Einheit der Pumpe, 0 = aus;
+    -- Werk 0 seit 0.12.1, rechnet nur mit zugewiesenem «Tank voll bei»)
+    { "spritF", "z", { "Kraftstoff-Faktor Pumpe", "Fuel factor pump" }, 0, 0, 10000, 1, " ml/min", 5 },
     { "ecuArt", "w", { "ECU-Akkuart", "ECU battery type" }, 1,
       { { "LiPo", 1 }, { "LiFe", 2 }, { "Li-Ion", 3 }, { "NiMH", 4 } } },
     { "ecuZellen", "z", { "ECU-Akku Zellen", "ECU battery cells" }, 2, 1, 6, 0, " S" },
