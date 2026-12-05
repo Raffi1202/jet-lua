@@ -11,7 +11,7 @@
   [
    "scripts/jet/kern.lua",
    "local TEST = nil",
-   "local TEST = { zustand = true, modell = \"JET DEMO\", v = { aus = false }, cfg = { sprache = 1, tank = 3000, hersteller = 0 } }"
+   "local TEST = { zustand = true, modell = \"JET DEMO\", v = { vfr = 98, aus = false }, cfg = { sprache = 1, tank = 3000, hersteller = 0 } }"
   ]
  ],
  "schritte": [
