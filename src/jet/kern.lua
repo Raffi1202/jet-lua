@@ -1617,8 +1617,8 @@ function K.wecke(w)
     elseif frei and w.v.tele and (w.vfrJob ~= false or now - (w.tVfr or 0) >= 10)
       and not (Z and ansichtWartet(w)) then
       -- 0.11.0: VFR-Quelle für die Kopfleiste in Schritten suchen (vfr.lua laden ist ein eigener Schritt).
-      -- Unveröffentlicht: alle 10 s von neuem, damit die Kopfleiste nie eine veraltete Quelle festhält. Die Felder
-      -- der Einstellungen ändert diese Suche nie (Quelle wechselt im Betrieb nie).
+      -- Unveröffentlicht: alle 10 s aufgerufen; eine gefundene Quelle bleibt, nur ein gelöschter Sensor («---») wird
+      -- verworfen und neu gesucht. Die Felder der Einstellungen ändert diese Suche nie (Quelle wechselt im Betrieb nie).
       schwer = true
       if VFR == nil then VFR = lade("vfr.lua") else
         VFR(w, now)
