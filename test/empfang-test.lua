@@ -66,7 +66,7 @@ pruef(w.cfg.rssi == rxvfr and not w.merk.rssi, "ohne VFR: RX VFR, kein Merker")
 -- 5. Die VFR-Suche der Kopfleiste (kern.lua) ändert die Felder nie: K.vfrWechsel gibt es nicht mehr
 local K = assert(alt(ordner .. "/kern.lua"))()
 pruef(K.vfrWechsel == nil, "kein Wechsel im Betrieb: K.vfrWechsel entfernt")
--- 6. Kopffeld VFR: nimmt immer die aktuelle Quelle (vfr.lua läuft auch mit Quelle weiter)
+-- 6. Kopffeld VFR: gefundene Quelle bleibt im Betrieb; nur ein gelöschter Sensor (name «---») wird verworfen
 local V = assert(loadfile("vfr.lua"))()
 local vfr_alt = sensor("VFR", 0xF010, 0, 0x1A, UNIT_PERCENT, 0)
 SENS = { vfr_alt }
@@ -75,18 +75,19 @@ local t = 0
 local function lauf(jetzt) local n = 0 repeat V(w, jetzt) n = n + 1 until w.vfrJob == false or n > 50 end
 lauf(t)
 pruef(w.qVfr == vfr_alt, "Kopffeld VFR: Quelle gefunden")
-local vfr_neu = sensor("VFR", 0xF010, 0, 0x1A, UNIT_PERCENT, 97)       -- Sensoren gelöscht und neu angelegt
-SENS = { vfr_neu }
-V(w, t + 5)
-pruef(w.qVfr == vfr_alt, "Kopffeld VFR: vor Ablauf von 10 s keine neue Suche")
-lauf(t + 11)
-pruef(w.qVfr == vfr_neu, "Kopffeld VFR: nach 10 s die aktuelle Quelle (keine veraltete festgehalten)")
-SENS = { rxvfr }
-lauf(t + 22)
-pruef(w.qVfr == rxvfr, "Kopffeld VFR: ohne VFR RX VFR")
+local vfr_neu = sensor("VFR", 0xF010, 0, 0x1A, UNIT_PERCENT, 97)
 SENS = { vfr_neu, rxvfr }
-lauf(t + 33)
-pruef(w.qVfr == vfr_neu, "Kopffeld VFR: VFR vor RX VFR")
+for k = 1, 10 do V(w, t + 11 * k) end
+pruef(w.qVfr == vfr_alt, "Kopffeld VFR: im Betrieb kein Wechsel, auch wenn eine andere Quelle erscheint")
+vfr_alt.name = function() return "---" end                              -- Sensor in Ethos gelöscht
+V(w, t + 200)
+pruef(w.qVfr == nil, "Kopffeld VFR: gelöschter Sensor wird verworfen")
+lauf(t + 200)
+pruef(w.qVfr == vfr_neu, "Kopffeld VFR: danach neu gesucht, VFR vor RX VFR")
+SENS = { rxvfr }
+w = { v = { tele = true } }
+lauf(t + 300)
+pruef(w.qVfr == rxvfr, "Kopffeld VFR: ohne VFR RX VFR")
 
 -- 7. Automatische Suche: nach dem ersten Start weiter, solange Pflichtfelder (Drehzahl, EGT) leer sind
 local function auto(cfg, tele, suchen, autoOffen, tAuto, jetzt) return K.autoFaellig({ v = { tele = tele }, suche = suchen, cfg = cfg, autoOffen = autoOffen, tAuto = tAuto }, jetzt) end

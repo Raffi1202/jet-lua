@@ -9,6 +9,7 @@ bei einem Fehler Exit-Code 1 (bei fehlenden Dateien 2). Es werden keine Dateien 
 | Test | Zweck | Aufruf (Arbeitsordner = Repo) | Braucht |
 |---|---|---|---|
 | `suche-test.lua` | Sensorzuordnung mit nachgebildeten Ethos-Sensoren (Rangfolge, Physical IDs, Rückfall nach Namen) | `lua test/suche-test.lua src/jet` | nichts weiter |
+| `vfr-leiste-test.lua` | VFR-Quelle der Kopfleiste: gefundene Quelle bleibt im Betrieb, ein gelöschter Sensor («---») wird verworfen und neu gesucht | `lua test/vfr-leiste-test.lua` | Lua |
 | `empfang-test.lua` | Empfang: VFR vor RX VFR vor RSSI, Merker «die Suche hat RSSI eingetragen», Wechsel auf VFR nur bei «Suchen» (die Hintergrundsuche ersetzt nie eine belegte Quelle), Kopffeld VFR mit aktueller Quelle, automatische Suche bei leeren Pflichtfeldern, gelöschter Telemetriesensor (Quelle meldet «---») leert sein Feld, Telemetrieverlust nie, Schalter und Kanäle nie, Speicherformat 4 | `lua test/empfang-test.lua` | nichts weiter |
 | `luecken-test.lua` | Kraftstoff von der ECU mit Telemetrie-Lücken (300 s Lauf): Lücken erzeugen keine falschen Werte | `lua test/luecken-test.lua` | nichts weiter |
 | `studio-test.lua` | Lua-Studio-Datei laden und prüfen (Angriffs- und Grenzfalldateien aus `test/studio-dateien`, Beispiele in `test/studio`) | `lua test/studio-test.lua` | nichts weiter |
