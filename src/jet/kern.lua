@@ -1614,12 +1614,15 @@ function K.wecke(w)
           w.autoOffen = false
         end
       end
-    elseif frei and w.v.tele and (w.vfrJob ~= false or now - (w.tVfr or 0) >= 10)
-      and not (Z and ansichtWartet(w)) then
+    elseif frei and w.v.tele and not (Z and ansichtWartet(w))
+      and ((w.qVfr == nil and (w.vfrJob ~= false or now - (w.tVfr or 0) >= 10))
+        or (w.qVfr ~= nil and now - (w.tVfrHalt or 0) >= 1)) then
       -- 0.11.0: VFR-Quelle für die Kopfleiste in Schritten suchen (vfr.lua laden ist ein eigener Schritt).
-      -- Unveröffentlicht: alle 10 s aufgerufen; eine gefundene Quelle bleibt, nur ein gelöschter Sensor («---») wird
-      -- verworfen und neu gesucht. Die Felder der Einstellungen ändert diese Suche nie (Quelle wechselt im Betrieb nie).
+      -- Unveröffentlicht: eine gefundene Quelle bleibt; vfr.lua prüft sie nur einmal je Sekunde auf «gelöscht» («---»),
+      -- sonst kämen Löschprüfung und Nachsuche (Zweige unten) nie dran. Die Felder der Einstellungen ändert diese
+      -- Suche nie (Quelle wechselt im Betrieb nie).
       schwer = true
+      if w.qVfr ~= nil then w.tVfrHalt = now end
       if VFR == nil then VFR = lade("vfr.lua") else
         VFR(w, now)
       end
