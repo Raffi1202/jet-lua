@@ -76,9 +76,20 @@ local QUELLE = setmetatable({ value = function() return 50 end, category = funct
   state = function() return true end },
   { __index = function() return CF end })
 system = stumm({ getVersion = function() return { simulation = false, board = "X18RS", version = "26.2.0", lcdWidth = 800 } end,
-  getSource = function() return QUELLE end, getSources = function() return {} end, getLocale = function() return "de" end,
+  getSource = function() return QUELLE end, getSources = function() return SENSOREN or {} end, getLocale = function() return "de" end,
   getAudioVoice = function() return "de" end, registerWidget = function(t) _G.WIDGET = t end })
-model = stumm({ name = function() return "TEST" end, path = function() return "models/test.bin" end })
+model = stumm({ name = function() return "TEST" end, path = function() return "models/test.bin" end,
+  createSensor = function() return leer end })
+-- 0.13.0 Fall «an» (Sensoren anlegen): 100 vorhandene Sensoren (Ethos-Höchstzahl), keiner davon passt
+SENSOREN = nil
+local function hundertSensoren()
+  local l = {}
+  for i = 1, 100 do
+    l[i] = setmetatable({ appId = function() return 0x0100 + i end, physId = function() return i % 28 end },
+      { __index = QUELLE })
+  end
+  return l
+end
 form = setmetatable({}, { __index = function() return function() return leer end end })
 local F0                                    -- felder.lua (nur für das Format der Ausgangsdatei)
 storage = {
@@ -166,6 +177,8 @@ local function zustand(seite, art)
     turb = { { 97900, 728, 61, 7.8, 13, 900 }, { 98100, 605, 63, 8.0, 13, 950 }, { 98600, 618, 62, 7.9, 13, 980 } } }
   if art == "tc" then                       -- 0.13.0: Fenster Telemetrie-Check offen, Rahmenliste voll (fall)
     z.dialog = "telemetrie"
+  elseif art == "an" then                   -- 0.13.0: Sensoren anlegen (Prüfen, Rückfrage, Anlegen)
+    z.dialog = "status"
   elseif art then
     z.erkannt, z.turb = 4, nil
     z.v.rssi2, z.v.rx2, z.v.fluss, z.v.status = 30, 4.1, nil, 20
@@ -211,6 +224,19 @@ local EREIGNISSE = { { EVT_KEY, KEY_ROTARY_RIGHT }, { EVT_KEY, KEY_ROTARY_LEFT }
   { EVT_TOUCH, TOUCH_MOVE, 100, 60 }, { EVT_TOUCH, TOUCH_END, 100, 60 }, { EVT_TOUCH, TOUCH_START, 300, 150 },
   { EVT_TOUCH, TOUCH_END, 300, 150 } }
 
+-- Knopf mit der Ziel-ID antippen (aus den Zielen des letzten paint), wie ein Finger: TOUCH_START + TOUCH_END
+function aktionTipp(R, w, id)
+  for _, z in ipairs(w.ziele or {}) do
+    if z.id == id then
+      local x, y = z.x + z.b / 2, z.y + z.h / 2
+      R.event(w, EVT_TOUCH, TOUCH_START, x, y)
+      R.event(w, EVT_TOUCH, TOUCH_END, x, y)
+      return true
+    end
+  end
+  print_("FEHLER  Knopf " .. id .. " nicht gefunden") fehler = fehler + 1
+end
+
 local maxRead, maxWrite, maxConf, maxWake, maxPaint, maxEvt = 0, 0, 0, 0, 0, 0
 local studioGeladen = false
 local function fall(g, dunkel, seite, art)
@@ -233,6 +259,19 @@ local function fall(g, dunkel, seite, art)
       w.nDiag = w.nDiag + 1
     end
   end
+  if art == "an" and type(w) == "table" then   -- schlimmster Fall: 24 bekannte AppIDs, alle fehlen im Modell
+    local ids = { 0x4400, 0x4401, 0x4402, 0x4403, 0x4404, 0x4405, 0x4406, 0x5000, 0x5001, 0x5002, 0x5004, 0x5005,
+      0x5006, 0x5007, 0x5008, 0x5009, 0x500A, 0x500C, 0x500D, 0x500E, 0x500F, 0x5010, 0x510C, 0x520D }
+    w.nDiag = 0
+    for i, a in ipairs(ids) do
+      local ph = i % 2 == 0 and 0x1B or 0x0B
+      w.diag[a * 64 + ph] = { ph, 1000 + i, T, false, 0, 1, 1, a }
+      w.nDiag = w.nDiag + 1
+    end
+    SENSOREN = hundertSensoren()
+  else
+    SENSOREN = nil
+  end
   assert(hakenDa, "Testhaken «" .. TESTZEILE .. "» fehlt in kern.lua")
   local nR = messe(R.read, w)
   if nR > maxRead then maxRead = nR end
@@ -244,6 +283,14 @@ local function fall(g, dunkel, seite, art)
   for i = 1, 150 do
     T = T + 0.2
     if i == 120 then w.dateiOffen, w.dateiJetzt = true, true end   -- ein wakeup schreibt die Datei
+    if art == "an" and i == 20 then aktionTipp(R, w, "anlegen") end
+    if art == "an" and w.dialog == "anlegen" and not w.lastJa then   -- Rückfrage offen: ANLEGEN antippen
+      w.lastJa = i
+      aktionTipp(R, w, "ja_anlegen")
+    end
+    if art == "an" and i == 100 and not w.lastJa then
+      print_("FEHLER  Fall an: keine Rückfrage bis wakeup 100 (" .. tostring(w.dialog) .. ")") fehler = fehler + 1
+    end
     local nw = messe(R.wakeup, w)
     local np = messe(R.paint, w)
     if nw > mW then mW, iW = nw, i end
@@ -274,6 +321,9 @@ local function fall(g, dunkel, seite, art)
     local nS = messe(R.write, w)
     maxWrite = nS
   end
+  if art == "an" and (w.anlegen or w.anlegenListe or not (w.hinweis or w.suche == nil)) then
+    print_("FEHLER  Fall an: Anlegen nicht fertig") fehler = fehler + 1
+  end
   if art == "ml" and not (w.v.proz and w.st.rssi2 == 2 and w.st.rx2 == 2) then
     print_("FEHLER  Fall ml: Kraftstoff oder Alarme RSSI 2/RX-Akku 2 laufen nicht") fehler = fehler + 1
   end
@@ -296,6 +346,7 @@ KOPF = KOPF_FAELLE[1]
 for _, art in ipairs({ "ml" }) do
   for _, s in ipairs(SEITEN) do fall(GROESSEN[1], true, s, art) end
 end
+fall(GROESSEN[1], true, 1, "an")              -- 0.13.0: Sensoren anlegen
 for _, g in ipairs(GROESSEN) do               -- 0.13.0: Telemetrie-Check in allen Grössen, hell und dunkel
   for _, dunkel in ipairs({ true, false }) do fall(g, dunkel, 1, "tc") end
 end

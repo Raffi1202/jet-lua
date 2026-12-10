@@ -120,8 +120,9 @@ function D.zeichne(w, L, Z)
     Z.text(L, x + b - 16 * s, y + max(22 * s, 14), string.format("%d/%d", oben + 1, w.diagMax + 1), 13, C.neben, RIGHT, b * 0.3)
   end
   Z.ziel(w, "aussen", 0, 0, W, H)
-  local kb = min(b - 40 * s, max(220 * s, 140))
-  Z.knopf(w, L, "abbrechen", (W - kb) / 2, ky, kb, kh, T.schliessen, C.akzent, false, 15, C.weiss)
+  local kb = min((b - 60 * s) / 2, max(220 * s, 140))
+  Z.knopf(w, L, "anlegen", W / 2 - kb - 10 * s, ky, kb, kh, T.anlegen, C.akzent, false, 15, C.weiss)
+  Z.knopf(w, L, "abbrechen", W / 2 + 10 * s, ky, kb, kh, T.schliessen, C.akzent, false, 15, C.weiss)
 end
 
 return D

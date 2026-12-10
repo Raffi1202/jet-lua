@@ -18,6 +18,7 @@ local ZUSTAND = nil  -- testzustand.lua, nur geladen mit TEST.zustand im Simulat
 local STUDIO = nil   -- studio.lua (Lua-Studio-Format v1): nur geladen, solange eine Studio-Datei gilt oder geladen wird
 local WIDGETS = setmetatable({}, { __mode = "k" })   -- alle Instanzen des Widgets (schwach: entfernte fallen weg)
 local ANSICHT = nil  -- ansicht.lua: zeichnet die Plätze einer Studio-Ansicht
+local ANLEGEN = nil   -- anlegen.lua (Sensoren anlegen, 0.13.0): nur geladen, solange es läuft
 local TCHECK = nil     -- diagnose.lua (Telemetrie-Check, 0.13.0): nur geladen, solange das Fenster offen ist
 local STUDIO_HINWEIS_S = 8   -- s: so lange steht ein Studio-Hinweis unten, danach bleibt oben rechts ein «!»
 
@@ -1482,6 +1483,32 @@ function K.wecke(w)
     -- Erster Start ohne gespeicherte Einstellungen: automatisch, sobald Telemetrie da ist (alle 5 s, höchstens 10-mal).
     if w.suche and frei and Z and ansichtWartet(w) then
       -- 0.10.0: zuerst die Studio-Ansicht vorbereiten (wenige Aufrufe), die Suche macht danach weiter
+    elseif w.anlegen and frei then
+      -- 0.13.0: Sensoren anlegen in Schritten (anlegen.lua laden ist ein eigener Schritt)
+      schwer = true
+      if ANLEGEN == nil then
+        local okL, f = pcall(lade, "anlegen.lua")
+        ANLEGEN = okL and f or false
+        if not ANLEGEN then w.anlegen = nil hinweis(w, w.T.anFehler, now) end
+      else
+        local ok, r = pcall(ANLEGEN, w)
+        if not ok then
+          print(tostring(w.name) .. ": Fehler beim Sensoren anlegen: " .. tostring(r))
+          w.anlegen, w.anlegenListe, w.anQ, w.anDa, r = nil, nil, nil, nil, w.T.anFehler
+        end
+        if r ~= nil and not w.anlegen then
+          ANLEGEN = nil
+          collectgarbage()
+          if type(r) == "string" then
+            hinweis(w, r, now)
+            w.hinweisBis = now + 5
+          end
+          if w.anlegenNeu then
+            w.anlegenNeu = nil
+            w.suche, w.suchJob = "auto", nil      -- neue Sensoren gleich leeren Feldern zuweisen
+          end
+        end
+      end
     elseif w.suche and frei then
       schwer = true
       if SUCHE == nil then
@@ -1586,6 +1613,11 @@ function K.zeichne(w)
     if TCHECK then TCHECK.zeichne(w, L, Z) end
     return
   end
+  if w.dialog == "status" or w.dialog == "anlegen" then   -- 0.13.0: nur das Fenster zeichnen, nicht die Seite
+    w.zielAb = 1                                   -- darunter (Befehlsgrenze im schlimmsten Fall, Lasttest «an»)
+    if w.dialog == "status" then Z.statusListe(w, L) else Z.dialog(w, L) end
+    return
+  end
   local fe = w.fenster or {}                       -- Fenstergrössen für die Info-Datei
   w.fenster = fe
   local neu = true
@@ -1641,6 +1673,10 @@ local function aktion(w, id, arg, now)
     w.dialog = "status"
   elseif id == "telemetrie" then
     w.dialog, w.diagOben = "telemetrie", 0
+  elseif id == "anlegen" then                     -- 0.13.0: prüfen, was fehlt, dann Rückfrage (im wakeup)
+    w.dialog, w.anlegen = nil, "plan"
+  elseif id == "ja_anlegen" then
+    w.dialog, w.anlegen = nil, "los"
   elseif id == "liste_seite" then
     w.seite = 3
   elseif id == "seite1" then

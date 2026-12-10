@@ -29,7 +29,14 @@ local TEXT = {
   statusListe = { "LETZTE STATUSWECHSEL", "LAST STATUS CHANGES" }, keineWechsel = { "Noch keine Wechsel", "No changes yet" },
   schliessen = { "SCHLIESSEN", "CLOSE" },
   -- Telemetrie-Check (0.13.0, aus der Statusliste): was Jet empfängt und woher jeder Wert kommt
-  telemetrie = { "TELEMETRIE", "TELEMETRY" }, tcTitel = { "TELEMETRIE-CHECK", "TELEMETRY CHECK" },
+  telemetrie = { "SENSOREN ANZEIGEN", "SHOW SENSORS" }, tcTitel = { "TELEMETRIE-CHECK", "TELEMETRY CHECK" },
+  -- Sensoren anlegen (0.13.0): Turbinen-AppIDs, die Ethos bei der Suche nicht anlegt
+  anlegen = { "SENSOREN ANLEGEN", "CREATE SENSORS" }, anlegenK = { "SENS. ANLEGEN", "CREATE SENS." },
+  telemetrieK = { "SENS. ZEIGEN", "SHOW SENS." }, qAnlegen = { "%s Sensoren anlegen?", "Create %s sensors?" },
+  jaAnlegen = { "ANLEGEN", "CREATE" }, anFertig = { "%s Sensoren angelegt", "%s sensors created" },
+  anKeine = { "Keine ECU-Rahmen: ECU einschalten", "No ECU frames: switch the ECU on" },
+  anAlle = { "Alle Sensoren sind schon angelegt", "All sensors already exist" },
+  anFehler = { "Sensoren anlegen nicht möglich", "Cannot create sensors" },
   tcWerte = { "WERTE IN JET", "VALUES IN JET" }, tcRahmen = { "RAHMEN VON DER ECU", "FRAMES FROM THE ECU" },
   tcKeine = { "Keine ECU-Rahmen empfangen", "No ECU frames received" },
   tcHerst = { "Hersteller: %s", "Manufacturer: %s" }, tcGewaehlt = { "gewählt", "selected" }, tcErkannt = { "erkannt", "detected" },

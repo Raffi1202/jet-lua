@@ -448,6 +448,7 @@ end
 local DIALOG = {
   loeschen = { "qLoeschen", "qLoeschenZ", "jaLoeschen", "ja_loeschen", "abbrechen", "abbrechen" },
   liste = { "qListe", "qListeZ", "jaLoeschen", "ja_liste", "abbrechen", "abbrechen" },
+  anlegen = { "qAnlegen", nil, "jaAnlegen", "ja_anlegen", "abbrechen", "abbrechen" },
 }
 
 function Z.dialog(w, L)
@@ -465,11 +466,16 @@ function Z.dialog(w, L)
   Z.rund(x + 2, y + 2, b - 4, h - 4, 11 * s, C.bg)
   local titel = T[d[1]]
   if w.dialog == "loeschen" then titel = string.format(titel, tostring(w.wahl or "")) end
+  local zeile = d[2] and T[d[2]] or ""
+  if w.dialog == "anlegen" then
+    titel = string.format(titel, tostring(#(w.anlegenListe or {})))
+    zeile = w.anlegenText or ""
+  end
   local kb, kh = (b - 66 * s) / 2, max(46 * s, L.tipp)
   local ky = y + h - kh - max(20 * s, 8)
   local yt = y + max(44 * s, 22)
   Z.text(L, W / 2, yt, titel, 26, C.weiss, CENTERED, b - 30 * s, true)
-  Z.text(L, W / 2, (yt + ky) / 2 + 4 * s, T[d[2]], 15, C.titel, CENTERED, b - 30 * s)
+  Z.text(L, W / 2, (yt + ky) / 2 + 4 * s, zeile, 15, C.titel, CENTERED, b - 30 * s)
   Z.ziel(w, "aussen", 0, 0, W, H)                 -- solange die Frage offen ist, wirkt sonst nichts
   Z.knopf(w, L, d[6], x + 22 * s, ky, kb, kh, T[d[5]], C.akzent, false, 15, C.weiss)
   Z.knopf(w, L, d[4], x + 44 * s + kb, ky, kb, kh, T[d[3]], C.gruen, true, 15, nil, w.dialog == "loeschen" and w.wahl or nil)
@@ -499,10 +505,15 @@ function Z.statusListe(w, L)
     Z.text(L, x + b * 0.26, yy, e[2], 18, GF[e[3]] or C.weiss, LEFT, b * 0.7, true)
   end
   Z.ziel(w, "aussen", 0, 0, W, H)
-  -- 0.13.0: zweiter Knopf TELEMETRIE öffnet den Telemetrie-Check (diagnose.lua)
-  local kb = min((b - 60 * s) / 2, max(220 * s, 140))
-  Z.knopf(w, L, "telemetrie", W / 2 - kb - 10 * s, ky, kb, kh, T.telemetrie, C.akzent, false, 15, C.weiss)
-  Z.knopf(w, L, "abbrechen", W / 2 + 10 * s, ky, kb, kh, T.schliessen, C.akzent, false, 15, C.weiss)
+  -- 0.13.0: SENSOREN ANZEIGEN öffnet den Telemetrie-Check (diagnose.lua), SENSOREN ANLEGEN legt die
+  -- Turbinen-Sensoren an, die Ethos nicht selbst findet (anlegen.lua, mit Rückfrage)
+  local g = 10 * s
+  local kb = (b - 40 * s - 2 * g) / 3
+  local kx = x + 20 * s
+  local kurz = W < 600                             -- 480 breit: lange Texte passen nicht in ein Drittel
+  Z.knopf(w, L, "telemetrie", kx, ky, kb, kh, kurz and T.telemetrieK or T.telemetrie, C.akzent, false, 15, C.weiss)
+  Z.knopf(w, L, "anlegen", kx + kb + g, ky, kb, kh, kurz and T.anlegenK or T.anlegen, C.akzent, false, 15, C.weiss)
+  Z.knopf(w, L, "abbrechen", kx + 2 * (kb + g), ky, kb, kh, T.schliessen, C.akzent, false, 15, C.weiss)
 end
 
 return Z

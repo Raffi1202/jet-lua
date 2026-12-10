@@ -1,0 +1,18 @@
+{
+ "skripte": [["src/jet", "jet"]],
+ "widget": "jet",
+ "abbild": false,
+ "ersetze": [["scripts/jet/kern.lua", "local TEST = nil", "local TEST = { zustand = true, modell = \"JET DEMO\", dialog = \"status\", v = { vfr = 98, aus = false }, cfg = { sprache = 1, tank = 3000, hersteller = 0 } }"]],
+ "schritte": [
+  {"makro": "test/rahmen-makro-check.lua"},
+  {"bild": "docs/bilder-simulator/Jet - Sim 800x480 59 Statusfenster Sensoren.png"},
+  {"tipp": [400, 373]}, {"warte": 2500},
+  {"bild": "docs/bilder-simulator/Jet - Sim 800x480 60 Sensoren anlegen Rueckfrage.png"},
+  {"tipp": [512, 297]}, {"warte": 3000},
+  {"bild": "docs/bilder-simulator/Jet - Sim 800x480 61 Sensoren angelegt.png"},
+  {"warte": 6000},
+  {"tipp": [120, 340]}, {"warte": 1000},
+  {"tipp": [400, 373]}, {"warte": 2500},
+  {"bild": "docs/bilder-simulator/Jet - Sim 800x480 62 Sensoren schon angelegt.png"}
+ ]
+}

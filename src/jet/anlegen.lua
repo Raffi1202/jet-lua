@@ -1,0 +1,156 @@
+-- Jet: Knopf «SENSOREN ANLEGEN» (0.13.0). Ethos legt die Turbinen-AppIDs von Xicoy (0x4400–0x4406) und JetCat
+-- (0x5000–0x53FF) bei «Sensoren suchen» nicht an, weil sie nicht in FrSkys S.Port-Liste stehen (Issue #5708,
+-- «not planned»). Jet legt sie hier selbst an (model.createSensor), mit Name, Einheit, Kommastellen und Maximum.
+-- Angelegt wird nur, was gerade wirklich ankommt (Rahmen aus w.diag, also mit der echten Physical ID, z. B. 0x1B
+-- beim TeleX-Adapter oder 0x0B beim HubPro direkt) und was es im Modell noch nicht gibt (AppID + Physical ID).
+-- 0x0A10 fehlt mit Absicht: ob der Wert % oder ml ist, klärt erst die Messung am HubPro.
+-- Läuft in Schritten über mehrere wakeup-Aufrufe (Befehlsgrenze): «plan» liest die vorhandenen Sensoren
+-- (JE_LESEN je Aufruf), prüft und öffnet die Rückfrage,
+-- «los» legt je Aufruf JE_AUFRUF Sensoren an. Rückgabe: nil = läuft noch, sonst der Hinweistext.
+local JE_AUFRUF = 3
+local floor = math.floor
+
+local function u(n) return _G[n] end   -- Einheit nur setzen, wenn Ethos sie kennt
+
+-- { Name deutsch, Name englisch, Einheit, Kommastellen, Maximum (nil = Ethos-Vorgabe) }
+-- Xicoy: Xicoy-Modelldatei FRSKY_Xicoy.zip und TeleX-Handbuch; ECU und Pumpe in Zehntel-Volt wie Jet (kern.lua XC)
+local XICOY = {
+  [0x4400] = { "EGT", "EGT", "UNIT_CELSIUS", 0 }, [0x4401] = { "RPM", "RPM", "UNIT_RPM", 0, 250000 },
+  [0x4402] = { "Gas", "Throttle", "UNIT_PERCENT", 0 }, [0x4403] = { "ECU V", "ECU V", "UNIT_VOLT", 1 },
+  [0x4404] = { "Pumpe", "Pump", "UNIT_VOLT", 1 }, [0x4405] = { "Tank", "Fuel", "UNIT_PERCENT", 0 },
+  [0x4406] = { "Status", "Status", nil, 0 },
+}
+-- JetCat: Parameter = AppID mod 0x100 (JetCat-PDF, wie kern.lua JC)
+local JETCAT = {
+  [0x00] = { "Hoehe", "Alt", "UNIT_METER", 0 }, [0x01] = { "Pumpe", "Pump", "UNIT_VOLT", 2 },
+  [0x02] = { "Strom", "Current", "UNIT_AMPERE", 2 }, [0x04] = { "Status", "Status", nil, 0 },
+  [0x05] = { "Tank ml", "Fuel ml", "UNIT_MILLILITER", 0, 100000 },
+  [0x06] = { "Fluss", "Flow", "UNIT_MILLILITER_PER_MINUTE", 0 }, [0x07] = { "Schub N", "Thrust N", nil, 1 },
+  [0x08] = { "Soll RPM", "Set RPM", "UNIT_RPM", 0, 250000 }, [0x09] = { "Speed", "Speed", "UNIT_KILOMETER_PER_HOUR", 0 },
+  [0x0A] = { "Welle", "Shaft", "UNIT_RPM", 0, 250000 }, [0x0C] = { "EGT", "EGT", "UNIT_CELSIUS", 0 },
+  [0x0D] = { "RPM", "RPM", "UNIT_RPM", 0, 250000 }, [0x0E] = { "ECU V", "ECU V", "UNIT_VOLT", 2 },
+  [0x0F] = { "Strom 2", "Current 2", "UNIT_AMPERE", 1 }, [0x10] = { "Tank", "Fuel", "UNIT_PERCENT", 0 },
+}
+
+-- Definition zur AppID: { Name, Einheit, Kommastellen, Maximum } oder nil
+local function def(a, sp)
+  local d, vor
+  if XICOY[a] then
+    d, vor = XICOY[a], "Xicoy "
+  elseif a >= 0x5000 and a <= 0x53FF and JETCAT[a % 0x100] then
+    local t = (a - 0x5000) // 0x100 + 1
+    d, vor = JETCAT[a % 0x100], t == 1 and "JetCat " or ("JC" .. t .. " ")
+  end
+  if d == nil then return nil end
+  return { (vor .. d[sp == 2 and 2 or 1]):sub(1, 15), d[3] and u(d[3]) or nil, d[4], d[5] }
+end
+
+local function rufe(q, f)
+  if q == nil or type(q[f]) ~= "function" then return nil end
+  local ok, v = pcall(q[f], q)
+  if ok then return v end
+  return nil
+end
+
+-- Schritt 1a: vorhandene Sensoren lesen, JE_LESEN je Aufruf (bis 100 Sensoren, Befehlsgrenze). true = fertig.
+local JE_LESEN = 20
+local function lesen(w)
+  if w.anQ == nil then
+    w.anQ, w.anI, w.anDa = {}, 0, {}
+    if system.getSources and CATEGORY_TELEMETRY_SENSOR then
+      local ok, l = pcall(system.getSources, CATEGORY_TELEMETRY_SENSOR)
+      if ok and type(l) == "table" then w.anQ = l end
+    end
+    return false
+  end
+  local l, da = w.anQ, w.anDa
+  local bis = math.min(#l, w.anI + JE_LESEN)
+  for i = w.anI + 1, bis do
+    local a, p = rufe(l[i], "appId"), rufe(l[i], "physId")
+    if type(a) == "number" then da[floor(a) * 64 + (type(p) == "number" and floor(p) % 32 or 63)] = true end
+  end
+  w.anI = bis
+  return bis >= #l
+end
+
+-- Schritt 1b: was ankommt und fehlt. Setzt w.anlegenListe und öffnet die Rückfrage, oder gibt einen Hinweis zurück.
+local function plan(w)
+  local T = w.T
+  local da = w.anDa or {}
+  w.anQ, w.anI, w.anDa = nil, nil, nil
+  local liste, namen, gesehen = {}, {}, 0
+  local ids, zahl = {}, {}
+  for k in pairs(w.diag or {}) do
+    ids[#ids + 1] = k
+    local a = w.diag[k][8] or k // 64
+    zahl[a] = (zahl[a] or 0) + 1                -- gleiche AppID von mehreren Physical IDs: ID an den Namen
+  end
+  table.sort(ids)
+  for _, k in ipairs(ids) do
+    local e = w.diag[k]
+    local a, p = e[8] or k // 64, e[1]
+    local d = def(a, w.sp)
+    if d and p then
+      gesehen = gesehen + 1
+      if not da[a * 64 + p] then
+        if zahl[a] > 1 then d[1] = (d[1]:sub(1, 12) .. string.format(" %02X", p)) end
+        liste[#liste + 1] = { a, p, d[1], d[2], d[3], d[4] }
+        namen[#namen + 1] = d[1]
+      end
+    end
+  end
+  if gesehen == 0 then return T.anKeine end
+  if #liste == 0 then return T.anAlle end
+  w.anlegenListe, w.anlegenNr = liste, 0
+  local z = table.concat(namen, ", ")
+  if #z > 90 then z = z:sub(1, 87) .. "..." end
+  w.anlegenText = z
+  w.dialog = "anlegen"
+  return false                              -- Rückfrage offen, nichts zu melden
+end
+
+-- Schritt 2: anlegen, JE_AUFRUF Sensoren je Aufruf
+local function los(w)
+  local l = w.anlegenListe or {}
+  if model == nil or model.createSensor == nil then
+    w.anlegenListe = nil
+    return w.T.anFehler
+  end
+  local n = 0
+  while n < JE_AUFRUF and (w.anlegenNr or 0) < #l do
+    w.anlegenNr = (w.anlegenNr or 0) + 1
+    local s = l[w.anlegenNr]
+    local ok = pcall(function()
+      local x = model.createSensor()
+      x:name(s[3])
+      x:appId(s[1])
+      x:physId(s[2])
+      if s[4] then x:unit(s[4]) end
+      if s[5] and s[5] > 0 then x:protocolDecimals(s[5]) x:decimals(s[5]) end
+      if s[6] then x:minimum(0) x:maximum(s[6]) end
+    end)
+    if ok then w.anlegenOk = (w.anlegenOk or 0) + 1 end
+    n = n + 1
+  end
+  if w.anlegenNr < #l then return nil end
+  local k = w.anlegenOk or 0
+  w.anlegenListe, w.anlegenNr, w.anlegenOk, w.anlegenText = nil, nil, nil, nil
+  if k == 0 then return w.T.anFehler end
+  if model.dirty then pcall(model.dirty) end
+  w.anlegenNeu = true
+  return string.format(w.T.anFertig, tostring(k))
+end
+
+return function(w)
+  if w.anlegen == "plan" then
+    if not lesen(w) then return nil end
+    w.anlegen = nil
+    return plan(w)
+  elseif w.anlegen == "los" then
+    local r = los(w)
+    if r ~= nil then w.anlegen = nil end
+    return r
+  end
+  w.anlegen = nil
+  return false
+end
