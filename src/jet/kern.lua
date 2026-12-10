@@ -454,6 +454,7 @@ local function rahmenLesen(w, now)
           end
         elseif XC[a] then
           feld, teil, herst = XC[a][1], XC[a][2], 2
+          soll = p                                  -- 0.13.0: Xicoy von jeder ID (TeleX 0x1B, HubPro direkt 0x0B)
         elseif a == 0x0A10 then
           feld, herst = "ml", 3
         end
@@ -472,6 +473,17 @@ local function rahmenLesen(w, now)
           end
         end
         diagMerken(w, a, p, x, now, feld, grund, teil, t)
+        -- 0.13.0: Wert auch in den Ethos-Sensor dieser Kennung schreiben (von Jet angelegt oder vorhanden), höchstens
+        -- 1-mal je Sekunde: Am Sender bekommen per Lua angelegte Sensoren sonst keine Werte (Sendertest 20.11.)
+        local fs = w.fSensoren
+        local q = fs and fs[a * 64 + (p or 63)]
+        if q then
+          local kk = a * 64 + (p or 63)
+          if now - (w.fZeit[kk] or -9) >= 1 then
+            w.fZeit[kk] = now
+            pcall(q.rawValue or q.value, q, x)
+          end
+        end
       end
     end
   end
@@ -1483,6 +1495,8 @@ function K.wecke(w)
     -- Erster Start ohne gespeicherte Einstellungen: automatisch, sobald Telemetrie da ist (alle 5 s, höchstens 10-mal).
     if w.suche and frei and Z and ansichtWartet(w) then
       -- 0.10.0: zuerst die Studio-Ansicht vorbereiten (wenige Aufrufe), die Suche macht danach weiter
+    elseif not w.anlegen and not w.fGescannt and w.rahmenHerst and frei then
+      w.fGescannt, w.anlegen = true, "scan"     -- 0.13.0: einmal je Modell die vorhandenen Turbinen-Sensoren suchen
     elseif w.anlegen and frei then
       -- 0.13.0: Sensoren anlegen in Schritten (anlegen.lua laden ist ein eigener Schritt)
       schwer = true

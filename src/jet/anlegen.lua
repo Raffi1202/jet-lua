@@ -1,7 +1,9 @@
 -- Jet: Knopf «SENSOREN ANLEGEN» (0.13.0). Ethos legt die Turbinen-AppIDs von Xicoy (0x4400–0x4406) und JetCat
 -- (0x5000–0x53FF) bei «Sensoren suchen» nicht an, weil sie nicht in FrSkys S.Port-Liste stehen (Issue #5708,
 -- «not planned»). Jet legt sie hier selbst an (model.createSensor), mit Name, Einheit, Kommastellen und Maximum.
--- Angelegt wird nur, was gerade wirklich ankommt (Rahmen aus w.diag, also mit der echten Physical ID, z. B. 0x1B
+-- Jet schreibt die Werte danach selbst in diese Sensoren (kern.lua, rahmenLesen), weil per Lua angelegte Sensoren
+-- am echten Sender keine Funkwerte bekamen (Sendertest 20.11.2026); «scan» sucht dafür einmal je Modell die
+-- vorhandenen Turbinen-Sensoren. Angelegt wird nur, was gerade wirklich ankommt (Rahmen aus w.diag, also mit der echten Physical ID, z. B. 0x1B
 -- beim TeleX-Adapter oder 0x0B beim HubPro direkt) und was es im Modell noch nicht gibt (AppID + Physical ID).
 -- 0x0A10 fehlt mit Absicht: ob der Wert % oder ml ist, klärt erst die Messung am HubPro.
 -- Läuft in Schritten über mehrere wakeup-Aufrufe (Befehlsgrenze): «plan» liest die vorhandenen Sensoren
@@ -56,7 +58,7 @@ end
 local JE_LESEN = 20
 local function lesen(w)
   if w.anQ == nil then
-    w.anQ, w.anI, w.anDa = {}, 0, {}
+    w.anQ, w.anI, w.anDa, w.anF = {}, 0, {}, {}
     if system.getSources and CATEGORY_TELEMETRY_SENSOR then
       local ok, l = pcall(system.getSources, CATEGORY_TELEMETRY_SENSOR)
       if ok and type(l) == "table" then w.anQ = l end
@@ -67,7 +69,12 @@ local function lesen(w)
   local bis = math.min(#l, w.anI + JE_LESEN)
   for i = w.anI + 1, bis do
     local a, p = rufe(l[i], "appId"), rufe(l[i], "physId")
-    if type(a) == "number" then da[floor(a) * 64 + (type(p) == "number" and floor(p) % 32 or 63)] = true end
+    if type(a) == "number" then
+      local k = floor(a) * 64 + (type(p) == "number" and floor(p) % 32 or 63)
+      da[k] = true
+      a = floor(a)
+      if XICOY[a] or (a >= 0x5000 and a <= 0x53FF and JETCAT[a % 0x100]) then w.anF[k] = l[i] end   -- Jet füttert ihn
+    end
   end
   w.anI = bis
   return bis >= #l
@@ -121,16 +128,24 @@ local function los(w)
   while n < JE_AUFRUF and (w.anlegenNr or 0) < #l do
     w.anlegenNr = (w.anlegenNr or 0) + 1
     local s = l[w.anlegenNr]
-    local ok = pcall(function()
-      local x = model.createSensor()
+    -- als DIY-Sensor am Modul 0 wie Rotorflight (lib/diy_sensor.lua); Jet schreibt die Werte selbst hinein (kern.lua)
+    local ok, x = pcall(function()
+      local x = SENSOR_TYPE_DIY and model.createSensor({ type = SENSOR_TYPE_DIY }) or model.createSensor()
       x:name(s[3])
       x:appId(s[1])
       x:physId(s[2])
-      if s[4] then x:unit(s[4]) end
-      if s[5] and s[5] > 0 then x:protocolDecimals(s[5]) x:decimals(s[5]) end
-      if s[6] then x:minimum(0) x:maximum(s[6]) end
+      return x
     end)
-    if ok then w.anlegenOk = (w.anlegenOk or 0) + 1 end
+    if ok and x then
+      pcall(x.module, x, 0)
+      if s[4] then pcall(x.unit, x, s[4]) pcall(x.protocolUnit, x, s[4]) end
+      if s[5] and s[5] > 0 then pcall(x.protocolDecimals, x, s[5]) pcall(x.decimals, x, s[5]) end
+      if s[6] then pcall(x.minimum, x, 0) pcall(x.maximum, x, s[6]) end
+      w.fSensoren = w.fSensoren or {}
+      w.fZeit = w.fZeit or {}
+      w.fSensoren[s[1] * 64 + s[2]] = x
+      w.anlegenOk = (w.anlegenOk or 0) + 1
+    end
     n = n + 1
   end
   if w.anlegenNr < #l then return nil end
@@ -143,9 +158,15 @@ local function los(w)
 end
 
 return function(w)
-  if w.anlegen == "plan" then
+  if w.anlegen == "plan" or w.anlegen == "scan" then
     if not lesen(w) then return nil end
+    local modus = w.anlegen
     w.anlegen = nil
+    w.fSensoren, w.fZeit, w.anF = w.anF, w.fZeit or {}, nil   -- vorhandene Turbinen-Sensoren, die Jet füttert
+    if modus == "scan" then
+      w.anQ, w.anI, w.anDa = nil, nil, nil
+      return false
+    end
     return plan(w)
   elseif w.anlegen == "los" then
     local r = los(w)

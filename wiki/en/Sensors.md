@@ -5,7 +5,7 @@
 On **Discover new sensors**, Ethos only creates sensors that are in FrSky's own list. The IDs of **Xicoy** (0x4400–0x4406) and **JetCat** (0x5000–0x53FF) are not in it. That is why discovery does not find these turbine values.
 
 Jet helps in two ways:
-- **Jet reads the values itself.** The display works without Ethos sensors.
+- **Jet reads the values itself.** The display works without Ethos sensors. Jet accepts Xicoy values from any ID (telemetry adapter 1B, HubPro direct 0B).
 - **CREATE SENSORS** creates the missing sensors in Ethos. After that they are listed under Model › Telemetry and can also be used for alarms, announcements and other widgets.
 
 First switch on the receiver and the ECU. The turbine does not need to run.
@@ -72,6 +72,8 @@ Tapping again creates nothing twice.
 
 - Only what arrives right now is created, with the ID it comes from. If the same AppID comes from two IDs, the ID is part of the name, e.g. «Xicoy EGT 0B».
 - With several JetCat turbines, the sensors of turbines 2 to 4 are named «JC2 …» to «JC4 …».
+- Jet creates them as DIY sensors and writes the values into them itself, as long as Jet is set up on a screen of the model. On the radio, sensors created by Lua did not get values otherwise.
 - The sensors are created on the internal RF module.
+- Fuel in ml (0x0A10) is not created yet.
 - To remove a sensor you do not need, delete it in Ethos under Model › Telemetry.
 - The screens are shown with the German interface; with English selected, Jet shows SHOW SENSORS, CREATE SENSORS and «… sensors created».
