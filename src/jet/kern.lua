@@ -786,6 +786,7 @@ local function warnungen(w, now)
     local function jenseits(gr) return gr ~= nil and x ~= nil and ((u[3] and x < gr) or ((not u[3]) and x > gr)) end
     local al = d and jenseits(ga) or false
     local einh = _ENV[u[5]] or 0
+    if (k == "rssi" and v.rssiProz) or (k == "rssi2" and v.rssi2Proz) then einh = UNIT_PERCENT or einh end  -- 0.13.3: VFR
     local xs = (((k == "rssi" and v.dbm) or (k == "rssi2" and v.dbm2)) and x) and x - 120 or x
     local wav = u[4]
     if w.studio and STUDIO and xs and STUDIO.UEBERWACHT[k] then   -- Studio-Datei: angepassten Wert ansagen (6.4)

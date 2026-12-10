@@ -31,7 +31,7 @@ local RANG = {
   proz = { "xc_proz", "kraftstoff_proz" }, fluss = { "jc_fluss" }, schub = { "jc_schub" },
   hoehe = { "jc_hoehe", "hoehe", "rb35_hoehe", "gps_hoehe", "d_hoehe" }, speed = { "jc_speed", "airspeed", "gps_speed" },
   welle = { "jc_welle" }, strom = { "strom", "jc_strom" }, gasQ = { "xc_gas" },
-  rssi = { "rssi", "rx_rssi1", "d_rssi" }, rx = { "rx_batt", "rx_batt1" },
+  rssi = { "vfr", "rx_vfr", "rssi", "rx_rssi1", "d_rssi" }, rx = { "rx_batt", "rx_batt1" },
 }
 -- Turbinenwerte: bei gleicher AppID auf mehreren Physical IDs gewinnt die Turbinen-ID 0x1B (JetCat Slave 1,
 -- Xicoy, SportECU, VSpeak ab Werk; Geräte auf 0x04/0x05/0x06 wurden sonst gewählt).
@@ -53,7 +53,7 @@ local REGELN = {
   { feld = "pumpe", teile = { "pump", "a4" }, ohne = {} },
   { feld = "ml", teile = { "restfuel", "fuel ml" }, ohne = {} },
   { feld = "proz", teile = { "fuel" }, ohne = { "flow", "qual", "rest", "ml" } },
-  { feld = "rssi", teile = { "rssi", "1rss" }, ohne = {} },
+  { feld = "rssi", teile = { "vfr", "rssi", "1rss" }, ohne = {} },
   { feld = "rx", teile = { "rxbt", "rx batt", "rx volt" }, ohne = {} },
 }
 

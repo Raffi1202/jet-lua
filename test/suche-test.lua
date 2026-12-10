@@ -143,6 +143,28 @@ w = { cfg = {}, suche = "auto" }
 suche(w)
 pruef(w.cfg.strom == turbI, "5b: Strom 0x0200 von der Turbinen-ID 0x1B bleibt erlaubt")
 
+-- 5c. Empfang (0.13.3): VFR 0xF010 vor RSSI 0xF101; ohne VFR RSSI; ohne beide RX VFR 0xF011 vor RSSI;
+-- ein von Hand oder früher gesetzter RSSI bleibt (Suche füllt nur leere Felder)
+local vfr = sensor("VFR 2.4G", 0xF010, 0, 0x1A, nil, 99)
+local rxvfr = sensor("RX VFR", 0xF011, 0, 0x1A, nil, 97)
+local rssiE = sensor("RSSI 2.4G", 0xF101, 0, 0x18, nil, 80)
+SENS = { rssiE, vfr }
+w = { cfg = {}, suche = "auto" }
+suche(w)
+pruef(w.cfg.rssi == vfr, "5c: VFR vor RSSI erwartet")
+SENS = { rssiE }
+w = { cfg = {}, suche = "auto" }
+suche(w)
+pruef(w.cfg.rssi == rssiE, "5c: ohne VFR muss RSSI gewählt werden")
+SENS = { rssiE, rxvfr }
+w = { cfg = {}, suche = "auto" }
+suche(w)
+pruef(w.cfg.rssi == rxvfr, "5c: RX VFR vor RSSI erwartet")
+SENS = { rssiE, vfr }
+w = { cfg = { rssi = rssiE }, suche = "menue" }
+suche(w)
+pruef(w.cfg.rssi == rssiE, "5c: gesetzter RSSI muss bleiben")
+
 -- 6. Viele Sensoren (80): Befehlsgrenze
 local viele = liste(fremd, jc, neu)
 for i = 1, 66 do viele[#viele + 1] = sensor("Sensor " .. i, 0x0500 + (i % 16), 0, i % 27, UNIT_RPM, i) end
