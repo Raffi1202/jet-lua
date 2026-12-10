@@ -37,6 +37,20 @@ local JETCAT = {
   [0x0F] = { "Strom 2", "Current 2", "UNIT_AMPERE", 1 }, [0x10] = { "Tank", "Fuel", "UNIT_PERCENT", 0 },
 }
 
+-- 0.13.2: Jet-Feld (Schlüssel in w.cfg) je Kennung, damit Jet die angelegten Sensoren gleich selbst zuordnet.
+-- Die Sensorliste von Ethos (getSources) zeigt neue Sensoren am Sender erst nach dem Neuladen des Modells
+-- (Sendertest 10.12.2026: die Suche danach fand sie nicht, alle Felder blieben leer). JetCat nur Turbine 1.
+local FELD_XC = { [0x4400] = "egt", [0x4401] = "rpm", [0x4402] = "gasQ", [0x4403] = "ecu", [0x4404] = "pumpe",
+  [0x4405] = "proz", [0x4406] = "status" }
+local FELD_JC = { [0x00] = "hoehe", [0x01] = "pumpe", [0x02] = "strom", [0x04] = "status", [0x05] = "ml",
+  [0x06] = "fluss", [0x07] = "schub", [0x08] = "soll", [0x09] = "speed", [0x0A] = "welle", [0x0C] = "egt",
+  [0x0D] = "rpm", [0x0E] = "ecu", [0x10] = "proz" }
+local function feldVon(a)
+  if FELD_XC[a] then return FELD_XC[a] end
+  if a >= 0x5000 and a <= 0x50FF then return FELD_JC[a % 0x100] end
+  return nil
+end
+
 -- 1 = Xicoy, 2 = JetCat, nil = keine Kennung zum Anlegen (z. B. 0x0A10)
 local function marke(a)
   if XICOY[a] then return 1 end
@@ -159,6 +173,24 @@ local function plan(w)
   return false                              -- Rückfrage offen, nichts zu melden
 end
 
+-- Schritt 3 (0.13.2): die angelegten Sensoren den Jet-Feldern zuordnen. Ein Feld wird gesetzt, wenn es leer ist,
+-- wenn sein Sensor nicht mehr antwortet (gelöscht) oder wenn er dieselbe Kennung hat (alter Sensor derselben Art,
+-- z. B. «Xicoy EGT 1B» vor dem Löschen). Was von Hand auf einen anderen Sensor gesetzt ist, bleibt.
+local function zuordnen(w)
+  local c, n = w.cfg, 0
+  for f, e in pairs(w.anNeuF or {}) do
+    local q = c and c[f]
+    local setzen = q == nil
+    if not setzen then
+      local ok, a = pcall(function() return q:appId() end)
+      setzen = not ok or a == nil or a == e[3]
+    end
+    if setzen and c then c[f] = e[1] n = n + 1 end
+  end
+  w.anNeuF = nil
+  w.anZugeordnet = n
+end
+
 -- Schritt 2: anlegen, JE_AUFRUF Sensoren je Aufruf
 local function los(w)
   local l = w.anlegenListe or {}
@@ -188,13 +220,20 @@ local function los(w)
       w.fZeit = w.fZeit or {}
       w.fSensoren[s[1] * 64 + s[2]] = x
       w.anlegenOk = (w.anlegenOk or 0) + 1
+      local f = feldVon(s[1])
+      if f then                                     -- je Feld einer; bei zwei Physical IDs gewinnt 0x1B
+        w.anNeuF = w.anNeuF or {}
+        local alt = w.anNeuF[f]
+        if alt == nil or (s[2] == 0x1B and alt[2] ~= 0x1B) then w.anNeuF[f] = { x, s[2], s[1] } end
+      end
     end
     n = n + 1
   end
   if w.anlegenNr < #l then return nil end
   local k = w.anlegenOk or 0
   w.anlegenListe, w.anlegenNr, w.anlegenOk, w.anlegenText = nil, nil, nil, nil
-  if k == 0 then return w.T.anFehler end
+  if k == 0 then w.anNeuF = nil return w.T.anFehler end
+  zuordnen(w)
   if model.dirty then pcall(model.dirty) end
   w.anlegenNeu = true
   return string.format(w.T.anFertig, tostring(k))

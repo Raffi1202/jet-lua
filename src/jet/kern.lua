@@ -1539,7 +1539,9 @@ function K.wecke(w)
           end
           if w.anlegenNeu then
             w.anlegenNeu = nil
-            w.suche, w.suchJob = "auto", nil      -- neue Sensoren gleich leeren Feldern zuweisen
+            if (w.anZugeordnet or 0) > 0 then grenzen(w) end   -- 0.13.2: anlegen.lua hat die Felder schon gesetzt
+            w.anZugeordnet = nil
+            w.suche, w.suchJob = "auto", nil      -- übrige leere Felder (RSSI, Empfängerakku …) wie bisher suchen
           end
         end
       end
