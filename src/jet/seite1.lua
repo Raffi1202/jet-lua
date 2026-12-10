@@ -59,7 +59,7 @@ local function inhalt(w, Z, n, klein)
   elseif n == 6 then
     local a = w.akt
     return { titel = klein and T.t6 or (T.t6 .. " ml/min"), wert = ganz(v.fluss), einheit = "ml/min",
-      anteil = v.fluss and v.fluss / 1000, farbe = C.hblau, akzent = C.hblau,
+      anteil = v.fluss and v.fluss / 1000, farbe = C.hblau, akzent = C.hblau, kurz = klein and "  ml/min" or nil,
       unten = a and a[3] and string.format(T.verbr, ganz(a[3])) or nil }
   elseif n == 7 then
     local pw = v.pumpePW
@@ -76,7 +76,7 @@ local function inhalt(w, Z, n, klein)
       anteil = v.hoehe and v.hoehe / max(1, (w.g.hoeheA or 150) * 1.2), farbe = Z.stufenFarbe(st.hoehe, C.hblau),
       unten = mx(ganz(v.hoeheHoch), " m"), st = st.hoehe, akzent = C.hblau }
   elseif n == 10 then
-    return { titel = T.t10, wert = v.speed and (ganz(v.speed) .. (klein and "" or "  km/h")), einheit = "km/h",
+    return { titel = T.t10, wert = v.speed and (ganz(v.speed) .. (klein and "" or "  km/h")), einheit = "km/h", kurz = klein and "  km/h" or nil,
       anteil = v.speed and v.speed / max(1, w.g.speedA or 400), farbe = Z.stufenFarbe(st.speed, C.hblau),
       unten = mx(ganz(v.speedHoch), ""), st = st.speed, akzent = C.hblau }
   elseif n == 11 then
