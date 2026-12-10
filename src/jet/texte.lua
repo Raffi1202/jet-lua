@@ -81,6 +81,7 @@ local TEXT = {
   mNr = { "Lauf Nr. zum Löschen", "Run no. to delete" }, mLoeschen = { "Lauf löschen", "Delete run" },
   mLoeschenK = { "Löschen", "Delete" }, mListe = { "Ganze Liste löschen", "Delete whole list" },
   mZuordnung = { "Zuordnung prüfen", "Check assignment" },
+  mSucheHinweis = { "Nach «Suchen»: Menü schliessen, dann ist die Suche fertig", "After «Search»: close the menu, then the search is done" },
   mPasst = { "%s Sensoren passen, gewählt: %s - bitte prüfen", "%s sensors match, chosen: %s - please check" },
   mKeiner = { "kein Sensor", "no sensor" },
   -- Studio-Datei (Lua-Studio-Format v1)

@@ -95,6 +95,8 @@ return function(w, F, fertig, suche, aktion, K)
   -- nach einer Suche mit mehreren passenden Sensoren der Hinweis «n Sensoren passen».
   local pz = form.addExpansionPanel(T.mZuordnung or "Zuordnung")
   pcall(pz.open, pz, false)
+  -- Die Suche läuft im wakeup und der ruht bei offenem Menü: das Ergebnis steht erst nach dem Schliessen hier
+  form.addStaticText(form.addLine(T.mSucheHinweis or "", pz), nil, "")
   local function hx(x, stellen)
     if type(x) ~= "number" or x ~= x or x < 0 or x > 65535 then return "?" end
     return string.format("%0" .. stellen .. "X", math.floor(x))
