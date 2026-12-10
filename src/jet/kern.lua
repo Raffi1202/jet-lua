@@ -381,6 +381,20 @@ local SLAVE_F = { "rpm", "egt", "proz", "ecu", "status", "ml" }
 -- (Drehzahl vor dem Faktor). Kurze Unterschiede beim Hoch- und Runterlaufen fängt melde (AN_S) und die Spanne ab.
 local WIDERSPRUCH = { egt = { 50, 0.15 }, rpm = { 5000, 0.15 }, ecu = { 0.5, 0 }, proz = { 10, 0 } }
 
+-- 0.13.2: Ist die Quelle des Feldes k eine Prozent-Quelle (z. B. VFR statt RSSI)? Einmal je Quelle gemerkt.
+local function proz(w, k, q)
+  if q == nil or UNIT_PERCENT == nil then return nil end
+  local m = w.ehMerk
+  if m == nil then m = {} w.ehMerk = m end
+  local e = m[k]
+  if e == nil or e[1] ~= q then
+    local ok, u = pcall(q.unit, q)
+    e = { q, ok and u == UNIT_PERCENT or false }
+    m[k] = e
+  end
+  return e[2] or nil
+end
+
 -- 32-Bit-Wert mit Vorzeichen (Statuscodes sind negativ)
 local function signiert(x)
   if x >= 0x80000000 and x <= 0xFFFFFFFF then return x - 0x100000000 end
@@ -598,6 +612,9 @@ local function lesen(w, now, dt)
   if v.rssi and v.rssi < 0 then v.rssi, v.dbm = v.rssi + 120, true end
   v.dbm2 = nil
   if v.rssi2 and v.rssi2 < 0 then v.rssi2, v.dbm2 = v.rssi2 + 120, true end
+  -- 0.13.2: Empfang darf auch ein VFR-Sensor (%) sein: Einheit der Quelle einmal je Quelle lesen, Anzeige dann «%»
+  v.rssiProz = proz(w, "rssi", c.rssi)
+  v.rssi2Proz = proz(w, "rssi2", c.rssi2)
   v.gas = v.gasS or v.gasP
   local h = hersteller(w)
   v.pumpePW = h == 4 and c.vsEcu == 1          -- Kingtech am VSpeak: Pumpe als Leistung «PW» (2,57 V = 257 PW)

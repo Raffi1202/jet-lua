@@ -403,7 +403,7 @@ function Z.leiste(w, L)
   local zt = Z.zeit(a and a[2] or 0)
   Z.text(L, x, sb / 2, zt, 22, C.weiss, LEFT)
   x = x + Z.breite(L, zt, 22) + 12 * s
-  local rt = v.rssi and ((L.klein and "" or (T.empfang .. " ")) .. string.format("%.0f %s", v.dbm and v.rssi - 120 or v.rssi, v.dbm and "dBm" or "dB")) or nil
+  local rt = v.rssi and ((L.klein and "" or (T.empfang .. " ")) .. string.format("%.0f %s", v.dbm and v.rssi - 120 or v.rssi, v.dbm and "dBm" or (v.rssiProz and "%" or "dB"))) or nil
   local rb = 0
   if rt then
     rb = Z.breite(L, rt, 16)
