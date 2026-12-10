@@ -10,6 +10,9 @@
 -- (JE_LESEN je Aufruf), prüft und öffnet die Rückfrage,
 -- «los» legt je Aufruf JE_AUFRUF Sensoren an. Rückgabe: nil = läuft noch, sonst der Hinweistext.
 local JE_AUFRUF = 3
+local MIN_RAHMEN = 5      -- so viele glaubhafte Rahmen braucht eine Kennung, bevor Jet einen Sensor anlegt
+local FRISCH_S = 10      -- und der letzte darf höchstens so viele Sekunden älter sein als der neueste
+local ANTEIL = 0.25      -- zweite Physical ID derselben AppID: mindestens dieser Anteil der Rahmen der stärksten
 local floor = math.floor
 
 local function u(n) return _G[n] end   -- Einheit nur setzen, wenn Ethos sie kennt
@@ -33,6 +36,13 @@ local JETCAT = {
   [0x0D] = { "RPM", "RPM", "UNIT_RPM", 0, 250000 }, [0x0E] = { "ECU V", "ECU V", "UNIT_VOLT", 2 },
   [0x0F] = { "Strom 2", "Current 2", "UNIT_AMPERE", 1 }, [0x10] = { "Tank", "Fuel", "UNIT_PERCENT", 0 },
 }
+
+-- 1 = Xicoy, 2 = JetCat, nil = keine Kennung zum Anlegen (z. B. 0x0A10)
+local function marke(a)
+  if XICOY[a] then return 1 end
+  if a >= 0x5000 and a <= 0x53FF and JETCAT[a % 0x100] then return 2 end
+  return nil
+end
 
 -- Definition zur AppID: { Name, Einheit, Kommastellen, Maximum } oder nil
 local function def(a, sp)
@@ -59,6 +69,7 @@ local JE_LESEN = 20
 local function lesen(w)
   if w.anQ == nil then
     w.anQ, w.anI, w.anDa, w.anF = {}, 0, {}, {}
+    w.anIds, w.anZahl = nil, nil               -- Auswahl eines abgebrochenen Laufs verwerfen
     if system.getSources and CATEGORY_TELEMETRY_SENSOR then
       local ok, l = pcall(system.getSources, CATEGORY_TELEMETRY_SENSOR)
       if ok and type(l) == "table" then w.anQ = l end
@@ -66,6 +77,7 @@ local function lesen(w)
     return false
   end
   local l, da = w.anQ, w.anDa
+  if w.anI >= #l then return true end        -- fertig erst im nächsten Aufruf: die Schritte danach brauchen einen eigenen
   local bis = math.min(#l, w.anI + JE_LESEN)
   for i = w.anI + 1, bis do
     local a, p = rufe(l[i], "appId"), rufe(l[i], "physId")
@@ -77,7 +89,42 @@ local function lesen(w)
     end
   end
   w.anI = bis
-  return bis >= #l
+  return false
+end
+
+-- Schritt 1a2 (eigener Aufruf, Befehlsgrenze): welche Kennungen angelegt werden dürfen -> w.anIds, w.anZahl
+local function auswahl(w)
+  -- Nur Kennungen, die wiederholt mit glaubhaftem Wert von der richtigen Physical ID kommen (mindestens MIN_RAHMEN,
+  -- der letzte glaubhafte höchstens FRISCH_S vor dem neuesten). Sendertest 10.12.2026: Rahmen unter einer zweiten
+  -- ID (0x13) und eine JetCat-Kennung bei einer Xicoy ergaben Sensoren ohne Werte und «Sensorkonflikt».
+  -- Dazu: nur die Marke mit den meisten Kennungen (ein Modell hat eine Turbinenmarke), und je AppID eine weitere
+  -- Physical ID nur, wenn sie mindestens ANTEIL der Rahmen der stärksten ID dieser AppID schickt.
+  local D = w.diag or {}
+  local neu, stark = 0, {}
+  for k, e in pairs(D) do
+    if (e[10] or 0) > neu then neu = e[10] end
+    local a = e[8] or k // 64
+    if marke(a) and (e[9] or 0) > (stark[a] or 0) then stark[a] = e[9] end
+  end
+  local q, qh, anz, menge = {}, {}, { 0, 0 }, { 0, 0 }
+  for k, e in pairs(D) do
+    local a = e[8] or k // 64
+    local h, z = marke(a), e[9] or 0
+    if h and e[1] and z >= MIN_RAHMEN and z >= ANTEIL * stark[a] and neu - (e[10] or 0) <= FRISCH_S then
+      q[#q + 1], qh[#q + 1] = k, h
+      anz[h], menge[h] = anz[h] + 1, menge[h] + z
+    end
+  end
+  local herst = (anz[1] > anz[2] or (anz[1] == anz[2] and menge[1] >= menge[2])) and 1 or 2
+  local ids, zahl = {}, {}
+  for i, k in ipairs(q) do
+    if qh[i] == herst then
+      local a = D[k][8] or k // 64
+      ids[#ids + 1] = k
+      zahl[a] = (zahl[a] or 0) + 1                -- gleiche AppID von mehreren Physical IDs: ID an den Namen
+    end
+  end
+  w.anIds, w.anZahl = ids, zahl
 end
 
 -- Schritt 1b: was ankommt und fehlt. Setzt w.anlegenListe und öffnet die Rückfrage, oder gibt einen Hinweis zurück.
@@ -87,26 +134,21 @@ local function plan(w)
   w.anQ, w.anI, w.anDa = nil, nil, nil
   local liste, namen, gesehen = {}, {}, 0
   w.anlegenHer = nil
-  local ids, zahl = {}, {}
-  for k in pairs(w.diag or {}) do
-    ids[#ids + 1] = k
-    local a = w.diag[k][8] or k // 64
-    zahl[a] = (zahl[a] or 0) + 1                -- gleiche AppID von mehreren Physical IDs: ID an den Namen
-  end
+  local D = w.diag or {}
+  local ids, zahl = w.anIds or {}, w.anZahl or {}
+  w.anIds, w.anZahl = nil, nil
   table.sort(ids)
   for _, k in ipairs(ids) do
-    local e = w.diag[k]
+    local e = D[k]
     local a, p = e[8] or k // 64, e[1]
-    local d = def(a, w.sp)
-    if d and p then
-      gesehen = gesehen + 1
-      if not da[a * 64 + p] then
-        if zahl[a] > 1 then d[1] = (d[1]:sub(1, 12) .. string.format(" %02X", p)) end
-        liste[#liste + 1] = { a, p, d[1], d[2], d[3], d[4] }
-        local her, rest = d[1]:match("^(%S+) (.*)$")      -- Hersteller nur einmal: «Xicoy: EGT, RPM, …»
-        if her ~= w.anlegenHer then namen[#namen + 1] = her .. ": " .. rest else namen[#namen + 1] = rest end
-        w.anlegenHer = her
-      end
+    gesehen = gesehen + 1
+    if not da[a * 64 + p] then
+      local d = def(a, w.sp)
+      if zahl[a] > 1 then d[1] = (d[1]:sub(1, 12) .. string.format(" %02X", p)) end
+      liste[#liste + 1] = { a, p, d[1], d[2], d[3], d[4] }
+      local her, rest = d[1]:match("^(%S+) (.*)$")      -- Hersteller nur einmal: «Xicoy: EGT, RPM, …»
+      if her ~= w.anlegenHer then namen[#namen + 1] = her .. ": " .. rest else namen[#namen + 1] = rest end
+      w.anlegenHer = her
     end
   end
   if gesehen == 0 then return T.anKeine end
@@ -161,6 +203,7 @@ end
 return function(w)
   if w.anlegen == "plan" or w.anlegen == "scan" then
     if not lesen(w) then return nil end
+    if w.anlegen == "plan" and w.anIds == nil then auswahl(w) return nil end   -- eigener Aufruf
     local modus = w.anlegen
     w.anlegen = nil
     w.fSensoren, w.fZeit, w.anF = w.anF, w.fZeit or {}, nil   -- vorhandene Turbinen-Sensoren, die Jet füttert

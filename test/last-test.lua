@@ -260,12 +260,13 @@ local function fall(g, dunkel, seite, art)
     end
   end
   if art == "an" and type(w) == "table" then   -- schlimmster Fall: 24 bekannte AppIDs, alle fehlen im Modell
-    local ids = { 0x4400, 0x4401, 0x4402, 0x4403, 0x4404, 0x4405, 0x4406, 0x5000, 0x5001, 0x5002, 0x5004, 0x5005,
-      0x5006, 0x5007, 0x5008, 0x5009, 0x500A, 0x500C, 0x500D, 0x500E, 0x500F, 0x5010, 0x510C, 0x520D }
+    -- 0.13.0: 24 Kennungen einer Marke (JetCat Turbine 1 und 2), weil nur eine Marke angelegt wird
+    local ids = { 0x5000, 0x5001, 0x5002, 0x5004, 0x5005, 0x5006, 0x5007, 0x5008, 0x5009, 0x500A, 0x500C, 0x500D,
+      0x500E, 0x500F, 0x5010, 0x5100, 0x5101, 0x5102, 0x5104, 0x5105, 0x5106, 0x5107, 0x5108, 0x5109 }
     w.nDiag = 0
     for i, a in ipairs(ids) do
       local ph = i % 2 == 0 and 0x1B or 0x0B
-      w.diag[a * 64 + ph] = { ph, 1000 + i, T, false, 0, 1, 1, a }
+      w.diag[a * 64 + ph] = { ph, 1000 + i, T, false, 0, 1, 1, a, 10, T }   -- 10 glaubhafte Rahmen, zuletzt T (ab 0.13.0 nötig)
       w.nDiag = w.nDiag + 1
     end
     SENSOREN = hundertSensoren()

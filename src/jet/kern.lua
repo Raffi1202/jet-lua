@@ -395,7 +395,9 @@ K.GILT_S = GILT_S
 
 -- Telemetrie-Check (0.13.0): letzter Rahmen je AppID, auch verworfene, damit man am Sender sieht, was ankommt.
 -- Schlüssel AppID × 64 + Physical ID (dieselbe AppID von zwei Geräten = zwei Zeilen), ohne lesbare ID 63.
--- Eintrag: { Physical ID, Rohwert, Zeit, Feld oder false, Grund, Teiler, Turbine, AppID }. Höchstens DIAG_N Zeilen.
+-- Eintrag: { Physical ID, Rohwert, Zeit, Feld oder false, Grund, Teiler, Turbine, AppID, Anzahl glaubhafte Rahmen,
+-- Zeit des letzten glaubhaften }.
+-- Höchstens DIAG_N Zeilen.
 local DIAG_N = 24
 local function diagMerken(w, a, p, x, now, feld, grund, teil, t)
   local D = w.diag
@@ -408,6 +410,7 @@ local function diagMerken(w, a, p, x, now, feld, grund, teil, t)
     w.nDiag = w.nDiag + 1
   end
   e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8] = p, x, now, feld or false, grund, teil, t, a
+  if grund == 0 then e[9], e[10] = (e[9] or 0) + 1, now end   -- für «Sensoren anlegen»: Zahl und Zeit glaubhafter Rahmen
 end
 
 local function rahmenLesen(w, now)
