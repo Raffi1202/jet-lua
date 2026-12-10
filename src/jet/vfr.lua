@@ -1,7 +1,9 @@
 -- VFR-Quelle selbst suchen (Vorlage Jet 0.11.0, 30.11.2026) für Luas ohne gespeicherte VFR-Quelle.
 -- Andere Luas übernehmen diese Datei WÖRTLICH. Die Quelle wird nicht gespeichert (Widget-Speicher und FORMAT bleiben),
 -- sondern je Modell im wakeup gesucht: Sensorliste in Schritten zu 10 Sensoren (Befehlsgrenze), zuerst VFR (0xF010),
--- sonst RX VFR (0xF011). Nichts gefunden: nach 10 s neu versuchen (Sensoren erscheinen erst mit der Telemetrie).
+-- sonst RX VFR (0xF011). Unveröffentlicht (Jet): die Suche läuft alle 10 s von neuem, auch wenn schon eine Quelle da ist,
+-- und nimmt immer die aktuelle aus der Sensorliste (nach «Alle Sensoren löschen» hält die Leiste keine tote Quelle fest).
+-- Nichts gefunden: nach 10 s neu versuchen (Sensoren erscheinen erst mit der Telemetrie).
 -- X18RS (Ethos 26.2): nur system.getSources(Zahl) liefert Sensoren; Tabellenfilter und getSource{appId} taugen nicht.
 --
 -- Aufruf im wakeup (nicht im selben Aufruf wie andere schwere Schritte):  VFR(w, now)
@@ -14,7 +16,6 @@ local VFR_ID, RXVFR_ID = 0xF010, 0xF011
 local JE_AUFRUF = 10
 
 return function(w, now)
-  if w.qVfr then return false end
   local J = w.vfrJob
   if J == false then
     if now - (w.tVfr or 0) < 10 then return false end
@@ -37,7 +38,7 @@ return function(w, now)
     if q ~= nil and type(q.appId) == "function" then
       local ok, id = pcall(q.appId, q)
       if ok and id == VFR_ID then
-        w.qVfr, w.vfrJob = q, false
+        w.qVfr, w.vfrJob, w.tVfr = q, false, now
         return true
       elseif ok and id == RXVFR_ID and not J.rx then
         J.rx = q

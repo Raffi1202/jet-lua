@@ -36,7 +36,8 @@ local KURZ = { [1] = "VFR", [2] = "RSSI", [3] = "LQ", [4] = "RX", [7] = "", [10]
 local function feldText(w, code, punkt)
   local v = w.v
   if code == 1 then return v.vfr and string.format("%.0f %%", v.vfr)
-  elseif code == 2 then return v.rssi and string.format("%.0f %%", v.rssi)
+  elseif code == 2 then       -- Empfang: VFR in %, sonst RSSI in dB (dBm bei negativem Wert)
+    return v.rssi and string.format("%.0f %s", v.dbm and v.rssi - 120 or v.rssi, v.dbm and "dBm" or (v.rssiProz and "%" or "dB"))
   elseif code == 3 then return v.lq and string.format("%.0f %%", v.lq)
   elseif code == 4 then return v.rx and (string.format("%.1f", v.rx):gsub("%.", punkt and "." or ",") .. " V")
   elseif code == 7 then
@@ -141,7 +142,7 @@ function M.zeichne(w, L, Z)
         if t then bw = Z.text(L, x, mitte, t, 16, C.text, RIGHT, x - grenze)
         else bw = Z.strich(L, x, mitte, 16, C.grau, RIGHT) end
         x = x - bw
-        local k = KURZ[code]
+        local k = (code == 2 and v.rssiVfr) and "VFR" or KURZ[code]
         if k and k ~= "" then x = x - 4 * s - Z.text(L, x - 4 * s, mitte, k, 12, C.dim, RIGHT) end
         x = x - 16 * s
       end

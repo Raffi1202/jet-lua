@@ -82,12 +82,13 @@ local function inhalt(w, Z, n, klein)
   elseif n == 11 then
     local d0 = v.dbm and 120 or 0
     local eh = v.dbm and "dBm" or (v.rssiProz and "%" or "dB")   -- 0.13.2: VFR-Sensor als Empfang
+    local lb = (v.rssiVfr and "VFR" or "RSSI") .. " "             -- Unveröffentlicht: «VFR 97 %» bzw. «RSSI 80 dB»
     local z = nil
     if v.rx then z = "RX " .. Z.zahl(v.rx, 1) .. " V" end
     if v.rssiTief and not klein then z = (z and (z .. "  ") or "") .. T.tiefst .. " " .. ganz(v.rssiTief - d0) end
     local stx = st.rssi
     if st.rx and (stx == nil or st.rx > stx) then stx = st.rx end
-    return { titel = T.t11, wert = v.rssi and (ganz(v.rssi - d0) .. "  " .. eh), einheit = eh,
+    return { titel = T.t11, wert = v.rssi and (lb .. ganz(v.rssi - d0) .. "  " .. eh), einheit = eh,
       anteil = v.rssi and v.rssi / 100, farbe = Z.stufenFarbe(stx, C.gruen), unten = z, st = stx,
       wertFarbe = C.sGruen, akzent = C.gruen }
   elseif n == 12 then
@@ -113,7 +114,8 @@ local function inhalt(w, Z, n, klein)
   elseif n == 18 then                                  -- 0.12.0 zweiter Empfänger
     local d0 = v.dbm2 and 120 or 0
     local eh = v.dbm2 and "dBm" or (v.rssi2Proz and "%" or "dB")
-    return { titel = T.t18, wert = v.rssi2 and (ganz(v.rssi2 - d0) .. "  " .. eh), einheit = eh,
+    local lb = (v.rssi2Vfr and "VFR" or "RSSI") .. " "
+    return { titel = T.t18, wert = v.rssi2 and (lb .. ganz(v.rssi2 - d0) .. "  " .. eh), einheit = eh,
       anteil = v.rssi2 and v.rssi2 / 100, farbe = Z.stufenFarbe(st.rssi2, C.gruen), st = st.rssi2,
       wertFarbe = C.sGruen, akzent = C.gruen }
   elseif n == 19 then

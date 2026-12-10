@@ -216,8 +216,10 @@ M.folge = {
 -- bleiben stehen, damit ein Update die Zuweisungen behält (Lehre Motoren ECU 1.2.0, 19.11.2026).
 -- FORMAT 2 (0.5.0): nach den Quellen folgt die im Menü gewählte Studio-Datei (Pfad, "" = automatisch).
 -- FORMAT 3 (0.12.0): drei Quellen mehr (RSSI 2, Empfängerakku 2, Tank voll; Tank voll ab 0.12.1 nur Platzhalter).
-M.FORMAT = 3
-M.FORMATE = { [1] = 22, [2] = 22, [3] = 25 }
+-- FORMAT 4 (Unveröffentlicht): nach der Studio-Wahl zwei Merker (Empfang und Empfang 2: 1 = die Suche hat RSSI eingetragen,
+-- das Lua wechselt selbst auf VFR, sobald es einen gibt; 0 = nicht). Die Quellen bleiben 25.
+M.FORMAT = 4
+M.FORMATE = { [1] = 22, [2] = 22, [3] = 25, [4] = 25 }
 -- Format der Datei daten/<Modell>.txt: 2 ab 0.1.1 (0.1.0 schrieb keine Nummer)
 M.DVER = 2
 
@@ -405,6 +407,7 @@ function M.lies(w)
   end
   w.cfg = c
   w.studioWahl = ""
+  w.merk = {}                                   -- Empfang: Suche hat RSSI eingetragen (FORMAT 4)
   local gefunden = false
   -- Quellen aus dem Widget-Speicher, in jedem bekannten Format
   if storage and storage.read then
@@ -420,7 +423,10 @@ function M.lies(w)
       local werte = {}
       for i = 1, anz do werte[i] = hol("q" .. i) end
       local wahl = fmt >= 2 and hol("wahl") or ""
+      local m1, m2 = nil, nil
+      if fmt >= 4 then m1, m2 = hol("m1"), hol("m2") end
       if hol("ende") == fmt then
+        w.merk = { rssi = (m1 == 1) or nil, rssi2 = (m2 == 1) or nil }
         w.studioWahl = (type(wahl) == "string" and #wahl <= 120) and wahl or ""
         gefunden = true
         for i, name in ipairs(q) do
@@ -491,6 +497,9 @@ function M.schreibe(w)
     pcall(storage.write, "q" .. i, istQuelle(v) and v or 0)
   end
   pcall(storage.write, "wahl", type(w.studioWahl) == "string" and w.studioWahl or "")
+  local mk = w.merk or {}
+  pcall(storage.write, "m1", (mk.rssi and c.rssi ~= nil) and 1 or 0)    -- Merker nur, solange das Feld belegt ist
+  pcall(storage.write, "m2", (mk.rssi2 and c.rssi2 ~= nil) and 1 or 0)
   pcall(storage.write, "ende", M.FORMAT)
 end
 

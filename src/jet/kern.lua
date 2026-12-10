@@ -204,6 +204,33 @@ local function grenzen(w)
   sprache(w)
 end
 
+-- Empfang (Entscheid 10.12.2026): Hat die Suche RSSI eingetragen (Merker w.merk, gespeichert) und gibt es jetzt VFR (die
+-- Suche in vfr.lua hat w.qVfr gefunden), ersetzt das Lua das RSSI selbst durch VFR. Von Hand gewählte Quellen bleiben.
+function K.vfrWechsel(w)
+  local m, c = w.merk, w.cfg
+  if not (m and w.qVfr) then return false end
+  local neu = false
+  for _, f in ipairs({ "rssi", "rssi2" }) do
+    if m[f] then
+      if c[f] ~= nil then c[f], neu = w.qVfr, true end
+      m[f] = nil
+    end
+  end
+  if neu then
+    grenzen(w)
+    if model and model.dirty then pcall(model.dirty) end
+  end
+  return neu
+end
+
+-- Automatische Sensorsuche fällig? Erster Start ohne gespeicherte Einstellungen: alle 5 s. Danach alle 10 s, solange
+-- Drehzahl oder EGT (Pflichtfelder) leer sind. Immer nur mit Telemetrie und wenn keine Suche läuft.
+function K.autoFaellig(w, now)
+  if not w.v.tele or w.suche or (TEST and (TEST.v or TEST.ohne or TEST.tele ~= nil)) then return false end
+  if not (w.autoOffen or w.cfg.rpm == nil or w.cfg.egt == nil) then return false end
+  return now - (w.tAuto or -100) >= (w.autoOffen and 5 or 10)
+end
+
 -- Vorgabe des Schalter-Standards des Users: Turbine aus = SF oben, Ansage = SG unten (nur beim ersten Start).
 -- Ethos findet Schalterstellungen nur über die Nummer (SF↑ = 15, SG↓ = 20, gemessen 26.2.0); der Name der
 -- gefundenen Quelle wird verglichen und sonst in den ersten 60 Nummern gesucht.
@@ -389,10 +416,11 @@ local function proz(w, k, q)
   local e = m[k]
   if e == nil or e[1] ~= q then
     local ok, u = pcall(q.unit, q)
-    e = { q, ok and u == UNIT_PERCENT or false }
+    local ok2, id = pcall(q.appId, q)
+    e = { q, ok and u == UNIT_PERCENT or false, ok2 and (id == 0xF010 or id == 0xF011) or false }   -- 0.13.4: VFR an der AppID
     m[k] = e
   end
-  return e[2] or nil
+  return e[2] or nil, e[3] or nil
 end
 
 -- 32-Bit-Wert mit Vorzeichen (Statuscodes sind negativ)
@@ -613,8 +641,8 @@ local function lesen(w, now, dt)
   v.dbm2 = nil
   if v.rssi2 and v.rssi2 < 0 then v.rssi2, v.dbm2 = v.rssi2 + 120, true end
   -- 0.13.2: Empfang darf auch ein VFR-Sensor (%) sein: Einheit der Quelle einmal je Quelle lesen, Anzeige dann «%»
-  v.rssiProz = proz(w, "rssi", c.rssi)
-  v.rssi2Proz = proz(w, "rssi2", c.rssi2)
+  v.rssiProz, v.rssiVfr = proz(w, "rssi", c.rssi)
+  v.rssi2Proz, v.rssi2Vfr = proz(w, "rssi2", c.rssi2)
   v.gas = v.gasS or v.gasP
   local h = hersteller(w)
   v.pumpePW = h == 4 and c.vsEcu == 1          -- Kingtech am VSpeak: Pumpe als Leistung «PW» (2,57 V = 257 PW)
@@ -1571,12 +1599,19 @@ function K.wecke(w)
           w.autoOffen = false
         end
       end
-    elseif frei and w.v.tele and not w.qVfr and (w.vfrJob ~= false or now - (w.tVfr or 0) >= 10)
+    elseif frei and w.v.tele and (w.vfrJob ~= false or now - (w.tVfr or 0) >= 10)
       and not (Z and ansichtWartet(w)) then
-      -- 0.11.0: VFR-Quelle für die Kopfleiste in Schritten suchen (vfr.lua laden ist ein eigener Schritt)
+      -- 0.11.0: VFR-Quelle für die Kopfleiste in Schritten suchen (vfr.lua laden ist ein eigener Schritt).
+      -- Unveröffentlicht: alle 10 s von neuem, damit die Kopfleiste nie eine veraltete Quelle festhält; hat die Suche
+      -- RSSI eingetragen (Merker) und gibt es jetzt VFR, ersetzt es das RSSI.
       schwer = true
-      if VFR == nil then VFR = lade("vfr.lua") else VFR(w, now) end
-    elseif w.autoOffen and w.v.tele and not (TEST and (TEST.v or TEST.ohne or TEST.tele ~= nil)) and now - (w.tAuto or -100) >= 5 then
+      if VFR == nil then VFR = lade("vfr.lua") else
+        VFR(w, now)
+        if w.vfrJob == false then K.vfrWechsel(w) end
+      end
+    elseif K.autoFaellig(w, now) then
+      -- Unveröffentlicht: nach dem ersten Start sucht Jet weiter (alle 10 s), solange Drehzahl oder EGT leer sind
+      -- und Telemetrie da ist; die Suche läuft wie immer in Schritten unter der Befehlsgrenze
       w.tAuto = now
       w.nAuto = (w.nAuto or 0) + 1
       w.suche = "auto"

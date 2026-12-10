@@ -143,6 +143,7 @@ return function(w, F, fertig, suche, aktion, K)
           if c.ecuW == alt[1] and c.ecuA == alt[2] then c.ecuW, c.ecuA = neu[1], neu[2] end
         end
         c[feld] = v
+        if (feld == "rssi" or feld == "rssi2") and w.merk then w.merk[feld] = nil end   -- von Hand gewählt: bleibt immer
         fertig()
       end
       if art == "q" then

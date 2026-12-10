@@ -3,9 +3,9 @@
 -- dasselbe ergeben wie das Lesen mit 0.11.0; neue Einstellungen (0.12.0) stehen auf Werk. Danach neu
 -- schreiben (sicheres Speichern) und wieder lesen: gleich, keine .neu bleibt liegen. Rückweg: 0.11.0 liest die neue
 -- Datei ohne Verlust. Widget-Speicher (Ethos liest nach Reihenfolge): 0.11.0 schreibt FORMAT 2 mit 22 Quellen, der
--- neue Code liest alle 22 und die Studio-Wahl; FORMAT 3 schreibt und liest 25 Quellen. Exit-Code 0 = gut, 1 = Fehler.
--- Aufruf aus dem Repo-Ordner: /opt/homebrew/opt/lua@5.4/bin/lua test/update-test.lua [Ausgangsstand]
--- Ausgangsstand: 216aa40 (0.11.0, Werk) oder v0.12.0 (gleiches FORMAT 3, keine neuen Einstellungen).
+-- neue Code liest alle 22 und die Studio-Wahl; FORMAT 4 schreibt und liest 25 Quellen und zwei Merker (Empfang). Exit-Code 0 = gut, 1 = Fehler.
+-- Aufruf aus dem Repo-Ordner: lua test/update-test.lua [Ausgangsstand]
+-- Ausgangsstand: v0.12.1 (zuletzt veröffentlicht, FORMAT 3, Standard; braucht einen vollen Git-Clone mit Tags), v0.12.0 oder 216aa40 (0.11.0, FORMAT 2).
 local quelle = arg[0]:gsub("test/update%-test%.lua$", "") .. "src/jet/felder.lua"
 local tmp = os.tmpname()
 os.remove(tmp)
@@ -18,7 +18,7 @@ os.rename = function(a, b) return os_rename(pfad(a), pfad(b)) end
 model = { path = function() return "models/update.bin" end, name = function() return "UPDATE" end }
 storage = nil
 
-local BASIS = arg[1] or "216aa40"
+local BASIS = arg[1] or "v0.12.1"
 local VON12 = BASIS ~= "216aa40"
 local h = assert(io.popen("git show " .. BASIS .. ":src/jet/felder.lua"))
 local altText = h:read("a") h:close()
@@ -94,7 +94,7 @@ end
 pruefe(nNeu == (VON12 and 0 or 7) and aufWerk == nNeu, nNeu .. " neue Einstellungen ohne Quellen, " .. aufWerk .. " davon auf Werk")
 pruefe(VON12 or n.cfg.spritF == 0 and n.cfg.rx2W == 0 and n.cfg.rx2A == 0 and n.cfg.rssi2W == 45 and n.cfg.rssi2A == 40
   and n.cfg.rx2MA == true and n.cfg.rssi2MA == true, "Werk 0.12.x: Faktor 0 (aus), RX-Akku 2 aus, RSSI 2 45/40, Alarm auch bei aus")
-pruefe(NEU.FORMAT == ALT.FORMAT + (VON12 and 0 or 1) and NEU.FORMATE[ALT.FORMAT] == ALT.FORMATE[ALT.FORMAT] and #ALT.folge <= #NEU.folge,
+pruefe(NEU.FORMAT == 4 and NEU.FORMAT > ALT.FORMAT and NEU.FORMATE[ALT.FORMAT] == ALT.FORMATE[ALT.FORMAT] and #ALT.folge <= #NEU.folge,
   "FORMAT " .. ALT.FORMAT .. " -> " .. NEU.FORMAT .. ", altes Format lesbar, Reihenfolge nur hinten verlängert")
 for i = 1, #ALT.folge do
   if ALT.folge[i] ~= NEU.folge[i] then pruefe(false, "Reihenfolge geändert an Stelle " .. i) break end
@@ -114,7 +114,7 @@ pruefe(neuDa == nil, "keine .neu liegt mehr da")
 local r = { name = "Jet" }
 NEU.lies(r)
 while r.listeRoh do NEU.flugHappen(r, 4) end
-if VON12 then                                   -- 0.12.1 schreibt den Platzhalter spritF immer als 0
+if BASIS == "v0.12.0" then                      -- 0.12.1 schreibt den Platzhalter spritF immer als 0
   pruefe(a.cfg.spritF == 1000 and r.cfg.spritF == 0, "0.12.0-Datei mit spritF=" .. tostring(a.cfg.spritF)
     .. " nach Lesen und Schreiben: spritF=" .. tostring(r.cfg.spritF))
   a.cfg.spritF = 0
@@ -169,12 +169,12 @@ pruefe(VON12 or (ns.cfg.rssi2 == nil and ns.cfg.rx2 == nil and ns.cfg.swTank == 
 ns.cfg.rssi2, ns.cfg.rx2, ns.cfg.swTank = quelle(23), quelle(24), quelle(25)
 SP, pos = {}, 0
 NEU.schreibe(ns)
-pruefe(#SP == 28 and SP[1] == 3, "neu schreibt FORMAT 3: " .. #SP .. " Einträge")
+pruefe(#SP == 30 and SP[1] == 4, "neu schreibt FORMAT 4 (25 Quellen, Studio-Wahl, 2 Merker, Ende): " .. #SP .. " Einträge")
 local ns2 = { name = "Jet" }
 NEU.lies(ns2)
 local q3 = 0
 for i, k in ipairs(NEU.quellen()) do if ns2.cfg[k] and ns2.cfg[k].nr == i then q3 = q3 + 1 end end
-pruefe(q3 == 25 and ns2.studioWahl == "studio/x.lua", "FORMAT 3 Rundlauf: " .. q3 .. " von 25 Quellen")
+pruefe(q3 == 25 and ns2.studioWahl == "studio/x.lua" and ns2.merk ~= nil and next(ns2.merk) == nil, "FORMAT 4 Rundlauf: " .. q3 .. " von 25 Quellen, keine Merker")
 storage = nil
 -- 5. Datendatei aus 0.12.0 mit d_spritRest/d_spritUns (Pumpenrechnung, in 0.12.1 entfernt): liest ohne Fehler,
 -- alle übrigen Werte bleiben (der Kern verwirft die beiden Werte nach dem Lesen, siehe K.lies)
