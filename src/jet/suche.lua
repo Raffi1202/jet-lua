@@ -38,8 +38,9 @@ local RANG = {
 local TURB = { rpm = true, soll = true, egt = true, ecu = true, pumpe = true, status = true, ml = true, proz = true,
   fluss = true, schub = true, welle = true, strom = true, gasQ = true }
 local PHYS_TURBINE = 0x1B
--- Allgemeine AppIDs, die andere Geräte anders nutzen: nur von 0x1B nehmen (Temp2 ist sonst eine Temperatur)
-local NUR_1B = { temp2 = true }
+-- Allgemeine AppIDs, die andere Geräte anders nutzen: nur von 0x1B nehmen (Temp2 ist sonst eine Temperatur,
+-- Strom 0x0200 sonst der Regler eines Elektromotors im selben Modell; Sendertest 10.12.)
+local NUR_1B = { temp2 = true, strom = true }
 local FOLGE = { "rpm", "soll", "egt", "ecu", "pumpe", "status", "ml", "proz", "fluss", "schub", "hoehe", "speed",
   "welle", "strom", "gasQ", "rssi", "rx" }
 

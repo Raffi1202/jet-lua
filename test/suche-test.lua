@@ -131,6 +131,18 @@ w = { cfg = {}, suche = "auto" }
 suche(w)
 pruef(w.cfg.strom == jcI, "5: JetCat-Strom auf 0x1B vor fremdem FAS erwartet")
 
+-- 5b. Xicoy (sendet keinen Strom) + Elektromotor im selben Modell: Regler-Strom 0x0200 nie als ECU-Strom
+-- (Sendertest 10.12., SWIFT mit Turbine und E-Motor)
+SENS = { fas, xcEcu }
+w = { cfg = {}, suche = "auto" }
+suche(w)
+pruef(w.cfg.strom == nil, "5b: fremder Strom 0x0200 darf nicht als ECU-Strom gewählt werden")
+local turbI = sensor("Strom", 0x0200, 0, 0x1B, UNIT_AMPERE, 1.1)
+SENS = { fas, turbI }
+w = { cfg = {}, suche = "auto" }
+suche(w)
+pruef(w.cfg.strom == turbI, "5b: Strom 0x0200 von der Turbinen-ID 0x1B bleibt erlaubt")
+
 -- 6. Viele Sensoren (80): Befehlsgrenze
 local viele = liste(fremd, jc, neu)
 for i = 1, 66 do viele[#viele + 1] = sensor("Sensor " .. i, 0x0500 + (i % 16), 0, i % 27, UNIT_RPM, i) end
