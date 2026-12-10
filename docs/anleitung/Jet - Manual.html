@@ -111,8 +111,8 @@ a list of your runs. The pictures in this manual show the German display except 
   you do not need to set anything. Their lines in the group <b>Sensors</b> (e.g. Status, Set RPM, Pump) may stay empty.</li>
   <li>If other devices with the same IDs are connected to the receiver (e.g. an RPM sensor), tap <b>Reassign</b> next to
   <b>Reassign turbine values</b> at the top, then <b>YES, REASSIGN</b>. Jet then takes the turbine's sensor (Physical ID 0x1B) for every
-  turbine value, if there is one; signal, altitude and speed stay unless their sensor was deleted. If you used
-  «Delete all sensors» in the model and discovered again, also tap <b>Reassign</b> once: Jet then takes all values from the new sensors.</li>
+  turbine value, if there is one; signal, altitude and speed stay unless their sensor was deleted. If you delete
+  sensors in the model («Delete all sensors»), Jet empties the fields of those sensors by itself; after creating them again press <b>Search</b> and the search fills them again.</li>
   <li>Open the group <b>Sensors</b> and check every line. Select anything empty or wrong by hand. An empty line is allowed;
   the field then shows a dash.</li>
   <li>With <b>Find sensors (empty only)</b> › <b>Search</b> Jet later fills only the empty lines; your own choice stays.</li>
@@ -144,7 +144,7 @@ a list of your runs. The pictures in this manual show the German display except 
   <tr><td>Fuel flow, Thrust, Shaft RPM, ECU current</td><td>JetCat only (EngFuelFlow1, EngThrust1, EngShaftRpm1, EngCurrent1).</td></tr>
   <tr><td>Altitude, Speed</td><td>From the ECU (JetCat), the vario or GPS.</td></tr>
   <tr><td>Throttle % (sensor)</td><td>Throttle position from the ECU, e.g. «THRT» (Xicoy). Without a sensor Jet uses the throttle channel (group Switches).</td></tr>
-  <tr><td>Signal (VFR), Receiver battery</td><td>Reception and receiver battery voltage, e.g. «RxBatt». The search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. If the search entered RSSI and VFR appears later, Jet switches to VFR by itself. Sources chosen by hand stay.</td></tr>
+  <tr><td>Signal (VFR), Receiver battery</td><td>Reception and receiver battery voltage, e.g. «RxBatt». The search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. When setting up and at «Search» Jet takes VFR instead of an RSSI set by the search; in operation the source never changes. Sources chosen by hand stay.</td></tr>
   <tr><td>Signal 2 (VFR), Receiver battery 2</td><td>The same for a second receiver. Leave empty if there is none.</td></tr>
 </table>
 <p class="klein">Turbines 2 to 4 (JetCat) need no lines in the menu: Jet reads their values from the telemetry itself. A value read this way is valid for 5 seconds; if none arrives, the sensor from the menu applies again.</p>
@@ -407,6 +407,7 @@ itself. Jet reads the file when the model is loaded.</p>
   <tr><th>What you see</th><th>Cause</th><th>What to do</th></tr>
   <tr><td>Dashes everywhere, run time 0:00</td><td>No telemetry</td><td>Switch on receiver and ECU. Check that the receiver is bound.</td></tr>
   <tr><td>RPM, EGT, ECU battery or status show values of another device (e.g. RPM 8000 instead of 98400)</td><td>Another device sends the same ID (AppID) and was assigned</td><td>Menu top › <b>Reassign turbine values</b> › Reassign › «YES, REASSIGN». Then check «P1B» on these lines in «Check assignment».</td></tr>
+  <tr><td>Fields missing after deleting sensors (dash, menu «---»)</td><td>Jet empties fields whose sensor was deleted in Ethos</td><td>Create the sensors again, press <b>Search</b> in the widget menu: the search fills the empty fields again.</td></tr>
   <tr><td>Menu: Detected «nothing yet»</td><td>No turbine sensors assigned</td><td>Chapter 4: select the manufacturer, search. With JetCat, Xicoy and SportECU Jet detects the manufacturer as soon as telemetry from the turbine arrives.</td></tr>
   <tr><td>STATUS shows «Code 27» or similar</td><td>Manufacturer or ECU at VSpeak not selected, or a code Jet does not know</td><td>Check Menu › Manufacturer. If it stays «Code n»: note the code and what the ECU shows and report it.</td></tr>
   <tr><td>Orange «Set tank size» below FUEL</td><td>The ECU sends only ml, tank size is 0</td><td>Menu › Turbine › set Tank size.</td></tr>

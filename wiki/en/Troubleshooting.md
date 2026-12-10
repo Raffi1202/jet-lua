@@ -8,6 +8,7 @@
 |---|---|---|
 | Dashes everywhere, run time 0:00 | No telemetry | Switch on receiver and ECU. Check that the receiver is bound. |
 | RPM, EGT, ECU battery or status show values of another device (e.g. RPM 8000 instead of 98400) | Another device sends the same ID (AppID) and was assigned | Menu top › **Reassign turbine values** › Reassign › «YES, REASSIGN». Then check «P1B» on these lines in «Check assignment». |
+| Fields missing after deleting sensors (dash, menu «---») | Jet empties fields whose sensor was deleted in Ethos | Create the sensors again, press **Search** in the widget menu: the search fills the empty fields again. |
 | Menu: Detected «nothing yet» | No turbine sensors assigned | Chapter 4: select the manufacturer, search. With JetCat, Xicoy and SportECU Jet detects the manufacturer as soon as telemetry from the turbine arrives. |
 | STATUS shows «Code 27» or similar | Manufacturer or ECU at VSpeak not selected, or a code Jet does not know | Check Menu › Manufacturer. If it stays «Code n»: note the code and what the ECU shows and report it. |
 | Orange «Set tank size» below FUEL | The ECU sends only ml, tank size is 0 | Menu › Turbine › set Tank size. |

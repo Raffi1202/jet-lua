@@ -28,7 +28,7 @@ Das Menü des Widgets erreichst du später jederzeit über Modell › Bildschirm
 
 - JetCat, Xicoy und SportECU senden einen Teil ihrer Werte mit Kennungen, für die Ethos keine Sensoren anlegt (JetCat 0x5000–0x53FF, SportECU-Kraftstoff 0x0A10, Xicoy 0x4400–0x4406). Jet nimmt nur Werte von der Physical ID der Turbine an. Diese Werte liest Jet selbst aus der Telemetrie, du musst dafür nichts einstellen. Ihre Zeilen in der Gruppe **Sensoren** (z. B. Status, Soll-Drehzahl, Pumpe) dürfen leer bleiben.
 
-- Hängen weitere Geräte mit denselben Kennungen am Empfänger (z. B. ein Drehzahlsensor), tippe oben bei **Turbinenwerte neu zuordnen** auf **Neu** und dann **JA, NEU**. Jet nimmt dann für alle Turbinenwerte den Sensor der Turbine (Physical ID 0x1B), sofern es einen gibt; Empfang, Höhe und Speed bleiben, ausser ihr Sensor ist gelöscht. Hast du im Modell «Alle Sensoren löschen» und neu gesucht, mach danach ebenfalls einmal **Neu**: Jet holt dann alle Werte von den neuen Sensoren.
+- Hängen weitere Geräte mit denselben Kennungen am Empfänger (z. B. ein Drehzahlsensor), tippe oben bei **Turbinenwerte neu zuordnen** auf **Neu** und dann **JA, NEU**. Jet nimmt dann für alle Turbinenwerte den Sensor der Turbine (Physical ID 0x1B), sofern es einen gibt; Empfang, Höhe und Speed bleiben, ausser ihr Sensor ist gelöscht. Löschst du im Modell Sensoren («Alle Sensoren löschen»), leert Jet die Felder dieser Sensoren selbst; nach dem Neuanlegen **Suchen** drücken, dann füllt die Suche sie wieder.
 
 - Öffne die Gruppe **Sensoren** und kontrolliere jede Zeile. Was leer oder falsch ist, wählst du von Hand. Eine leere Zeile ist erlaubt, das Feld zeigt dann einen Strich.
 
@@ -63,7 +63,7 @@ Jet schaut auf die AppID der zugewiesenen Sensoren (eine Kennnummer, die du unte
 | Kraftstofffluss, Schub, Wellen-Drehzahl, ECU-Strom | Nur JetCat (EngFuelFlow1, EngThrust1, EngShaftRpm1, EngCurrent1). |
 | Höhe, Geschwindigkeit | Von der ECU (JetCat), vom Vario oder GPS. |
 | Gas % (Sensor) | Gasstellung von der ECU, z. B. «THRT» (Xicoy). Ohne Sensor nimmt Jet den Gaskanal (Gruppe Schalter). |
-| Empfang (VFR), Empfängerakku | Empfang und Spannung des Empfängerakkus, z. B. «RxBatt». Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR RSSI in dB. Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt Jet selbst auf VFR. Von Hand gewählte Quellen bleiben. |
+| Empfang (VFR), Empfängerakku | Empfang und Spannung des Empfängerakkus, z. B. «RxBatt». Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR RSSI in dB. Beim Einrichten und bei «Suchen» nimmt Jet VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand gewählte Quellen bleiben. |
 | Empfang 2 (VFR), Empfängerakku 2 | Dasselbe für einen zweiten Empfänger. Leer lassen, wenn es keinen gibt. |
 
 Turbine 2 bis 4 (JetCat) brauchen keine Zeilen im Menü: Jet liest ihre Werte selbst aus der Telemetrie. Ein selbst gelesener Wert gilt 5 Sekunden; kommt keiner mehr, gilt wieder der Sensor aus dem Menü.

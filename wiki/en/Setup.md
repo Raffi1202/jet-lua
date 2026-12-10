@@ -28,7 +28,7 @@ You reach the widget menu any time through Model › Screens › select the scre
 
 - JetCat, Xicoy and SportECU send part of their values with IDs for which Ethos creates no sensors (JetCat 0x5000–0x53FF, SportECU fuel 0x0A10, Xicoy 0x4400–0x4406). Jet only accepts values from the turbine's Physical ID. Jet reads these values from the telemetry itself; you do not need to set anything. Their lines in the group **Sensors** (e.g. Status, Set RPM, Pump) may stay empty.
 
-- If other devices with the same IDs are connected to the receiver (e.g. an RPM sensor), tap **Reassign** next to **Reassign turbine values** at the top, then **YES, REASSIGN**. Jet then takes the turbine's sensor (Physical ID 0x1B) for every turbine value, if there is one; signal, altitude and speed stay unless their sensor was deleted. If you used «Delete all sensors» in the model and discovered again, also tap **Reassign** once: Jet then takes all values from the new sensors.
+- If other devices with the same IDs are connected to the receiver (e.g. an RPM sensor), tap **Reassign** next to **Reassign turbine values** at the top, then **YES, REASSIGN**. Jet then takes the turbine's sensor (Physical ID 0x1B) for every turbine value, if there is one; signal, altitude and speed stay unless their sensor was deleted. If you delete sensors in the model («Delete all sensors»), Jet empties the fields of those sensors by itself; after creating them again press **Search** and the search fills them again.
 
 - Open the group **Sensors** and check every line. Select anything empty or wrong by hand. An empty line is allowed; the field then shows a dash.
 
@@ -63,7 +63,7 @@ Jet looks at the AppID of the assigned sensors (an identification number you see
 | Fuel flow, Thrust, Shaft RPM, ECU current | JetCat only (EngFuelFlow1, EngThrust1, EngShaftRpm1, EngCurrent1). |
 | Altitude, Speed | From the ECU (JetCat), the vario or GPS. |
 | Throttle % (sensor) | Throttle position from the ECU, e.g. «THRT» (Xicoy). Without a sensor Jet uses the throttle channel (group Switches). |
-| Signal (VFR), Receiver battery | Reception and receiver battery voltage, e.g. «RxBatt». The search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. If the search entered RSSI and VFR appears later, Jet switches to VFR by itself. Sources chosen by hand stay. |
+| Signal (VFR), Receiver battery | Reception and receiver battery voltage, e.g. «RxBatt». The search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. When setting up and at «Search» Jet takes VFR instead of an RSSI set by the search; in operation the source never changes. Sources chosen by hand stay. |
 | Signal 2 (VFR), Receiver battery 2 | The same for a second receiver. Leave empty if there is none. |
 
 Turbines 2 to 4 (JetCat) need no lines in the menu: Jet reads their values from the telemetry itself. A value read this way is valid for 5 seconds; if none arrives, the sensor from the menu applies again.

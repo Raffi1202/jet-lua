@@ -8,6 +8,7 @@
 |---|---|---|
 | Überall Striche, Laufzeit 0:00 | Keine Telemetrie | Empfänger und ECU einschalten. Prüfen, ob der Empfänger verbunden ist. |
 | Drehzahl, EGT, ECU-Akku oder Status zeigen Werte eines anderen Geräts (z. B. Drehzahl 8000 statt 98400) | Ein anderes Gerät sendet dieselbe Kennung (AppID) und wurde zugewiesen | Menü oben › **Turbinenwerte neu zuordnen** › Neu › «JA, NEU». Danach in «Zuordnung prüfen» bei diesen Zeilen «P1B» kontrollieren. |
+| Nach dem Löschen von Sensoren fehlen Felder (Strich, Menü «---») | Jet leert Felder, deren Sensor in Ethos gelöscht wurde | Sensoren neu anlegen, im Widget-Menü **Suchen** drücken: die Suche füllt die leeren Felder wieder. |
 | Menü: Erkannt «noch nichts» | Keine Turbinen-Sensoren zugewiesen | Kapitel 4: Hersteller wählen, Suchen. Bei JetCat, Xicoy und SportECU erkennt Jet den Hersteller, sobald Telemetrie der Turbine kommt. |
 | STATUS zeigt «Code 27» o. ä. | Hersteller oder ECU am VSpeak nicht gewählt, oder ein Code, den Jet nicht kennt | Menü › Hersteller kontrollieren. Bleibt es bei «Code n»: Code und Anzeige der ECU notieren und melden. |
 | Orange «Tankgrösse einstellen» unter KRAFTSTOFF | Die ECU liefert nur ml, Tankgrösse ist 0 | Menü › Turbine › Tankgrösse einstellen. |

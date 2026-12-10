@@ -114,8 +114,8 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
   du musst dafür nichts einstellen. Ihre Zeilen in der Gruppe <b>Sensoren</b> (z. B. Status, Soll-Drehzahl, Pumpe) dürfen leer bleiben.</li>
   <li>Hängen weitere Geräte mit denselben Kennungen am Empfänger (z. B. ein Drehzahlsensor), tippe oben bei
   <b>Turbinenwerte neu zuordnen</b> auf <b>Neu</b> und dann <b>JA, NEU</b>. Jet nimmt dann für alle Turbinenwerte den Sensor der Turbine
-  (Physical ID 0x1B), sofern es einen gibt; Empfang, Höhe und Speed bleiben, ausser ihr Sensor ist gelöscht. Hast du im Modell
-  «Alle Sensoren löschen» und neu gesucht, mach danach ebenfalls einmal <b>Neu</b>: Jet holt dann alle Werte von den neuen Sensoren.</li>
+  (Physical ID 0x1B), sofern es einen gibt; Empfang, Höhe und Speed bleiben, ausser ihr Sensor ist gelöscht. Löschst du im Modell
+  Sensoren («Alle Sensoren löschen»), leert Jet die Felder dieser Sensoren selbst; nach dem Neuanlegen <b>Suchen</b> drücken, dann füllt die Suche sie wieder.</li>
   <li>Öffne die Gruppe <b>Sensoren</b> und kontrolliere jede Zeile. Was leer oder falsch ist, wählst du von Hand. Eine leere Zeile ist
   erlaubt, das Feld zeigt dann einen Strich.</li>
   <li>Mit <b>Sensoren suchen (nur leere)</b> › <b>Suchen</b> füllt Jet später nur die leeren Zeilen, deine eigene Wahl bleibt.</li>
@@ -147,7 +147,7 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
   <tr><td>Kraftstofffluss, Schub, Wellen-Drehzahl, ECU-Strom</td><td>Nur JetCat (EngFuelFlow1, EngThrust1, EngShaftRpm1, EngCurrent1).</td></tr>
   <tr><td>Höhe, Geschwindigkeit</td><td>Von der ECU (JetCat), vom Vario oder GPS.</td></tr>
   <tr><td>Gas % (Sensor)</td><td>Gasstellung von der ECU, z. B. «THRT» (Xicoy). Ohne Sensor nimmt Jet den Gaskanal (Gruppe Schalter).</td></tr>
-  <tr><td>Empfang (VFR), Empfängerakku</td><td>Empfang und Spannung des Empfängerakkus, z. B. «RxBatt». Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR RSSI in dB. Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt Jet selbst auf VFR. Von Hand gewählte Quellen bleiben.</td></tr>
+  <tr><td>Empfang (VFR), Empfängerakku</td><td>Empfang und Spannung des Empfängerakkus, z. B. «RxBatt». Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR RSSI in dB. Beim Einrichten und bei «Suchen» nimmt Jet VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand gewählte Quellen bleiben.</td></tr>
   <tr><td>Empfang 2 (VFR), Empfängerakku 2</td><td>Dasselbe für einen zweiten Empfänger. Leer lassen, wenn es keinen gibt.</td></tr>
 </table>
 <p class="klein">Turbine 2 bis 4 (JetCat) brauchen keine Zeilen im Menü: Jet liest ihre Werte selbst aus der Telemetrie. Ein selbst gelesener Wert gilt 5 Sekunden; kommt keiner mehr, gilt wieder der Sensor aus dem Menü.</p>
@@ -413,6 +413,7 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
   <tr><th>Was du siehst</th><th>Ursache</th><th>Was du tust</th></tr>
   <tr><td>Überall Striche, Laufzeit 0:00</td><td>Keine Telemetrie</td><td>Empfänger und ECU einschalten. Prüfen, ob der Empfänger verbunden ist.</td></tr>
   <tr><td>Drehzahl, EGT, ECU-Akku oder Status zeigen Werte eines anderen Geräts (z. B. Drehzahl 8000 statt 98400)</td><td>Ein anderes Gerät sendet dieselbe Kennung (AppID) und wurde zugewiesen</td><td>Menü oben › <b>Turbinenwerte neu zuordnen</b> › Neu › «JA, NEU». Danach in «Zuordnung prüfen» bei diesen Zeilen «P1B» kontrollieren.</td></tr>
+  <tr><td>Nach dem Löschen von Sensoren fehlen Felder (Strich, Menü «---»)</td><td>Jet leert Felder, deren Sensor in Ethos gelöscht wurde</td><td>Sensoren neu anlegen, im Widget-Menü <b>Suchen</b> drücken: die Suche füllt die leeren Felder wieder.</td></tr>
   <tr><td>Menü: Erkannt «noch nichts»</td><td>Keine Turbinen-Sensoren zugewiesen</td><td>Kapitel 4: Hersteller wählen, Suchen. Bei JetCat, Xicoy und SportECU erkennt Jet den Hersteller, sobald Telemetrie der Turbine kommt.</td></tr>
   <tr><td>STATUS zeigt «Code 27» o. ä.</td><td>Hersteller oder ECU am VSpeak nicht gewählt, oder ein Code, den Jet nicht kennt</td><td>Menü › Hersteller kontrollieren. Bleibt es bei «Code n»: Code und Anzeige der ECU notieren und melden.</td></tr>
   <tr><td>Orange «Tankgrösse einstellen» unter KRAFTSTOFF</td><td>Die ECU liefert nur ml, Tankgrösse ist 0</td><td>Menü › Turbine › Tankgrösse einstellen.</td></tr>

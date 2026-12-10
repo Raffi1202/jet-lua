@@ -7,7 +7,8 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
 ## Unreleased
 
 - Signal (reception): VFR is shown as «VFR 97 %» (tile, compact view, header bar, announcements in %); without VFR the RSSI as «RSSI 80 dB» (also in the header bar). The tile title stays «Signal»/«Link». Alarms and limits apply to the shown value (% with VFR).
-- If the search entered RSSI (no VFR sensor yet) Jet remembers that (stored; new flag per signal field, storage format 4) and replaces the RSSI by VFR as soon as a VFR sensor appears (automatic search, «Find sensors» and the VFR search of the header bar). A source chosen by hand in the menu is never replaced.
+- If the search entered RSSI (no VFR sensor yet) Jet remembers that (stored; new flag per signal field, storage format 4). At first setup and at «Search» Jet takes VFR instead of such an RSSI; in operation the source never changes: the background search (also the periodic one) only fills empty fields and never replaces an assigned source. A source chosen by hand in the menu is never replaced.
+- Deleted telemetry sensor: Jet checks one telemetry field per second; if its source reports name «---» and no AppID (sensor deleted in Ethos), the field is emptied and saved (display a dash, menu «---»), the flag is cleared and the search may fill it again. Switches, sticks and channels are never touched; losing telemetry in flight never empties a field (the name stays).
 - Header field VFR: the VFR search now repeats every 10 s and always takes the current sensor, so the field no longer holds a dead source after «Delete all sensors».
 - Automatic search: after the first start it keeps searching (every 10 s) while RPM or EGT are empty and telemetry is present; before it ran only once.
 - Compact view: Speed and Fuel flow show their units (km/h, ml/min).

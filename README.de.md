@@ -62,8 +62,9 @@ Ohne Suite geht es auch per USB-Speicher bzw. SD-Karte (Anleitung Kapitel 2).
 und das Widget **Jet** wählen (Modell › Bildschirme › **+** › Layout › ins Feld tippen › Widget **Jet**).
 
 **Empfang.** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB
-(z. B. «VFR 97 %», «RSSI 80 dB»). Hat die Suche RSSI eingetragen und erscheint später ein VFR-Sensor, wechselt Jet selbst auf VFR
-(auch bei «Sensoren suchen»). Eine im Menü von Hand gewählte Quelle bleibt.
+(z. B. «VFR 97 %», «RSSI 80 dB»). Beim Einrichten und bei «Suchen» nimmt Jet VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie
+(die Hintergrundsuche füllt nur leere Felder). Eine im Menü von Hand gewählte Quelle bleibt. Löschst du einen Telemetriesensor im Modell, leert Jet
+dieses Feld (Strich); «Suchen» drücken, dann füllt die Suche es wieder. Ein Telemetrieverlust im Flug leert nie ein Feld.
 
 ## Anleitung
 

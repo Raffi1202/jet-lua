@@ -47,8 +47,9 @@ runs. Display, menu and voice are in German and English.
 choose the widget **Jet** (Model › Screens › **+** › layout › tap the box › widget **Jet**).
 
 **Signal (reception).** The search takes VFR first (0xF010), then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %,
-without VFR the RSSI in dB (e.g. «VFR 97 %», «RSSI 80 dB»). If the search entered RSSI and a VFR sensor appears later, Jet switches
-to VFR by itself (also with «Find sensors»). A source you choose by hand in the menu stays.
+without VFR the RSSI in dB (e.g. «VFR 97 %», «RSSI 80 dB»). When setting up and at «Search» Jet takes VFR instead of an RSSI set by the search; in operation the source never changes
+(the background search only fills empty fields). A source you choose by hand in the menu stays. If you delete a telemetry sensor in the model, Jet empties
+that field (a dash); press «Search» and the search fills it again. Losing telemetry in flight never empties a field.
 
 Full instructions: [`docs/Jet - Manual.pdf`](docs/Jet%20-%20Manual.pdf) (German: [`docs/Jet - Anleitung.pdf`](docs/Jet%20-%20Anleitung.pdf))
 and the [wiki](wiki/Home.md). Please report problems via *Issues*.
