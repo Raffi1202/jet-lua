@@ -18,6 +18,7 @@ local ZUSTAND = nil  -- testzustand.lua, nur geladen mit TEST.zustand im Simulat
 local STUDIO = nil   -- studio.lua (Lua-Studio-Format v1): nur geladen, solange eine Studio-Datei gilt oder geladen wird
 local WIDGETS = setmetatable({}, { __mode = "k" })   -- alle Instanzen des Widgets (schwach: entfernte fallen weg)
 local ANSICHT = nil  -- ansicht.lua: zeichnet die Plätze einer Studio-Ansicht
+local TCHECK = nil     -- diagnose.lua (Telemetrie-Check, 0.13.0): nur geladen, solange das Fenster offen ist
 local STUDIO_HINWEIS_S = 8   -- s: so lange steht ein Studio-Hinweis unten, danach bleibt oben rechts ein «!»
 
 local DT_LESEN = 0.2   -- s: Werte lesen und rechnen
@@ -241,6 +242,7 @@ function K.neu()
     tb = {},               -- Turbinen 1–4: { rpm, egt, proz, ecu, code, gruppe, text, ansage, war, ... }
     rahmen = { {}, {}, {}, {} },   -- selbst gelesene Rahmenwerte je Turbine (Wert und Zeitpunkt)
     leser = {},                    -- S.Port-Leser je AppID-Bereich (sport.getSensor)
+    diag = {}, nDiag = 0,          -- Telemetrie-Check: letzter Rahmen je AppID (0.13.0)
     nTurb = 1, wechsel = {}, kDone = {}, stCache = {},
     gelesen = false, autoOffen = true, version = K.VERSION, name = K.NAME,
   }
@@ -388,6 +390,24 @@ end
 local PHYS_JC = { 0x1B, 0x0D, 0x14, 0x07 }       -- JetCat Slave 1–4 (JetCat-PDF: Poll 0x1B, 0x0D, 0x34, 0x67)
 local PHYS_STD = 0x1B                            -- Xicoy TeleX und SportECU ab Werk
 local MAX_RAHMEN = 16                            -- je Weckruf über alle Leser (Befehlsgrenze am Sender)
+K.GILT_S = GILT_S
+
+-- Telemetrie-Check (0.13.0): letzter Rahmen je AppID, auch verworfene, damit man am Sender sieht, was ankommt.
+-- Schlüssel AppID × 64 + Physical ID (dieselbe AppID von zwei Geräten = zwei Zeilen), ohne lesbare ID 63.
+-- Eintrag: { Physical ID, Rohwert, Zeit, Feld oder false, Grund, Teiler, Turbine, AppID }. Höchstens DIAG_N Zeilen.
+local DIAG_N = 24
+local function diagMerken(w, a, p, x, now, feld, grund, teil, t)
+  local D = w.diag
+  local k = a * 64 + (p or 63)
+  local e = D[k]
+  if e == nil then
+    if w.nDiag >= DIAG_N then return end
+    e = {}
+    D[k] = e
+    w.nDiag = w.nDiag + 1
+  end
+  e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8] = p, x, now, feld or false, grund, teil, t, a
+end
 
 local function rahmenLesen(w, now)
   if sport == nil or sport.getSensor == nil then return end
@@ -437,16 +457,20 @@ local function rahmenLesen(w, now)
           feld, herst = "ml", 3
         end
         -- nur von der Physical ID des Herstellers (ohne lesbare ID: annehmen) und nur glaubhafte Werte
+        local grund = feld and 3 or 1            -- Telemetrie-Check: 0 verwendet, 1 unbekannt, 2 unglaubhaft, 3 andere ID
         if feld and (p == nil or p == soll) then
           local wert = x / teil
           local bk = feld == "gasS" and "gasS" or feld
+          grund = 2
           if imBereich(bk, wert) ~= nil then
             local r = R[t]
             r[feld] = wert
             r[feld .. "_t"] = now
             w.rahmenHerst, w.tRahmenHerst = herst, now
+            grund = 0
           end
         end
+        diagMerken(w, a, p, x, now, feld, grund, teil, t)
       end
     end
   end
@@ -1515,6 +1539,13 @@ function K.wecke(w)
       end
     end
     if w.C == nil then w.tDesign = nil designPruefen(w, now) end   -- Farbtabelle vor dem ersten paint
+    if w.dialog == "telemetrie" then
+      if TCHECK == nil then TCHECK = lade("diagnose.lua")
+      else TCHECK.vorbereiten(w, K, now) end        -- Zeilen hier bauen, paint zeichnet nur (Befehlsgrenze)
+    elseif TCHECK then
+      TCHECK = nil
+      collectgarbage()
+    end
     if SEITE[w.seite] == nil then
       for i = 1, SEITEN do SEITE[i] = nil end
       collectgarbage()
@@ -1550,6 +1581,11 @@ function K.zeichne(w)
     Z.text(L, W / 2, H * 0.68, Z.zeit(a and a[2] or 0), 34, Z.C.weiss, CENTERED, W - 8, true)
     return
   end
+  if w.dialog == "telemetrie" then                 -- 0.13.0: das Fenster deckt alles ab, nur es zeichnen
+    w.zielAb = 1
+    if TCHECK then TCHECK.zeichne(w, L, Z) end
+    return
+  end
   local fe = w.fenster or {}                       -- Fenstergrössen für die Info-Datei
   w.fenster = fe
   local neu = true
@@ -1576,7 +1612,8 @@ function K.zeichne(w)
   Z.studioHinweis(w, L)
   if w.dialog then
     w.zielAb = w.nZiele + 1      -- bei offener Rückfrage zählen nur ihre eigenen Knöpfe
-    if w.dialog == "status" then Z.statusListe(w, L) else Z.dialog(w, L) end
+    if w.dialog == "status" then Z.statusListe(w, L)
+    else Z.dialog(w, L) end
   end
 end
 
@@ -1602,6 +1639,8 @@ local function aktion(w, id, arg, now)
     w.dialog = nil
   elseif id == "status" then
     w.dialog = "status"
+  elseif id == "telemetrie" then
+    w.dialog, w.diagOben = "telemetrie", 0
   elseif id == "liste_seite" then
     w.seite = 3
   elseif id == "seite1" then
@@ -1671,6 +1710,10 @@ function K.ereignis(w, kat, wert, x, y)
   if kat == EVT_KEY and (wert == KEY_ROTARY_RIGHT or wert == KEY_ROTARY_LEFT) then
     if w.dialog then
       if w.dialog == "status" then w.dialog = nil end
+      if w.dialog == "telemetrie" then                 -- Drehrad rollt die Liste
+        w.diagOben = clamp((w.diagOben or 0) + (wert == KEY_ROTARY_RIGHT and 1 or -1), 0, w.diagMax or 0)
+        w.tB = 0
+      end
       return true
     end
     local rechts = wert == KEY_ROTARY_RIGHT

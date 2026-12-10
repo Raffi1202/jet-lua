@@ -164,7 +164,9 @@ local function zustand(seite, art)
       schub = 118, hoehe = 84, speed = 212, rssi = 30, rx = 4.1, aus = false, vfr = 97, sw1 = true, sw2 = false },
     akt = { 121, 252, 1080, 655, 121000, 64, 131, 268, 7.8, ml0 = 3000 },
     turb = { { 97900, 728, 61, 7.8, 13, 900 }, { 98100, 605, 63, 8.0, 13, 950 }, { 98600, 618, 62, 7.9, 13, 980 } } }
-  if art then
+  if art == "tc" then                       -- 0.13.0: Fenster Telemetrie-Check offen, Rahmenliste voll (fall)
+    z.dialog = "telemetrie"
+  elseif art then
     z.erkannt, z.turb = 4, nil
     z.v.rssi2, z.v.rx2, z.v.fluss, z.v.status = 30, 4.1, nil, 20
     z.cfg = {}
@@ -222,6 +224,15 @@ local function fall(g, dunkel, seite, art)
   local name = string.format("%dx%d%s %s Seite %d", g[1], g[2], g[3] and " kompakt" or "", dunkel and "dunkel" or "hell", seite)
     .. (g[3] and "" or (" Kopf " .. KOPF[1])) .. (art and (" Fall " .. art) or "")
   local w = R.create()
+  if art == "tc" and type(w) == "table" then   -- schlimmster Fall: 24 AppIDs, alle Gründe, mit Feld und Teiler
+    local felder = { "egt", "rpm", "ecu", "pumpe", "proz", "status", "ml", "fluss" }
+    w.nDiag = 0
+    for i = 1, 24 do
+      local ph = i % 2 == 0 and 0x1B or 0x0B
+      w.diag[(0x4400 + i) * 64 + ph] = { ph, 1000 + i, T, felder[i % 9] or false, i % 4, (i % 3 == 0) and 10 or 1, i % 4 + 1, 0x4400 + i }
+      w.nDiag = w.nDiag + 1
+    end
+  end
   assert(hakenDa, "Testhaken «" .. TESTZEILE .. "» fehlt in kern.lua")
   local nR = messe(R.read, w)
   if nR > maxRead then maxRead = nR end
@@ -284,6 +295,9 @@ end
 KOPF = KOPF_FAELLE[1]
 for _, art in ipairs({ "ml" }) do
   for _, s in ipairs(SEITEN) do fall(GROESSEN[1], true, s, art) end
+end
+for _, g in ipairs(GROESSEN) do               -- 0.13.0: Telemetrie-Check in allen Grössen, hell und dunkel
+  for _, dunkel in ipairs({ true, false }) do fall(g, dunkel, 1, "tc") end
 end
 
 -- Rundlauf: Datei nach dem Speichern noch vollständig?

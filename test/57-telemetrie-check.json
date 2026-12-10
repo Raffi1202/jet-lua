@@ -1,0 +1,34 @@
+{
+ "skripte": [
+  [
+   "src/jet",
+   "jet"
+  ]
+ ],
+ "widget": "jet",
+ "abbild": false,
+ "ersetze": [
+  [
+   "scripts/jet/kern.lua",
+   "local TEST = nil",
+   "local TEST = { zustand = true, modell = \"JET DEMO\", dialog = \"telemetrie\", v = { vfr = 98, aus = false }, cfg = { sprache = 1, tank = 3000, hersteller = 0 } }"
+  ]
+ ],
+ "schritte": [
+  {
+   "makro": "test/rahmen-makro-check.lua"
+  },
+  {
+   "bild": "docs/bilder-simulator/Jet - Sim 800x480 57 Telemetrie-Check.png"
+  },
+  {
+   "drehe": 4
+  },
+  {
+   "warte": 800
+  },
+  {
+   "bild": "docs/bilder-simulator/Jet - Sim 800x480 58 Telemetrie-Check Rahmen.png"
+  }
+ ]
+}

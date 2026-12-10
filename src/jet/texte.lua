@@ -28,6 +28,15 @@ local TEXT = {
   -- Statusliste (Feld STATUS antippen)
   statusListe = { "LETZTE STATUSWECHSEL", "LAST STATUS CHANGES" }, keineWechsel = { "Noch keine Wechsel", "No changes yet" },
   schliessen = { "SCHLIESSEN", "CLOSE" },
+  -- Telemetrie-Check (0.13.0, aus der Statusliste): was Jet empfängt und woher jeder Wert kommt
+  telemetrie = { "TELEMETRIE", "TELEMETRY" }, tcTitel = { "TELEMETRIE-CHECK", "TELEMETRY CHECK" },
+  tcWerte = { "WERTE IN JET", "VALUES IN JET" }, tcRahmen = { "RAHMEN VON DER ECU", "FRAMES FROM THE ECU" },
+  tcKeine = { "Keine ECU-Rahmen empfangen", "No ECU frames received" },
+  tcHerst = { "Hersteller: %s", "Manufacturer: %s" }, tcGewaehlt = { "gewählt", "selected" }, tcErkannt = { "erkannt", "detected" },
+  tcOffen = { "nicht erkannt", "not detected" },
+  tcVonRahmen = { "ECU-Rahmen", "ECU frame" }, tcVonSensor = { "Sensor %s", "Sensor %s" }, tcOhne = { "keine Quelle", "no source" },
+  tcG0 = { "verwendet", "used" }, tcG1 = { "ungenutzt", "unused" }, tcG2 = { "unglaubhaft", "implausible" },
+  tcG3 = { "andere ID", "other ID" }, tcAlter = { "%s s", "%s s" },
   -- Seite 3 (Flugliste)
   lauf = { "LAUF %s", "RUN %s" }, laufListe = { "LÄUFE", "RUNS" }, fertig = { "%s fertig", "%s done" },
   laeuft = { "läuft", "running" },

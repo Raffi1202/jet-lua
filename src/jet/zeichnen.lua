@@ -499,8 +499,10 @@ function Z.statusListe(w, L)
     Z.text(L, x + b * 0.26, yy, e[2], 18, GF[e[3]] or C.weiss, LEFT, b * 0.7, true)
   end
   Z.ziel(w, "aussen", 0, 0, W, H)
-  local kb = min(b - 40 * s, max(220 * s, 140))
-  Z.knopf(w, L, "abbrechen", (W - kb) / 2, ky, kb, kh, T.schliessen, C.akzent, false, 15, C.weiss)
+  -- 0.13.0: zweiter Knopf TELEMETRIE öffnet den Telemetrie-Check (diagnose.lua)
+  local kb = min((b - 60 * s) / 2, max(220 * s, 140))
+  Z.knopf(w, L, "telemetrie", W / 2 - kb - 10 * s, ky, kb, kh, T.telemetrie, C.akzent, false, 15, C.weiss)
+  Z.knopf(w, L, "abbrechen", W / 2 + 10 * s, ky, kb, kh, T.schliessen, C.akzent, false, 15, C.weiss)
 end
 
 return Z
