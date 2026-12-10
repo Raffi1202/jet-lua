@@ -476,7 +476,7 @@ local function rahmenLesen(w, now)
         -- 0.13.0: Wert auch in den Ethos-Sensor dieser Kennung schreiben (von Jet angelegt oder vorhanden), höchstens
         -- 1-mal je Sekunde: Am Sender bekommen per Lua angelegte Sensoren sonst keine Werte (Sendertest 20.11.)
         local fs = w.fSensoren
-        local q = fs and fs[a * 64 + (p or 63)]
+        local q = grund == 0 and fs and fs[a * 64 + (p or 63)]   -- nur glaubhafte Werte (wie die Anzeige)
         if q then
           local kk = a * 64 + (p or 63)
           if now - (w.fZeit[kk] or -9) >= 1 then

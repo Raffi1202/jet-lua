@@ -140,7 +140,8 @@ local function los(w)
       pcall(x.module, x, 0)
       if s[4] then pcall(x.unit, x, s[4]) pcall(x.protocolUnit, x, s[4]) end
       if s[5] and s[5] > 0 then pcall(x.protocolDecimals, x, s[5]) pcall(x.decimals, x, s[5]) end
-      if s[6] then pcall(x.minimum, x, 0) pcall(x.maximum, x, s[6]) end
+      pcall(x.minimum, x, -1000000000)              -- Grenzen weit wie Rotorflight, RPM-Vorgabe 10'000 schnitt ab
+      pcall(x.maximum, x, 1000000000)
       w.fSensoren = w.fSensoren or {}
       w.fZeit = w.fZeit or {}
       w.fSensoren[s[1] * 64 + s[2]] = x
