@@ -1,6 +1,6 @@
 -- Jet: Sensorzuordnung auf dem Mac mit nachgebildeten Ethos-Sensoren, Lage wie an einem echten Sender:
 -- Testgeräte mit denselben AppIDs auf anderen Physical IDs (0x02, 0x04, 0x05, 0x06, 0x0E) und die Turbine auf 0x1B.
--- Aufruf (im Projektordner): /opt/homebrew/opt/lua@5.4/bin/lua test/suche-test.lua src/jet
+-- Aufruf (im Projektordner): lua test/suche-test.lua src/jet
 local ordner = arg[1] or "src/jet"
 local fehler = 0
 local function pruef(bed, text) if not bed then fehler = fehler + 1 print("FEHLER: " .. text) end end

@@ -1,5 +1,5 @@
 -- Jet: Studio-Datei laden und prüfen (Lua-Studio-Format v1, Abschnitt 12) auf dem Mac.
--- Aufruf aus dem Repo-Ordner:  /opt/homebrew/opt/lua@5.4/bin/lua test/studio-test.lua
+-- Aufruf aus dem Repo-Ordner:  lua test/studio-test.lua
 --  a) keine Datei: Zustand «fehlt», kein Hinweis
 --  b) alle Angriffs- und Grenzfalldateien (test/studio-dateien): nie ein Absturz, Zustand passt
 --  c) gültige Datei mit absichtlichen Fehlern (test/studio/gueltig.jet.lua) und .funke.lua: Werte geprüft

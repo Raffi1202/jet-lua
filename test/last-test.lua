@@ -7,13 +7,13 @@
 -- Exit-Code 1, wenn ein Aufruf sein Ziel erreicht: einheitlich 10'000 Befehle für paint, wakeup, event, read, write,
 -- configure (Entscheid des Users 30.11.2026); Exit-Code 2 bei fehlendem Ordner.
 -- Aufruf aus dem Repo-Ordner:
---   JET_FORMAT2_TESTDATEIEN="<Ordner Testdateien>" /opt/homebrew/opt/lua@5.4/bin/lua test/last-test.lua [Ordner] [Studio-Datei]
+--   lua test/last-test.lua [Ordner Testdateien, Standard test/format2-testdateien] [Studio-Datei]
 -- Zustände setzt der Test über den Testhaken in kern.lua («local TEST = nil», nur in der temporären Kopie ersetzt).
 local quelle = arg[0]:gsub("test/last%-test%.lua$", "") .. "src/jet"
-local testOrdner = arg[1] or os.getenv("JET_FORMAT2_TESTDATEIEN")
+local testOrdner = arg[1] or os.getenv("JET_FORMAT2_TESTDATEIEN") or (arg[0]:gsub("test/last%-test%.lua$", "") .. "test/format2-testdateien")
 local STUDIODATEI = arg[2] or "p12_voll.lua"
-if not testOrdner or testOrdner == "" then
-  print("Testordner fehlt: lua test/last-test.lua <Ordner> oder Umgebungsvariable JET_FORMAT2_TESTDATEIEN setzen")
+if not testOrdner or testOrdner == "" or not io.open(testOrdner .. "/symbole/akku_24.png", "r") then
+  print("Testdateien fehlen: Ordner test/format2-testdateien (mit symbole/) oder lua test/last-test.lua <Ordner>")
   os.exit(2)
 end
 local tmp = os.tmpname()

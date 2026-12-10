@@ -5,7 +5,7 @@
 --   - jede Kraftstoff-Stufe (75, 50, 30, 10 %) wird genau einmal angesagt, in dieser Reihenfolge, keine andere Zahl
 --   - der Reserve-Alarm (unter 20 %) kommt und bleibt über die kurzen Lücken bis zum Schluss
 --   - der Fluss aus der ml-Änderung liegt immer nahe am wahren Verbrauch (570 ml/min) oder zeigt einen Strich
--- Aufruf aus dem Repo-Ordner: /opt/homebrew/opt/lua@5.4/bin/lua test/luecken-test.lua   (Exit 0 = kein Fehler)
+-- Aufruf aus dem Repo-Ordner: lua test/luecken-test.lua   (Exit 0 = kein Fehler)
 ANSAGEN = {}
 local quelle = arg[0]:gsub("test/luecken%-test%.lua$", "") .. "src/jet"
 local tmp = os.tmpname()

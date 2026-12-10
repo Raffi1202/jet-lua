@@ -1,7 +1,7 @@
 -- Jet: Pflichttests Lua-Studio-Format 2 (Format 2, Abschnitt 9, Tests 1–17) auf dem Mac, mit dem echten kern.lua.
--- Aufruf aus dem Repo-Ordner:  /opt/homebrew/opt/lua@5.4/bin/lua test/format2-test.lua ["<Ordner Testdateien>"]
+-- Aufruf aus dem Repo-Ordner:  lua test/format2-test.lua ["<Ordner Testdateien>"]
 --   Ordner = the folder with the Lua-Studio format 2 test files (p*.lua und symbole/), wird nur gelesen.
---   Ohne Angabe: Ordner aus der Umgebungsvariable JET_FORMAT2_TESTDATEIEN (Testdateien zum Lua-Studio-Format 2).
+--   Ohne Angabe: Umgebungsvariable JET_FORMAT2_TESTDATEIEN, sonst test/format2-testdateien im Repo.
 -- Läuft in einer Kopie von src/jet in einem temporären Ordner. Die Testdateien nennen Elektro-Werte (lua:akku_proz …);
 -- der Test ersetzt sie durch Jet-Werte, sonst bleiben die Dateien gleich. Prüft je Testdatei: geladen / fehlend /
 -- verworfen (S.zaehler), loadMask nur für gültige Dateien, keine Datei ausserhalb von symbole/, Modellwechsel ohne
@@ -14,9 +14,9 @@
 -- liefen 0.5.3–0.5.5 mit ~14 500 je paint ohne «Max instructions»; die Spitze entsteht nur beim Laden der Symbole
 -- (Platzköpfe werden bis zum Ende des Ladens je paint neu gewählt), der Dauerbetrieb danach liegt tiefer, siehe MESSUNG).
 local quelle = arg[0]:gsub("test/format2%-test%.lua$", "") .. "src/jet"
-local testOrdner = arg[1] or os.getenv("JET_FORMAT2_TESTDATEIEN")
-if not testOrdner or testOrdner == "" then
-  print("Testordner fehlt: lua test/format2-test.lua <Ordner> oder Umgebungsvariable JET_FORMAT2_TESTDATEIEN setzen")
+local testOrdner = arg[1] or os.getenv("JET_FORMAT2_TESTDATEIEN") or (arg[0]:gsub("test/format2%-test%.lua$", "") .. "test/format2-testdateien")
+if not testOrdner or testOrdner == "" or not io.open(testOrdner .. "/symbole/akku_24.png", "r") then
+  print("Testdateien fehlen: Ordner test/format2-testdateien (mit symbole/) oder lua test/format2-test.lua <Ordner>")
   os.exit(2)
 end
 local tmp = os.tmpname()
