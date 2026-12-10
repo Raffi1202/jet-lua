@@ -1171,7 +1171,7 @@ function ansagen(w, now)
   for i = 1, w.nAktiv do
     local m = w.aktiv[i]
     if m.wav and (m.stufe == 2 or c.warnAnsage) then
-      if m.tAns == nil then
+      if m.tAns == nil and m.bed ~= false then        -- Ursache schon weg (z. B. Sensor gelöscht): nicht mehr ansagen
         if neu == nil or m.stufe > neu.stufe then neu = m end
       elseif m.bed and now - m.tAns >= w.g.wdh and (wdh == nil or m.stufe > wdh.stufe) then   -- G2: nach Alarm-Ende keine Wiederholung
         wdh = m

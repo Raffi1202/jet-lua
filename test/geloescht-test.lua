@@ -191,5 +191,27 @@ w.qVfr.w = 97 lauf(1)
 pruefe(w.v.vfr == 97, "G4 Kopfleiste VFR 97 gilt")
 
 os.execute("rm -rf '" .. tmp .. "'")
+-- Nachprüfung: zwei Alarme gleichzeitig; der zweite wartet (Ansage-Abstand). Wird sein Sensor in dieser Zeit
+-- gelöscht, darf er nie mehr angesagt werden (Ursache weg).
+w.cfg.rssi, w.qVfr = nil, nil
+local egt3 = quelle("EGT", 500, 0x0400, UNIT_CELSIUS)
+local kraft3 = quelle("Fuel", 85, 0x0600, UNIT_PERCENT)
+w.cfg.egt, w.cfg.proz = egt3, kraft3
+lauf(12)
+local a6 = #ANSAGEN + 1
+egt3.w, kraft3.w = 750, 3                          -- beide Alarme zugleich; EGT wird zuerst angesagt
+local vorher, egtDa = 0, 0
+for _ = 1, 40 do                                   -- bis die erste Ansage (EGT) gekommen ist
+  schritt()
+  egtDa = zaehle("egt_hoch", a6)
+  if egtDa > 0 then break end
+end
+vorher = zaehle("kraftstoff_reserve", a6)
+loesche(kraft3)                                    -- Kraftstoff-Alarm wartet noch auf den Ansage-Abstand
+lauf(15)
+local danach = zaehle("kraftstoff_reserve", a6)
+pruefe(egtDa == 1, "Ausgangslage: EGT-Alarm angesagt, Kraftstoff-Alarm wartet")
+pruefe(danach == vorher, "noch nicht angesagter Kraftstoff-Alarm kommt nach dem Löschen nicht mehr (vorher " .. vorher .. ", danach " .. danach .. ")")
+
 print_(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)

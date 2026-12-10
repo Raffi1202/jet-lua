@@ -32,7 +32,7 @@ Das Menü des Widgets erreichst du später jederzeit über Modell › Bildschirm
 
 - Öffne die Gruppe **Sensoren** und kontrolliere jede Zeile. Was leer oder falsch ist, wählst du von Hand. Eine leere Zeile ist erlaubt, das Feld zeigt dann einen Strich.
 
-- Mit **Sensoren suchen (nur leere)** › **Suchen** füllt Jet später nur die leeren Zeilen, deine eigene Wahl bleibt.
+- Mit **Sensoren suchen (nur leere)** › **Suchen** füllt Jet später die leeren Zeilen und ersetzt ein von Jet selbst eingetragenes RSSI durch VFR; eine von Hand gewählte Quelle bleibt.
 
 - In der Gruppe **Zuordnung prüfen** steht je Zeile der gewählte Sensor mit Physical ID und AppID (z. B. «EngState1  P1B / 5004»). Passten mehrere gleiche Sensoren, steht darunter «n Sensoren passen, gewählt: … - bitte prüfen».
 

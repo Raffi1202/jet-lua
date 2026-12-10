@@ -293,7 +293,10 @@ return function(w)
     -- füllt nur leere Felder und ersetzt nie eine belegte Quelle.
     local vfrDa = (J.nach["vfr"] and #J.nach["vfr"] > 0) or (J.nach["rx_vfr"] and #J.nach["rx_vfr"] > 0)
     for _, f in ipairs({ "rssi", "rssi2" }) do
-      if vfrDa and (w.suche ~= "auto" or w.autoOffen) and w.merk and w.merk[f] and c[f] ~= nil and RANG[f] then c[f], w.merk[f] = nil, nil end
+      if vfrDa and (w.suche ~= "auto" or w.autoOffen) and w.merk and w.merk[f] and c[f] ~= nil and RANG[f] then
+        c[f], w.merk[f] = nil, nil
+        w.v[f .. "Tief"] = nil                      -- alter RSSI-Tiefstwert (dB) passt nicht zum neuen VFR (%)
+      end
     end
     for _, feld in ipairs(FOLGE) do
       if c[feld] == nil then
