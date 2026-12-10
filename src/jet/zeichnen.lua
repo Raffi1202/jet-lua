@@ -469,13 +469,22 @@ function Z.dialog(w, L)
   local zeile = d[2] and T[d[2]] or ""
   if w.dialog == "anlegen" then
     titel = string.format(titel, tostring(#(w.anlegenListe or {})))
-    zeile = w.anlegenText or ""
+    zeile = ""
   end
   local kb, kh = (b - 66 * s) / 2, max(46 * s, L.tipp)
   local ky = y + h - kh - max(20 * s, 8)
   local yt = y + max(44 * s, 22)
   Z.text(L, W / 2, yt, titel, 26, C.weiss, CENTERED, b - 30 * s, true)
-  Z.text(L, W / 2, (yt + ky) / 2 + 4 * s, zeile, 15, C.titel, CENTERED, b - 30 * s)
+  if w.dialog == "anlegen" then                    -- Namen, so viele ins Fenster passen, Rest als «+n»
+    local l, mb = w.anlegenText or {}, b - 40 * s
+    for k = #l, 1, -1 do
+      zeile = table.concat(l, ", ", 1, k) .. (k < #l and ("  +" .. (#l - k)) or "")
+      if Z.breite(L, zeile, 13) <= mb then break end
+    end
+    Z.text(L, W / 2, (yt + ky) / 2 + 4 * s, zeile, 13, C.titel, CENTERED, mb)
+  else
+    Z.text(L, W / 2, (yt + ky) / 2 + 4 * s, zeile, 15, C.titel, CENTERED, b - 30 * s)
+  end
   Z.ziel(w, "aussen", 0, 0, W, H)                 -- solange die Frage offen ist, wirkt sonst nichts
   Z.knopf(w, L, d[6], x + 22 * s, ky, kb, kh, T[d[5]], C.akzent, false, 15, C.weiss)
   Z.knopf(w, L, d[4], x + 44 * s + kb, ky, kb, kh, T[d[3]], C.gruen, true, 15, nil, w.dialog == "loeschen" and w.wahl or nil)

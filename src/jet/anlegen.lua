@@ -79,6 +79,7 @@ local function plan(w)
   local da = w.anDa or {}
   w.anQ, w.anI, w.anDa = nil, nil, nil
   local liste, namen, gesehen = {}, {}, 0
+  w.anlegenHer = nil
   local ids, zahl = {}, {}
   for k in pairs(w.diag or {}) do
     ids[#ids + 1] = k
@@ -95,16 +96,16 @@ local function plan(w)
       if not da[a * 64 + p] then
         if zahl[a] > 1 then d[1] = (d[1]:sub(1, 12) .. string.format(" %02X", p)) end
         liste[#liste + 1] = { a, p, d[1], d[2], d[3], d[4] }
-        namen[#namen + 1] = d[1]
+        local her, rest = d[1]:match("^(%S+) (.*)$")      -- Hersteller nur einmal: «Xicoy: EGT, RPM, …»
+        if her ~= w.anlegenHer then namen[#namen + 1] = her .. ": " .. rest else namen[#namen + 1] = rest end
+        w.anlegenHer = her
       end
     end
   end
   if gesehen == 0 then return T.anKeine end
   if #liste == 0 then return T.anAlle end
   w.anlegenListe, w.anlegenNr = liste, 0
-  local z = table.concat(namen, ", ")
-  if #z > 90 then z = z:sub(1, 87) .. "..." end
-  w.anlegenText = z
+  w.anlegenText, w.anlegenHer = namen, nil  -- Liste; Z.dialog nimmt so viele, wie ins Fenster passen
   w.dialog = "anlegen"
   return false                              -- Rückfrage offen, nichts zu melden
 end
