@@ -1,5 +1,6 @@
--- Jet: Empfangs-Test (Entscheid 10.12.2026): VFR vor RSSI, Merker «die Suche hat RSSI eingetragen» (gespeichert, FORMAT 4),
--- Wechsel auf VFR, Kopffeld VFR mit aktueller Quelle, automatische Suche bei leeren Pflichtfeldern.
+-- Jet: Empfangs-Test (Entscheid 10.12.2026, Korrektur 3): VFR vor RSSI, Merker «die Suche hat RSSI eingetragen» (gespeichert,
+-- FORMAT 4), Wechsel auf VFR nur bei «Suchen» (nie durch die Hintergrundsuche), Kopffeld VFR mit aktueller Quelle,
+-- automatische Suche bei leeren Pflichtfeldern, gelöschter Telemetriesensor leert das Feld (Telemetrieverlust nie).
 -- Aufruf aus dem Repo-Ordner: lua test/empfang-test.lua   (Exit 0 = kein Fehler, 1 = Fehler)
 local ordner = "src/jet"
 local fehler = 0
@@ -32,10 +33,24 @@ SENS = { rssi }
 local w = neuW()
 suche(w)
 pruef(w.cfg.rssi == rssi and w.merk.rssi == true, "nur RSSI: Feld Empfang = RSSI, Merker gesetzt")
--- 2. VFR erscheint später: die Suche ersetzt das RSSI, Merker weg
+-- 2. VFR erscheint später: die Hintergrundsuche (auto) lässt das RSSI stehen, «Suchen» (menue) ersetzt es durch VFR
 SENS = { rssi, vfr }
+w.suche = "auto"
 suche(w)
-pruef(w.cfg.rssi == vfr and w.merk.rssi == nil, "VFR erscheint: Suche ersetzt RSSI durch VFR, Merker gelöscht")
+pruef(w.cfg.rssi == rssi and w.merk.rssi == true, "Hintergrundsuche: Feld bleibt RSSI, auch mit Merker und neu erscheinendem VFR")
+w.suche = "menue"
+suche(w)
+pruef(w.cfg.rssi == vfr and w.merk.rssi == nil, "«Suchen»: RSSI wird durch VFR ersetzt, Merker gelöscht")
+w.cfg.rssi = rssi
+w.suche = "menue"
+suche(w)
+pruef(w.cfg.rssi == rssi, "«Suchen»: von Hand gewähltes RSSI (kein Merker) bleibt")
+w = neuW()
+w.suche = "auto"
+w.cfg.rssi, w.merk.rssi = rssi, true
+w.cfg.egt = nil
+suche(w)
+pruef(w.cfg.rssi == rssi and w.cfg.egt == nil, "Hintergrundsuche ändert eine belegte Quelle nie (hier ohne Treffer fürs leere Feld)")
 -- 3. Von Hand gewähltes RSSI (kein Merker) bleibt
 w = neuW()
 w.cfg.rssi = rssi
@@ -48,19 +63,9 @@ pruef(w.cfg.rssi == vfr and not w.merk.rssi, "VFR vor RX VFR vor RSSI: VFR, kein
 SENS = { rssi, rxvfr }
 w = neuW() suche(w)
 pruef(w.cfg.rssi == rxvfr and not w.merk.rssi, "ohne VFR: RX VFR, kein Merker")
--- 5. Wechsel über die VFR-Suche der Kopfleiste (kern.lua): K.vfrWechsel
+-- 5. Die VFR-Suche der Kopfleiste (kern.lua) ändert die Felder nie: K.vfrWechsel gibt es nicht mehr
 local K = assert(alt(ordner .. "/kern.lua"))()
-w = neuW()
-w.cfg.rssi, w.cfg.rssi2, w.merk.rssi, w.merk.rssi2 = rssi, rssi, true, nil   -- Feld 2 von Hand
-w.g, w.qVfr = {}, vfr
-pcall(K.vfrWechsel, w)
-pruef(w.cfg.rssi == vfr and w.merk.rssi == nil, "vfrWechsel: Feld mit Merker wechselt auf VFR")
-pruef(w.cfg.rssi2 == rssi, "vfrWechsel: Feld 2 ohne Merker (von Hand) bleibt")
-w = neuW()
-w.cfg.rssi, w.cfg.rssi2, w.merk.rssi, w.merk.rssi2 = rssi, rssi, true, true
-w.g, w.qVfr = {}, vfr
-pcall(K.vfrWechsel, w)
-pruef(w.cfg.rssi == vfr and w.cfg.rssi2 == vfr and not w.merk.rssi and not w.merk.rssi2, "vfrWechsel: beide Felder je für sich")
+pruef(K.vfrWechsel == nil, "kein Wechsel im Betrieb: K.vfrWechsel entfernt")
 -- 6. Kopffeld VFR: nimmt immer die aktuelle Quelle (vfr.lua läuft auch mit Quelle weiter)
 local V = assert(loadfile("vfr.lua"))()
 local vfr_alt = sensor("VFR", 0xF010, 0, 0x1A, UNIT_PERCENT, 0)
@@ -93,6 +98,43 @@ pruef(auto({ rpm = q, egt = q }, true, nil, false, 0, 100) == false, "auto: Pfli
 pruef(auto({}, false, nil, false, 0, 100) == false, "auto: ohne Telemetrie keine Suche")
 pruef(auto({}, true, "auto", false, 0, 100) == false, "auto: läuft schon eine Suche, keine zweite")
 pruef(auto({ rpm = q, egt = q }, true, nil, true, 0, 5) == true, "auto: erster Start (Datei nie gelesen) alle 5 s wie bisher")
+
+-- 7b. Gelöschter Telemetriesensor: Feld wird leer, Merker weg; Telemetrieverlust leert nie
+local function lebend(name) return sensor(name, 0x0400, 0, 0x1B, UNIT_CELSIUS, 500) end
+local function geloescht(q) q.n, q.i, q.w = "---", nil, 0 end
+model = { dirty = function() end }
+local function runde(w2, n, t0) local r = false for k = 1, n do r = K.loeschPruefen(w2, t0 + k) or r end return r end
+local egt, rpmq = lebend("EGT"), lebend("RPM")
+w = neuW()
+w.cfg.egt, w.cfg.rpm, w.cfg.rssi, w.merk.rssi = egt, rpmq, rssi, true
+w.g, w.stCache = {}, {}
+runde(w, 50, 0)
+pruef(w.cfg.egt == egt and w.cfg.rpm == rpmq and w.cfg.rssi == rssi, "Sensoren vorhanden: kein Feld wird geleert")
+-- Telemetrieverlust: Quelle meldet Wert 0 / nil, Name bleibt
+egt.w, rpmq.w, rssi.w = 0, nil, 0
+runde(w, 50, 100)
+pruef(w.cfg.egt == egt and w.cfg.rpm == rpmq and w.cfg.rssi == rssi and w.merk.rssi == true, "Telemetrieverlust im Flug leert nie ein Feld")
+geloescht(egt)
+runde(w, 50, 200)
+pruef(w.cfg.egt == nil and w.cfg.rpm == rpmq and w.cfg.rssi == rssi, "gelöschter Sensor (name «---», appId nil): nur dieses Feld wird leer")
+geloescht(rssi)
+runde(w, 50, 300)
+pruef(w.cfg.rssi == nil and w.merk.rssi == nil and w.dateiOffen == true, "gelöschter RSSI: Feld leer, Merker gelöscht, gespeichert")
+-- Schalter, Geber, Kanäle nicht anfassen
+local sw = sensor("---", nil, 0, 0, 0, 0)
+w.cfg.swAus, w.cfg.sw1, w.cfg.gas = sw, sw, sw
+runde(w, 50, 400)
+pruef(w.cfg.swAus == sw and w.cfg.sw1 == sw and w.cfg.gas == sw, "Schalter und Gaskanal werden nicht angefasst")
+-- Danach füllt die Suche das leere Feld wieder
+SENS = { vfr, lebend("EGT") }
+w.suche = "menue"
+w.cfg.swAus, w.cfg.sw1, w.cfg.gas = nil, nil, nil
+suche(w)
+pruef(w.cfg.rssi == vfr and w.cfg.egt ~= nil, "nach dem Löschen füllt die Suche die leeren Felder wieder")
+-- gedrosselt: höchstens ein Feld je Aufruf, höchstens alle 1 s
+w = neuW() w.g, w.stCache = {}, {}
+pruef(K.loeschFaellig({ tLoesch = 10 }, 10.5) == false and K.loeschFaellig({ tLoesch = 10 }, 11) == true, "Prüfung gedrosselt: alle 1 s ein Feld")
+model = nil
 
 -- 8. Speicher FORMAT 4: Merker im Widget-Speicher, nach Reihenfolge der Aufrufe
 model = { path = function() return "models/empfangstest.bin" end, name = function() return "EMPFANGSTEST" end }

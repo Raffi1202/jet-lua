@@ -153,8 +153,8 @@ local function schluessel(J, s)
   return erster
 end
 
--- Empfang (Entscheid 10.12.2026): Trägt die Suche RSSI statt VFR ein, wird das gemerkt (w.merk, gespeichert); sobald es
--- einen VFR-Sensor gibt, ersetzt die Suche (oder kern.lua über vfr.lua) das RSSI durch VFR. Von Hand gewählt: kein Merker.
+-- Empfang (Entscheid 10.12.2026): Trägt die Suche RSSI statt VFR ein, wird das gemerkt (w.merk, gespeichert); bei
+-- «Suchen» (und bei der Ersteinrichtung) nimmt die Suche dann VFR statt RSSI; die Hintergrundsuche ersetzt nie. Von Hand gewählt: kein Merker.
 local function merke(w, feld, vfr)
   if feld ~= "rssi" and feld ~= "rssi2" then return end
   w.merk = w.merk or {}
@@ -288,10 +288,12 @@ return function(w)
       end
       return false
     end
-    -- Empfang: stand dort RSSI (vom Lua eingetragen) und gibt es jetzt VFR, wird das Feld frei und unten neu belegt
+    -- Empfang: stand dort RSSI (vom Lua eingetragen) und gibt es jetzt VFR, wird das Feld frei und unten neu belegt.
+    -- Nur bei «Suchen» (menue), «Neu zuordnen» (neu) und bei der Ersteinrichtung (autoOffen); die Hintergrundsuche (auto)
+    -- füllt nur leere Felder und ersetzt nie eine belegte Quelle.
     local vfrDa = (J.nach["vfr"] and #J.nach["vfr"] > 0) or (J.nach["rx_vfr"] and #J.nach["rx_vfr"] > 0)
     for _, f in ipairs({ "rssi", "rssi2" }) do
-      if vfrDa and w.merk and w.merk[f] and c[f] ~= nil and RANG[f] then c[f], w.merk[f] = nil, nil end
+      if vfrDa and (w.suche ~= "auto" or w.autoOffen) and w.merk and w.merk[f] and c[f] ~= nil and RANG[f] then c[f], w.merk[f] = nil, nil end
     end
     for _, feld in ipairs(FOLGE) do
       if c[feld] == nil then

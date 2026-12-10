@@ -43,3 +43,23 @@ Wichtig (gemessen mit Ethos 26.2.0):
 - Ethos meldet die Telemetrie erst als aktiv, wenn laufend RSSI-Rahmen (AppID 0xF101) kommen: `T.RSSI(...)` immer mitsenden.
 - VFR (0xF010) und RX VFR (0xF011) sind Verlustzähler: Ethos zeigt **100 minus Rohwert**. `T.VFR(97)` rechnet das um.
 - Neue Sensoren erscheinen erst nach «Sensoren suchen» in Ethos oder durch die Sensorsuche des Luas.
+
+## Gelöschte Sensoren
+
+Gemessen im Ethos-Simulator 26.2.0 mit `model.createSensor` und `sensor:drop()`:
+- Ist der Sensor gelöscht, liefert eine vorher gemerkte Quelle `name() == "---"`, `appId() == nil` und `value() == 0`.
+- Das bleibt so, auch wenn danach ein gleichnamiger Sensor neu angelegt wird: die alte Quelle zeigt nicht auf den neuen Sensor.
+- Fehlt nur das Signal (Sensor vorhanden, keine Daten), bleibt `name()` erhalten.
+
+Darauf baut Jet auf (`K.loeschPruefen` in `kern.lua`): Quelle meldet «---» und keine AppID, dann wird das Feld leer.
+Prüfung im Simulator: `test/geloeschte-sensoren-makro.lua` legt zwei Sensoren an, sendet 15 s Rahmen (Jet weist sie zu),
+löscht den EGT-Sensor mit `drop()` und sendet weiter; erwartet: nur das EGT-Feld wird leer. `test/telemetrieverlust-makro.lua`
+sendet danach keine Rahmen mehr (Name bleibt, kein Feld wird leer). Zum Sichtbarmachen setzt man vorher in der Kopie von
+`kern.lua` im Simulator ein `print("TESTHAKEN leer: " .. f)` vor `c[f] = nil` in `K.loeschPruefen` und liest das Log.
+Das Widget muss in einem Modell auf dem Bildschirm liegen (Modell-JSON mit `applyModelJson`), mit eingeschaltetem HF-Modul.
+
+Was die Testrunde gefunden hat:
+- Im Modell muss das HF-Modul eingeschaltet sein, sonst kommen keine Telemetrierahmen an.
+- Sensoren legt man im Makro mit `model.createSensor` an.
+- Während ein Makro läuft, sind andere Befehle des Servermodus blockiert (`busy`).
+- `sim.cjs` kann nur X18RS.

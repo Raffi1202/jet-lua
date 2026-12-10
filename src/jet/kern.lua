@@ -204,23 +204,38 @@ local function grenzen(w)
   sprache(w)
 end
 
--- Empfang (Entscheid 10.12.2026): Hat die Suche RSSI eingetragen (Merker w.merk, gespeichert) und gibt es jetzt VFR (die
--- Suche in vfr.lua hat w.qVfr gefunden), ersetzt das Lua das RSSI selbst durch VFR. Von Hand gewählte Quellen bleiben.
-function K.vfrWechsel(w)
-  local m, c = w.merk, w.cfg
-  if not (m and w.qVfr) then return false end
-  local neu = false
-  for _, f in ipairs({ "rssi", "rssi2" }) do
-    if m[f] then
-      if c[f] ~= nil then c[f], neu = w.qVfr, true end
-      m[f] = nil
-    end
+-- Empfang (Entscheid 10.12.2026, Korrektur 3): Im Betrieb wechselt die Quelle nie von selbst. RSSI wird nur beim
+-- Einrichten und bei «Suchen» durch VFR ersetzt (suche.lua); die Hintergrundsuche füllt nur leere Felder.
+
+-- Gelöschter Telemetriesensor (Korrektur 3, gemessen Ethos 26.2.0): Eine gemerkte Quelle, deren Sensor gelöscht wurde,
+-- meldet name() == "---" und appId() == nil. Ein Sensor ohne Signal behält seinen Namen und wird nie geleert.
+-- Geprüft wird gedrosselt: alle 1 s ein Feld (2 Aufrufe), nur Telemetriefelder (nicht Schalter, Geber, Kanäle).
+local TELE_FELDER = { "rpm", "soll", "egt", "ecu", "pumpe", "status", "ml", "proz", "fluss", "schub", "hoehe", "speed",
+  "welle", "strom", "gasQ", "rssi", "rx", "rssi2", "rx2" }
+function K.loeschFaellig(w, now)
+  return now - (w.tLoesch or 0) >= 1
+end
+function K.loeschPruefen(w, now)
+  w.tLoesch = now
+  local c = w.cfg
+  local n = #TELE_FELDER
+  local i = w.iLoesch or 0
+  for _ = 1, n do                                   -- nächstes belegtes Feld (nur Tabellenzugriffe, kein Aufruf an Ethos)
+    i = i % n + 1
+    if c[TELE_FELDER[i]] ~= nil then break end
   end
-  if neu then
-    grenzen(w)
-    if model and model.dirty then pcall(model.dirty) end
-  end
-  return neu
+  w.iLoesch = i
+  local f = TELE_FELDER[i]
+  local q = c[f]
+  if q == nil then return false end
+  if rufe(q, "name") ~= "---" or rufe(q, "appId") ~= nil then return false end
+  c[f] = nil
+  if w.merk then w.merk[f] = nil end
+  grenzen(w)
+  w.stCache = {}
+  w.dateiOffen = true
+  if model and model.dirty then pcall(model.dirty) end
+  return true
 end
 
 -- Automatische Sensorsuche fällig? Erster Start ohne gespeicherte Einstellungen: alle 5 s. Danach alle 10 s, solange
@@ -1602,12 +1617,11 @@ function K.wecke(w)
     elseif frei and w.v.tele and (w.vfrJob ~= false or now - (w.tVfr or 0) >= 10)
       and not (Z and ansichtWartet(w)) then
       -- 0.11.0: VFR-Quelle für die Kopfleiste in Schritten suchen (vfr.lua laden ist ein eigener Schritt).
-      -- Unveröffentlicht: alle 10 s von neuem, damit die Kopfleiste nie eine veraltete Quelle festhält; hat die Suche
-      -- RSSI eingetragen (Merker) und gibt es jetzt VFR, ersetzt es das RSSI.
+      -- Unveröffentlicht: alle 10 s von neuem, damit die Kopfleiste nie eine veraltete Quelle festhält. Die Felder
+      -- der Einstellungen ändert diese Suche nie (Quelle wechselt im Betrieb nie).
       schwer = true
       if VFR == nil then VFR = lade("vfr.lua") else
         VFR(w, now)
-        if w.vfrJob == false then K.vfrWechsel(w) end
       end
     elseif K.autoFaellig(w, now) then
       -- Unveröffentlicht: nach dem ersten Start sucht Jet weiter (alle 10 s), solange Drehzahl oder EGT leer sind
@@ -1615,6 +1629,8 @@ function K.wecke(w)
       w.tAuto = now
       w.nAuto = (w.nAuto or 0) + 1
       w.suche = "auto"
+    elseif K.loeschFaellig(w, now) then
+      K.loeschPruefen(w, now)                     -- Korrektur 3: gelöschten Telemetriesensor im Feld leeren
     end
   end
 

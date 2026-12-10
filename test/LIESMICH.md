@@ -9,7 +9,7 @@ bei einem Fehler Exit-Code 1 (bei fehlenden Dateien 2). Es werden keine Dateien 
 | Test | Zweck | Aufruf (Arbeitsordner = Repo) | Braucht |
 |---|---|---|---|
 | `suche-test.lua` | Sensorzuordnung mit nachgebildeten Ethos-Sensoren (Rangfolge, Physical IDs, Rückfall nach Namen) | `lua test/suche-test.lua src/jet` | nichts weiter |
-| `empfang-test.lua` | Empfang: VFR vor RX VFR vor RSSI, Merker «die Suche hat RSSI eingetragen», Wechsel auf VFR, Kopffeld VFR mit aktueller Quelle, automatische Suche bei leeren Pflichtfeldern, Speicherformat 4 | `lua test/empfang-test.lua` | nichts weiter |
+| `empfang-test.lua` | Empfang: VFR vor RX VFR vor RSSI, Merker «die Suche hat RSSI eingetragen», Wechsel auf VFR nur bei «Suchen» (die Hintergrundsuche ersetzt nie eine belegte Quelle), Kopffeld VFR mit aktueller Quelle, automatische Suche bei leeren Pflichtfeldern, gelöschter Telemetriesensor (Quelle meldet «---») leert sein Feld, Telemetrieverlust nie, Schalter und Kanäle nie, Speicherformat 4 | `lua test/empfang-test.lua` | nichts weiter |
 | `luecken-test.lua` | Kraftstoff von der ECU mit Telemetrie-Lücken (300 s Lauf): Lücken erzeugen keine falschen Werte | `lua test/luecken-test.lua` | nichts weiter |
 | `studio-test.lua` | Lua-Studio-Datei laden und prüfen (Angriffs- und Grenzfalldateien aus `test/studio-dateien`, Beispiele in `test/studio`) | `lua test/studio-test.lua` | nichts weiter |
 | `titel-test.lua` | Regel «Einheit steht schon im Titel» | `lua test/titel-test.lua` | nichts weiter |
@@ -41,7 +41,8 @@ ein, immer zusammen mit RSSI-Rahmen (0xF101), sonst meldet Ethos «keine Telemet
 
 Makros für den Simulator (werden als `"makro"` gestartet, nicht von Hand): `rahmen-makro.lua` (JetCat mit Turbine 2),
 `rahmen-makro-xicoy.lua`, `rahmen-makro-absch.lua` (Abschaltung), `rahmen-makro-check.lua` (Telemetrie-Check),
-`rahmen-makro-widerspruch.lua` (Rahmen gegen Sensor), `fluss-makro.lua` (Fluss aus ml).
+`rahmen-makro-widerspruch.lua` (Rahmen gegen Sensor), `fluss-makro.lua` (Fluss aus ml), `geloeschte-sensoren-makro.lua` und
+`telemetrieverlust-makro.lua` (gelöschter Sensor leert das Feld, Telemetrieverlust nicht; Vorgehen in `test/simulator/LIESMICH.md`, Abschnitt «Gelöschte Sensoren»).
 
 **Befund aus der Prüfung 10.12.2026 («KEINE DATEN» mit stehendem Bild):** Das ist kein Fehler von Jet. Legt man im Simulator per Lua
 (`model.createSensor`) einen Sensor mit der AppID 0xF101 (RSSI) an, meldet Ethos selbst «Telemetrie nicht aktiv»
