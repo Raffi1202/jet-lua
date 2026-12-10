@@ -14,7 +14,7 @@ Every watched value has two limits: warning (orange) and alarm (red, frame, tone
 | Fuel | below 30 % | below 20 %, «Warning! Fuel reserve» without number |
 | ECU cell (limit per cell × ECU battery cells) | below 3.70 V (with 2 cells 7.4 V) | below 3.50 V (with 2 cells 7.0 V), «Warning! E C U battery low» and the voltage |
 | RX battery | off by default (0); e.g. 7.40 V for 2S LiPo | off by default (0); e.g. 7.00 V for 2S LiPo, «Warning! Receiver battery low» and the number |
-| RSSI (for dBm values: limit = dBm + 120, e.g. 40 = -80 dBm) | below 45 dB | below 40 dB, «Warning! Signal low» and the number |
+| Signal (VFR in %, otherwise RSSI in dB; for dBm values: limit = dBm + 120, e.g. 40 = -80 dBm) | below 45 | below 40 dB, «Warning! Signal low» and the number |
 | RX battery 2 (second receiver) | off by default (0) | off by default (0); announced like RX battery |
 | RSSI 2 (second receiver) | below 45 dB | below 40 dB; announced like RSSI |
 | Altitude | above 110 m | above 120 m, «Altitude» and the number |

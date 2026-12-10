@@ -147,8 +147,8 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
   <tr><td>Kraftstofffluss, Schub, Wellen-Drehzahl, ECU-Strom</td><td>Nur JetCat (EngFuelFlow1, EngThrust1, EngShaftRpm1, EngCurrent1).</td></tr>
   <tr><td>Höhe, Geschwindigkeit</td><td>Von der ECU (JetCat), vom Vario oder GPS.</td></tr>
   <tr><td>Gas % (Sensor)</td><td>Gasstellung von der ECU, z. B. «THRT» (Xicoy). Ohne Sensor nimmt Jet den Gaskanal (Gruppe Schalter).</td></tr>
-  <tr><td>RSSI, Empfängerakku</td><td>Empfangsstärke «RSSI» und Spannung des Empfängerakkus, z. B. «RxBatt».</td></tr>
-  <tr><td>RSSI 2, Empfängerakku 2</td><td>Dasselbe für einen zweiten Empfänger. Leer lassen, wenn es keinen gibt.</td></tr>
+  <tr><td>Empfang (VFR), Empfängerakku</td><td>Empfang und Spannung des Empfängerakkus, z. B. «RxBatt». Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR RSSI in dB. Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt Jet selbst auf VFR. Von Hand gewählte Quellen bleiben.</td></tr>
+  <tr><td>Empfang 2 (VFR), Empfängerakku 2</td><td>Dasselbe für einen zweiten Empfänger. Leer lassen, wenn es keinen gibt.</td></tr>
 </table>
 <p class="klein">Turbine 2 bis 4 (JetCat) brauchen keine Zeilen im Menü: Jet liest ihre Werte selbst aus der Telemetrie. Ein selbst gelesener Wert gilt 5 Sekunden; kommt keiner mehr, gilt wieder der Sensor aus dem Menü.</p>
 <div class="halb">
@@ -177,7 +177,7 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
   <tr><td>13</td><td>SCHUB (Feld 3)</td><td>Schub in N (nur JetCat), darunter MAX.</td></tr>
   <tr><td>14</td><td>HÖHE (Feld 4)</td><td>Höhe in m, darunter MAX.</td></tr>
   <tr><td>15</td><td>SPEED (Feld 5)</td><td>Geschwindigkeit in km/h, darunter MAX.</td></tr>
-  <tr><td>16</td><td>EMPFANG (Feld 6)</td><td>RSSI in dB, darunter Empfängerakku («RX 7,9 V») und MIN. Liefert dein Empfänger RSSI in dBm (negativ), steht «dBm».</td></tr>
+  <tr><td>16</td><td>EMPFANG (Feld 6)</td><td>«VFR 97 %», ohne VFR «RSSI 80 dB», darunter Empfängerakku («RX 7,9 V») und MIN. Liefert dein Empfänger RSSI in dBm (negativ), steht «dBm».</td></tr>
 </table>
 <p>Ein kurzer grauer Strich statt einer Zahl heisst: Dieser Wert kommt gerade nicht an oder hat keinen Sensor.
 Was in welchem Tacho und Feld steht, kannst du im Menü ändern (Kapitel 8, Gruppe Felder).</p>
@@ -340,9 +340,9 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><td>Kraftstoff Warnung unter / Alarm unter</td><td>30 / 20 %</td><td>0 bis 100 %.</td></tr>
   <tr><td>ECU-Zelle Warnung unter / Alarm unter</td><td>3,70 / 3,50 V</td><td>0 bis 4,50 V je Zelle, Schritt 0,05.</td></tr>
   <tr><td>RX-Akku Warnung unter / Alarm unter</td><td>0 / 0 (aus)</td><td>0 bis 20,00 V, Schritt 0,10. Ab Werk aus, weil Empfänger mit 5 bis 8,4 V laufen; bei 2S LiPo z. B. 7,40 / 7,00 V eintragen.</td></tr>
-  <tr><td>RSSI Warnung unter / Alarm unter</td><td>45 / 40 dB</td><td>0 bis 120 dB.</td></tr>
+  <tr><td>Empfang Warnung unter / Alarm unter</td><td>45 / 40 (% bei VFR, dB bei RSSI)</td><td>0 bis 120.</td></tr>
   <tr><td>RX-Akku 2 Warnung unter / Alarm unter</td><td>0 / 0 (aus)</td><td>Wie RX-Akku, für den zweiten Empfänger.</td></tr>
-  <tr><td>RSSI 2 Warnung unter / Alarm unter</td><td>45 / 40 dB</td><td>0 bis 120 dB, für den zweiten Empfänger.</td></tr>
+  <tr><td>Empfang 2 Warnung unter / Alarm unter</td><td>45 / 40 (% bei VFR, dB bei RSSI)</td><td>0 bis 120, für den zweiten Empfänger.</td></tr>
   <tr><td>Höhe Warnung über / Alarm über</td><td>110 / 120 m</td><td>0 bis 5000 m.</td></tr>
   <tr><td>Speed Warnung über / Alarm über</td><td>0 / 0 km/h (aus)</td><td>0 bis 1500 km/h, Schritt 10.</td></tr>
   <tr><td rowspan="2">Alarm auch bei Turbine aus</td><td>alle</td><td>ein</td><td>Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus».</td></tr>

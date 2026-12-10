@@ -4,6 +4,17 @@ The version number is in `src/jet/main.lua` (`local VERSION`). It is the same in
 here. The top section appears as release note in the FrSky Suite. From 0.4.0 on the changelog is in English;
 **older entries in German**.
 
+## Unreleased
+
+- Signal (reception): VFR is shown as «VFR 97 %» (tile, compact view, header bar, announcements in %); without VFR the RSSI as «RSSI 80 dB» (also in the header bar). The tile title stays «Signal»/«Link». Alarms and limits apply to the shown value (% with VFR).
+- If the search entered RSSI (no VFR sensor yet) Jet remembers that (stored; new flag per signal field, storage format 4) and replaces the RSSI by VFR as soon as a VFR sensor appears (automatic search, «Find sensors» and the VFR search of the header bar). A source chosen by hand in the menu is never replaced.
+- Header field VFR: the VFR search now repeats every 10 s and always takes the current sensor, so the field no longer holds a dead source after «Delete all sensors».
+- Automatic search: after the first start it keeps searching (every 10 s) while RPM or EGT are empty and telemetry is present; before it ran only once.
+- Compact view: Speed and Fuel flow show their units (km/h, ml/min).
+- Menu «Check assignment»: note that the result of «Search» appears after the menu is closed.
+- Tests: simulator kit in `test/simulator/`, Lua-Studio test files in `test/format2-testdateien/`, `test/LIESMICH.md` describes every test; new `test/empfang-test.lua`; update test runs from v0.12.1.
+- Docs: installation from the source code, reception rule, current menu names («Signal (VFR)»), FAQ for dead sources after «Delete all sensors».
+
 ## 0.12.1 (2026-12-05)
 
 - Fuel estimate from pump removed again; fuel now only from the ECU as in 0.11.0. The settings «Fuel factor pump» and «Tank full at» are gone; other settings are kept on update.

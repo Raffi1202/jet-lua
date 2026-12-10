@@ -57,5 +57,9 @@ Englisch: Sprache im Menü oder wie der Sender
 
 Jet Version 0.12.1 · 5.12.2026
 
+## Aus dem Quellcode installieren
+
+Statt der ZIP: Den Ordner `src/jet` aus dem Repo auf die SD-Karte nach `scripts/jet` kopieren, den Sender neu starten, dann in Modell › Bildschirme das Widget **Jet** wählen.
+
 ---
 [← Start](../Home.md) | [Weiter →](Einrichten.md)

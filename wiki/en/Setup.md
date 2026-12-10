@@ -63,8 +63,8 @@ Jet looks at the AppID of the assigned sensors (an identification number you see
 | Fuel flow, Thrust, Shaft RPM, ECU current | JetCat only (EngFuelFlow1, EngThrust1, EngShaftRpm1, EngCurrent1). |
 | Altitude, Speed | From the ECU (JetCat), the vario or GPS. |
 | Throttle % (sensor) | Throttle position from the ECU, e.g. «THRT» (Xicoy). Without a sensor Jet uses the throttle channel (group Switches). |
-| RSSI, Receiver battery | Signal strength «RSSI» and receiver battery voltage, e.g. «RxBatt». |
-| RSSI 2, Receiver battery 2 | The same for a second receiver. Leave empty if there is none. |
+| Signal (VFR), Receiver battery | Reception and receiver battery voltage, e.g. «RxBatt». The search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. If the search entered RSSI and VFR appears later, Jet switches to VFR by itself. Sources chosen by hand stay. |
+| Signal 2 (VFR), Receiver battery 2 | The same for a second receiver. Leave empty if there is none. |
 
 Turbines 2 to 4 (JetCat) need no lines in the menu: Jet reads their values from the telemetry itself. A value read this way is valid for 5 seconds; if none arrives, the sensor from the menu applies again.
 
@@ -109,9 +109,9 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 | Limits (0 = off) | Fuel warn below / Fuel alarm below | 30 / 20 % | 0 to 100 %. |
 | Limits (0 = off) | ECU cell warn below / ECU cell alarm below | 3.70 / 3.50 V | 0 to 4.50 V per cell, step 0.05. |
 | Limits (0 = off) | RX batt warn below / RX batt alarm below | 0 / 0 (off) | 0 to 20.00 V, step 0.10. Off by default because receivers run on 5 to 8.4 V; for 2S LiPo enter e.g. 7.40 / 7.00 V. |
-| Limits (0 = off) | RSSI warning below / RSSI alarm below | 45 / 40 dB | 0 to 120 dB. |
+| Limits (0 = off) | Signal warning below / Signal alarm below | 45 / 40 (% with VFR, dB with RSSI) | 0 to 120. |
 | Limits (0 = off) | RX batt 2 warn below / alarm below | 0 / 0 (off) | As RX battery, for the second receiver. |
-| Limits (0 = off) | RSSI 2 warning below / alarm below | 45 / 40 dB | 0 to 120 dB, for the second receiver. |
+| Limits (0 = off) | Signal 2 warning below / alarm below | 45 / 40 (% with VFR, dB with RSSI) | 0 to 120, for the second receiver. |
 | Limits (0 = off) | Altitude warn above / Altitude alarm above | 110 / 120 m | 0 to 5000 m. |
 | Limits (0 = off) | Speed warn above / Speed alarm above | 0 / 0 km/h (off) | 0 to 1500 km/h, step 10. |
 | Alarm also with turbine off | all | on | Switches all ticks below on or off at once. Above it the hint «Unticked: silent while turbine off». |

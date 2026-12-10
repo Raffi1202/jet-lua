@@ -14,7 +14,7 @@ Jeder überwachte Wert hat zwei Grenzen: Warnung (orange) und Alarm (rot, Rahmen
 | Kraftstoff | unter 30 % | unter 20 %, «Achtung! Kraftstoff Reserve» ohne Zahl |
 | ECU-Zelle (Grenze je Zelle × ECU-Akku Zellen) | unter 3,70 V (bei 2 Zellen 7,4 V) | unter 3,50 V (bei 2 Zellen 7,0 V), «Achtung! Akku der Turbinensteuerung tief» und die Spannung |
 | RX-Akku | ab Werk aus (0); z. B. 7,40 V bei 2S LiPo | ab Werk aus (0); z. B. 7,00 V bei 2S LiPo, «Achtung! Empfängerakku tief» und die Zahl |
-| RSSI (bei dBm-Werten: Schwelle = dBm + 120, z. B. 40 = -80 dBm) | unter 45 dB | unter 40 dB, «Achtung! Empfang schwach» und die Zahl |
+| Empfang (VFR in %, sonst RSSI in dB; bei dBm-Werten: Schwelle = dBm + 120, z. B. 40 = -80 dBm) | unter 45 | unter 40 dB, «Achtung! Empfang schwach» und die Zahl |
 | RX-Akku 2 (zweiter Empfänger) | ab Werk aus (0) | ab Werk aus (0); Ansage wie RX-Akku |
 | RSSI 2 (zweiter Empfänger) | unter 45 dB | unter 40 dB; Ansage wie RSSI |
 | Höhe | über 110 m | über 120 m, «Höhe» und die Zahl |

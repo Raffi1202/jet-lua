@@ -13,7 +13,7 @@ The picture shows the German display. The English titles are given in brackets.
 | 1 | Pills (status bar left) | State: OK green, WARNING orange, ALARM red (blinking), NO DATA grey. Next to it the turbine pill: OFF grey, START in the accent colour, RUNNING green, SHUTDOWN red. Then your own switches as a pill, filled in the accent colour when on, grey outline when off (e.g. «STABI», «FAHRWERK»; not on 480 × 320). |
 | 2 | Model name, run time (status bar right) | Name of the model in the radio and the duration of the current run in minutes:seconds (it runs while the turbine turns). If space is short, the model name goes first. |
 | 3 | Message row (below the status bar) | Appears only when needed: red on an alarm or a shutdown, orange on a warning, each with the reason in plain text (e.g. high EGT, low fuel, or the reason of a shutdown); the affected tile has a red border. Otherwise it shows short hints in the accent colour and hints about the Studio file. |
-| 4 | Bars, battery icon, page counter (far right) | Signal strength (RSSI) in four steps, the radio battery and the page, e.g. «Turbine 1/3». Page 2 (turbines) exists only with more than one turbine. |
+| 4 | Bars, battery icon, page counter (far right) | Signal strength (VFR or RSSI) in four steps, the radio battery and the page, e.g. «Turbine 1/3». Page 2 (turbines) exists only with more than one turbine. |
 | 5 | DREHZAHL (RPM), gauge 1 | RPM. The arc reaches the highest set or actual RPM in this run (starts again at each start) (or «RPM gauge up to»). Below in grey SET (JetCat only) or MAX. |
 | 6 | EGT, gauge 2 | Exhaust gas temperature in °C, arc 350–800 °C. Below MAX = highest value in this run (starts again at each start). |
 | 7 | KRAFTSTOFF (FUEL), gauge 3 | Remaining fuel in %, below it remaining ml. The % comes from the ECU; without it Jet calculates from ml and tank size. |
@@ -25,7 +25,7 @@ The picture shows the German display. The English titles are given in brackets.
 | 13 | SCHUB (THRUST), field 3 | Thrust in N (JetCat only), below MAX. |
 | 14 | HÖHE (ALTITUDE), field 4 | Altitude in m, below MAX. |
 | 15 | SPEED, field 5 | Speed in km/h, below MAX. |
-| 16 | EMPFANG (SIGNAL), field 6 | RSSI in dB, below the receiver battery («RX 7.9 V») and MIN. If your receiver sends RSSI in dBm (negative), it shows «dBm». |
+| 16 | EMPFANG (SIGNAL), field 6 | «VFR 97 %», without VFR «RSSI 80 dB», below the receiver battery («RX 7.9 V») and MIN. If your receiver sends RSSI in dBm (negative), it shows «dBm». The same appears in the compact view and on the right of the header bar. |
 
 A short grey dash instead of a number means: this value is not arriving right now or has no sensor. You can change what each gauge and field shows in the menu (chapter 8, group Fields).
 

@@ -57,5 +57,9 @@ English: language in the menu or as the radio
 
 Jet version 0.12.1 · 5 Dec 2026
 
+## Install from the source code
+
+Instead of the ZIP: copy the folder `src/jet` from the repo to the SD card as `scripts/jet`, restart the radio, then choose the widget **Jet** under Model › Screens.
+
 ---
 [← Home](../Home.md) | [Next →](Setup.md)

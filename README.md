@@ -43,8 +43,19 @@ runs. Display, menu and voice are in German and English.
 5. Switch on model and turbine: Jet assigns the sensors itself. Then set **tank size** and **ECU battery** in the
    widget menu under **Turbine**.
 
+**Install from the source code** (instead of the ZIP): copy the folder `src/jet` to the SD card as `scripts/jet`, restart the radio, then
+choose the widget **Jet** (Model › Screens › **+** › layout › tap the box › widget **Jet**).
+
+**Signal (reception).** The search takes VFR first (0xF010), then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %,
+without VFR the RSSI in dB (e.g. «VFR 97 %», «RSSI 80 dB»). If the search entered RSSI and a VFR sensor appears later, Jet switches
+to VFR by itself (also with «Find sensors»). A source you choose by hand in the menu stays.
+
 Full instructions: [`docs/Jet - Manual.pdf`](docs/Jet%20-%20Manual.pdf) (German: [`docs/Jet - Anleitung.pdf`](docs/Jet%20-%20Anleitung.pdf))
 and the [wiki](wiki/Home.md). Please report problems via *Issues*.
+
+## Tests
+
+Lua tests and simulator runs: what each test does, how to call it and what it needs is in [`test/LIESMICH.md`](test/LIESMICH.md) (German, short English paragraph at the end).
 
 ## Radios
 

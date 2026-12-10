@@ -14,5 +14,11 @@
 
 **Welche Sender?** Alle mit Ethos 26.2 und Farbdisplay. Siehe [Installation](Installation.md).
 
+**Nach «Alle Sensoren löschen» (Ethos) zeigt Jet Nullen oder falsche Alarme.** Jet hält die alten, nun toten Quellen fest. Nach dem Neuanlegen im Widget-Menü oben bei **Turbinenwerte neu zuordnen** auf **Neu** tippen und **JA, NEU** wählen: Jet nimmt dann die neuen Sensoren. Das ist so gewollt und nötig, weil Jet eine gelöschte Quelle nicht von einer ruhenden unterscheiden kann.
+
+**«Zuordnung prüfen» zeigt nach «Suchen» noch «kein Sensor».** Die Suche läuft erst, wenn das Menü geschlossen ist (Ethos ruft das Widget bei offenem Menü nicht auf). Menü schliessen und wieder öffnen, dann steht das Ergebnis da.
+
+**Die automatische Suche.** Jet sucht nach dem ersten Start weiter (alle 10 Sekunden), solange Drehzahl oder EGT leer sind und Telemetrie da ist. Sensoren, die erst später erscheinen, werden also von selbst zugewiesen.
+
 ---
 [← Start](../Home.md) | [Zurück](Lua-Studio.md) | [Weiter →](Fehlerbehebung.md)

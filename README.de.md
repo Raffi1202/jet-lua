@@ -58,6 +58,13 @@ Stabile Version. Lizenz: GPL-3.0, siehe unten.
 
 Ohne Suite geht es auch per USB-Speicher bzw. SD-Karte (Anleitung Kapitel 2).
 
+**Installation aus dem Quellcode** (statt der ZIP): Den Ordner `src/jet` auf die SD-Karte nach `scripts/jet` kopieren, den Sender neu starten
+und das Widget **Jet** wählen (Modell › Bildschirme › **+** › Layout › ins Feld tippen › Widget **Jet**).
+
+**Empfang.** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB
+(z. B. «VFR 97 %», «RSSI 80 dB»). Hat die Suche RSSI eingetragen und erscheint später ein VFR-Sensor, wechselt Jet selbst auf VFR
+(auch bei «Sensoren suchen»). Eine im Menü von Hand gewählte Quelle bleibt.
+
 ## Anleitung
 
 | Was | Datei |
@@ -94,9 +101,13 @@ Ohne Suite geht es auch per USB-Speicher bzw. SD-Karte (Anleitung Kapitel 2).
 | Skript, 1:1 so wie es auf den Sender kommt | `src/jet/` |
 | Anleitung (PDF, Quelle als HTML) | `docs/`, `docs/anleitung/` |
 | Bilder aus dem Ethos-Simulator | `docs/bilder-simulator/` |
-| Abläufe für den Simulator | `test/` |
+| Tests und Abläufe für den Simulator (Beschreibung: `test/LIESMICH.md`) | `test/` |
 | Beschreibung für das Lua-Studio (Werte, Darstellungen, Einstellungen, Standardansicht, Vorlagen; Formate 1 und 2) | `studio/beschreibung.json` |
 | Release-ZIP (nicht im Repo, als Download im GitHub-Release) | `dist/` |
+
+## Tests
+
+Lua-Tests und Simulator-Abläufe: Was jeder Test macht, wie man ihn aufruft und was er braucht, steht in [`test/LIESMICH.md`](test/LIESMICH.md) (Deutsch, am Ende ein kurzer englischer Absatz).
 
 ## Weitere Projekte
 

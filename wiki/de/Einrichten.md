@@ -63,8 +63,8 @@ Jet schaut auf die AppID der zugewiesenen Sensoren (eine Kennnummer, die du unte
 | Kraftstofffluss, Schub, Wellen-Drehzahl, ECU-Strom | Nur JetCat (EngFuelFlow1, EngThrust1, EngShaftRpm1, EngCurrent1). |
 | Höhe, Geschwindigkeit | Von der ECU (JetCat), vom Vario oder GPS. |
 | Gas % (Sensor) | Gasstellung von der ECU, z. B. «THRT» (Xicoy). Ohne Sensor nimmt Jet den Gaskanal (Gruppe Schalter). |
-| RSSI, Empfängerakku | Empfangsstärke «RSSI» und Spannung des Empfängerakkus, z. B. «RxBatt». |
-| RSSI 2, Empfängerakku 2 | Dasselbe für einen zweiten Empfänger. Leer lassen, wenn es keinen gibt. |
+| Empfang (VFR), Empfängerakku | Empfang und Spannung des Empfängerakkus, z. B. «RxBatt». Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR RSSI in dB. Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt Jet selbst auf VFR. Von Hand gewählte Quellen bleiben. |
+| Empfang 2 (VFR), Empfängerakku 2 | Dasselbe für einen zweiten Empfänger. Leer lassen, wenn es keinen gibt. |
 
 Turbine 2 bis 4 (JetCat) brauchen keine Zeilen im Menü: Jet liest ihre Werte selbst aus der Telemetrie. Ein selbst gelesener Wert gilt 5 Sekunden; kommt keiner mehr, gilt wieder der Sensor aus dem Menü.
 
@@ -109,9 +109,9 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Grenzwerte (0 = aus) | Kraftstoff Warnung unter / Alarm unter | 30 / 20 % | 0 bis 100 %. |
 | Grenzwerte (0 = aus) | ECU-Zelle Warnung unter / Alarm unter | 3,70 / 3,50 V | 0 bis 4,50 V je Zelle, Schritt 0,05. |
 | Grenzwerte (0 = aus) | RX-Akku Warnung unter / Alarm unter | 0 / 0 (aus) | 0 bis 20,00 V, Schritt 0,10. Ab Werk aus, weil Empfänger mit 5 bis 8,4 V laufen; bei 2S LiPo z. B. 7,40 / 7,00 V eintragen. |
-| Grenzwerte (0 = aus) | RSSI Warnung unter / Alarm unter | 45 / 40 dB | 0 bis 120 dB. |
+| Grenzwerte (0 = aus) | Empfang Warnung unter / Alarm unter | 45 / 40 (% bei VFR, dB bei RSSI) | 0 bis 120. |
 | Grenzwerte (0 = aus) | RX-Akku 2 Warnung unter / Alarm unter | 0 / 0 (aus) | Wie RX-Akku, für den zweiten Empfänger. |
-| Grenzwerte (0 = aus) | RSSI 2 Warnung unter / Alarm unter | 45 / 40 dB | 0 bis 120 dB, für den zweiten Empfänger. |
+| Grenzwerte (0 = aus) | Empfang 2 Warnung unter / Alarm unter | 45 / 40 (% bei VFR, dB bei RSSI) | 0 bis 120, für den zweiten Empfänger. |
 | Grenzwerte (0 = aus) | Höhe Warnung über / Alarm über | 110 / 120 m | 0 bis 5000 m. |
 | Grenzwerte (0 = aus) | Speed Warnung über / Alarm über | 0 / 0 km/h (aus) | 0 bis 1500 km/h, Schritt 10. |
 | Alarm auch bei Turbine aus | alle | ein | Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus». |

@@ -11,7 +11,7 @@
 | 1 | Pillen (Statusleiste links) | Zustand: OK grün, WARNUNG orange, ALARM rot (blinkt), KEINE DATEN grau. Daneben die Turbinen-Pille: AUS grau, START in der Akzentfarbe, LÄUFT grün, ABSCHALTUNG rot. Dahinter deine eigenen Schalter als Pille, eingeschaltet gefüllt in der Akzentfarbe, ausgeschaltet grau umrandet (z. B. «STABI», «FAHRWERK»; nicht auf 480 × 320). |
 | 2 | Modellname, Laufzeit (Statusleiste rechts) | Name des Modells im Sender und die Dauer des laufenden Laufs in Minuten:Sekunden (sie läuft, solange die Turbine dreht). Wird es eng, fällt zuerst der Modellname weg. |
 | 3 | Meldezeile (unter der Statusleiste) | Erscheint nur bei Bedarf: rot bei einem Alarm oder einer Abschaltung, orange bei einer Warnung, jeweils mit dem Grund im Klartext (z. B. «EGT HOCH», «KRAFTSTOFF TIEF», bei einer Abschaltung deren Grund); die betroffene Kachel ist rot umrandet. Sonst zeigt sie kurze Hinweise in der Akzentfarbe und Hinweise zur Studio-Datei. |
-| 4 | Balken, Akkusymbol, Seitenzähler (ganz rechts) | Empfangsstärke (RSSI) in vier Stufen, der Akku des Senders und die Seite, z. B. «Turbine 1/3». Seite 2 (Turbinen) gibt es nur bei mehr als einer Turbine. |
+| 4 | Balken, Akkusymbol, Seitenzähler (ganz rechts) | Empfangsstärke (VFR bzw. RSSI) in vier Stufen, der Akku des Senders und die Seite, z. B. «Turbine 1/3». Seite 2 (Turbinen) gibt es nur bei mehr als einer Turbine. |
 | 5 | DREHZAHL (Tacho 1) | Drehzahl in U/min. Der Bogen reicht bis zur höchsten Soll- oder Ist-Drehzahl in diesem Lauf (beginnt bei jedem Start neu) (oder bis «Tacho Drehzahl bis»). Darunter grau SOLL (nur JetCat) oder MAX. |
 | 6 | EGT (Tacho 2) | Abgastemperatur in °C, Bogen 350–800 °C. Darunter MAX = höchster Wert in diesem Lauf (beginnt bei jedem Start neu). |
 | 7 | KRAFTSTOFF (Tacho 3) | Rest in %, darunter Rest in ml. Der %-Wert kommt von der ECU; fehlt er, rechnet Jet aus ml und Tankgrösse. |
@@ -23,7 +23,7 @@
 | 13 | SCHUB (Feld 3) | Schub in N (nur JetCat), darunter MAX. |
 | 14 | HÖHE (Feld 4) | Höhe in m, darunter MAX. |
 | 15 | SPEED (Feld 5) | Geschwindigkeit in km/h, darunter MAX. |
-| 16 | EMPFANG (Feld 6) | RSSI in dB, darunter Empfängerakku («RX 7,9 V») und MIN. Liefert dein Empfänger RSSI in dBm (negativ), steht «dBm». |
+| 16 | EMPFANG (Feld 6) | «VFR 97 %», ohne VFR «RSSI 80 dB», darunter Empfängerakku («RX 7,9 V») und MIN. Liefert dein Empfänger RSSI in dBm (negativ), steht «dBm». Dasselbe steht in der Kompaktansicht und rechts in der Kopfleiste. |
 
 Ein kurzer grauer Strich statt einer Zahl heisst: Dieser Wert kommt gerade nicht an oder hat keinen Sensor. Was in welchem Tacho und Feld steht, kannst du im Menü ändern (Kapitel 8, Gruppe Felder).
 
