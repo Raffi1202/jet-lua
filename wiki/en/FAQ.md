@@ -14,7 +14,7 @@
 
 **Which radios?** All Ethos 26.2 radios with colour display. See [Installation](Installation.md).
 
-**Sensors deleted or searched again (Ethos, «Delete all sensors»).** Jet notices a deleted telemetry sensor and empties the matching field after a few seconds (display shows a dash, menu «---»); a sensor that merely has no signal is never emptied. After creating the sensors again press **Search** in the widget menu: the search fills the empty fields again. Switches, sticks and channels are left alone.
+**Sensors deleted or searched again (Ethos, «Delete all sensors»).** Jet notices a deleted telemetry sensor: its value counts as «no value» at once (dash, no alarm, no announcement) and Jet empties the matching field after a few seconds (menu «---»); a sensor that merely has no signal is never emptied. After creating the sensors again press **Search** in the widget menu: the search fills the empty fields again. Switches, sticks and channels are left alone.
 
 **«Check assignment» still shows «no sensor» after «Search».** The search only runs once the menu is closed (Ethos does not call the widget while its menu is open). Close and reopen the menu and the result is there.
 

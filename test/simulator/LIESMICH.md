@@ -68,6 +68,10 @@ Hinweise:
 - Schalter und Knüppel: Befehle `setSwitch I V` und `setAnalog I V`, Tasten mit `press`, Tippen mit `touch X Y`.
 - Nachkommastellen: `T.sensor(name, phys, app, einheit, höchst, dezimalen)` setzt `decimals` und `protocolDecimals`
   (Rohwert 1260 mit 2 Dezimalen = 12,60). `protocolDecimals` geht beim Neuladen des Modells verloren.
+- Simulator-Eigenheiten (Ethos 26.2.0, gemessen im Live-Test): Ein DIY-Sensor mit AppID 0x00F0 hat keinen Wert (`value()` ist nil),
+  und `decimals()` skaliert nicht (Wert = Rohwert), `protocolDecimals` schon. Sensorwerte mit Kommastelle deshalb über einen
+  Sensor mit `protocolDecimals` oder über Rahmen mit Teiler prüfen (z. B. JetCat-Rahmen 0x500E, Teiler 100). Einen RSSI-Sensor
+  mit AppID 0x7000 und dem Namen «RSSI» findet Jet über den Namen.
 - `reload SCRIPTS` lässt ein laufendes Widget im Simulator stehen (keine Aktualisierung mehr). Danach das Modell neu
   laden: `loadModel model01.bin`.
 - Grundstand gibt es nur für X18RS. Auf X20RS (`--radio X20RS-EU`) kommen beim ersten Start Sprachfrage,

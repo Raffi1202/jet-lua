@@ -212,6 +212,8 @@ end
 -- Geprüft wird gedrosselt: alle 1 s ein Feld (2 Aufrufe), nur Telemetriefelder (nicht Schalter, Geber, Kanäle).
 local TELE_FELDER = { "rpm", "soll", "egt", "ecu", "pumpe", "status", "ml", "proz", "fluss", "schub", "hoehe", "speed",
   "welle", "strom", "gasQ", "rssi", "rx", "rssi2", "rx2" }
+local HOCH_TIEF = { egt = "egtHoch", rpm = "rpmHoch", soll = "sollHoch", pumpe = "pumpeHoch", schub = "schubHoch",
+  hoehe = "hoeheHoch", speed = "speedHoch", welle = "welleHoch", ecu = "ecuTief", rx = "rxTief", rssi = "rssiTief" }
 function K.loeschFaellig(w, now)
   return now - (w.tLoesch or 0) >= 1
 end
@@ -231,6 +233,9 @@ function K.loeschPruefen(w, now)
   if rufe(q, "name") ~= "---" or rufe(q, "appId") ~= nil then return false end
   c[f] = nil
   if w.merk then w.merk[f] = nil end
+  local hk = HOCH_TIEF[f]                           -- Höchst-/Tiefstwert des geleerten Feldes zurücksetzen
+  if hk then w.v[hk] = nil end
+  if f == "proz" or f == "ml" then w.kErster = false end   -- neue Kraftstoffquelle: Stufen wieder still übernehmen
   grenzen(w)
   w.stCache = {}
   w.dateiOffen = true
@@ -425,17 +430,17 @@ local WIDERSPRUCH = { egt = { 50, 0.15 }, rpm = { 5000, 0.15 }, ecu = { 0.5, 0 }
 
 -- 0.13.2: Ist die Quelle des Feldes k eine Prozent-Quelle (z. B. VFR statt RSSI)? Einmal je Quelle gemerkt.
 local function proz(w, k, q)
-  if q == nil or UNIT_PERCENT == nil then return nil end
+  if q == nil then return nil end
   local m = w.ehMerk
   if m == nil then m = {} w.ehMerk = m end
   local e = m[k]
   if e == nil or e[1] ~= q then
     local ok, u = pcall(q.unit, q)
     local ok2, id = pcall(q.appId, q)
-    e = { q, ok and u == UNIT_PERCENT or false, ok2 and (id == 0xF010 or id == 0xF011) or false }   -- 0.13.4: VFR an der AppID
+    e = { q, (UNIT_PERCENT ~= nil and ok and u == UNIT_PERCENT) or false, ok2 and (id == 0xF010 or id == 0xF011) or false }   -- 0.13.4: VFR an der AppID
     m[k] = e
   end
-  return e[2] or nil, e[3] or nil
+  return (e[2] or e[3]) or nil, e[3] or nil     -- VFR an der AppID ist immer Prozent, auch ohne Einheit am Sensor
 end
 
 -- 32-Bit-Wert mit Vorzeichen (Statuscodes sind negativ)
@@ -596,7 +601,13 @@ local function lesen(w, now, dt)
   local testWerte = TEST and (TEST.v or TEST.ohne or TEST.tele ~= nil)
   if testWerte then tele = TEST.tele ~= false end
   v.tele = tele
-  local function s(q) if tele then return zahl(q) end return nil end
+  -- Gelöschte Quelle (Ethos 26.2: name() == "---", value() == 0) gilt sofort als «kein Wert»: Namensprüfung nur bei Wert 0
+  local function s(q)
+    if not tele then return nil end
+    local x = zahl(q)
+    if x == 0 and rufe(q, "name") == "---" then return nil end
+    return x
+  end
   v.rpm, v.soll, v.egt, v.ecu, v.pumpe, v.status = s(c.rpm), s(c.soll), s(c.egt), s(c.ecu), s(c.pumpe), s(c.status)
   v.ml, v.proz, v.fluss, v.schub, v.hoehe, v.speed = s(c.ml), s(c.proz), s(c.fluss), s(c.schub), s(c.hoehe), s(c.speed)
   v.welle, v.strom, v.gasS, v.rssi, v.rx = s(c.welle), s(c.strom), s(c.gasQ), s(c.rssi), s(c.rx)
@@ -651,13 +662,17 @@ local function lesen(w, now, dt)
   if v.soll then v.soll = v.soll * f end
   if v.welle then v.welle = v.welle * f end
   -- dBm (negativ, ELRS/Crossfire): intern +120 wie ein positiver Wert (Schwellen, Balken), angezeigt wird dBm
-  v.dbm = nil
-  if v.rssi and v.rssi < 0 then v.rssi, v.dbm = v.rssi + 120, true end
-  v.dbm2 = nil
-  if v.rssi2 and v.rssi2 < 0 then v.rssi2, v.dbm2 = v.rssi2 + 120, true end
-  -- 0.13.2: Empfang darf auch ein VFR-Sensor (%) sein: Einheit der Quelle einmal je Quelle lesen, Anzeige dann «%»
+  -- 0.13.2: Empfang darf auch ein VFR-Sensor (%) sein: Einheit und AppID der Quelle einmal je Quelle lesen, Anzeige
+  -- dann «%». Eine Prozent-Quelle gilt nur von 0 bis 100 (ausserhalb: Strich, nie «-1 %» oder dBm).
   v.rssiProz, v.rssiVfr = proz(w, "rssi", c.rssi)
   v.rssi2Proz, v.rssi2Vfr = proz(w, "rssi2", c.rssi2)
+  if v.rssiProz and v.rssi and (v.rssi < 0 or v.rssi > 100) then v.rssi = nil end
+  if v.rssi2Proz and v.rssi2 and (v.rssi2 < 0 or v.rssi2 > 100) then v.rssi2 = nil end
+  if v.vfr and (v.vfr < 0 or v.vfr > 100) then v.vfr = nil end
+  v.dbm = nil
+  if v.rssi and v.rssi < 0 and not v.rssiProz then v.rssi, v.dbm = v.rssi + 120, true end
+  v.dbm2 = nil
+  if v.rssi2 and v.rssi2 < 0 and not v.rssi2Proz then v.rssi2, v.dbm2 = v.rssi2 + 120, true end
   v.gas = v.gasS or v.gasP
   local h = hersteller(w)
   v.pumpePW = h == 4 and c.vsEcu == 1          -- Kingtech am VSpeak: Pumpe als Leistung «PW» (2,57 V = 257 PW)
@@ -760,6 +775,7 @@ local function melde(w, now, name, stufe, bed, wav, wert, einh, dez, ma)
     m = { an = false, name = name }
     w.meld[name] = m
   end
+  m.bed = bed and true or false                   -- Ursache besteht jetzt noch (für Ansage-Wiederholung, G2)
   if bed then
     m.weg = nil
     if not m.an then
@@ -1132,7 +1148,7 @@ function ansagen(w, now)
   if now - (w.tTon or -100) >= 1 then
     for i = 1, w.nAktiv do
       local m = w.aktiv[i]
-      if m.wav == nil and m.stufe == 2 and (m.tAns == nil or now - m.tAns >= w.g.wdh) then
+      if m.wav == nil and m.stufe == 2 and (m.tAns == nil or (m.bed and now - m.tAns >= w.g.wdh)) then
         m.tAns, w.tTon = now, now
         if system.playTone then pcall(system.playTone, 2200, 180, 60) end   -- Ton erzwungen: keine Ansage möglich
         local key, S = m.name:sub(1, -2), w.studio
@@ -1157,7 +1173,7 @@ function ansagen(w, now)
     if m.wav and (m.stufe == 2 or c.warnAnsage) then
       if m.tAns == nil then
         if neu == nil or m.stufe > neu.stufe then neu = m end
-      elseif now - m.tAns >= w.g.wdh and (wdh == nil or m.stufe > wdh.stufe) then
+      elseif m.bed and now - m.tAns >= w.g.wdh and (wdh == nil or m.stufe > wdh.stufe) then   -- G2: nach Alarm-Ende keine Wiederholung
         wdh = m
       end
     end
