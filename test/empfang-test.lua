@@ -39,8 +39,10 @@ w.suche = "auto"
 suche(w)
 pruef(w.cfg.rssi == rssi and w.merk.rssi == true, "Hintergrundsuche: Feld bleibt RSSI, auch mit Merker und neu erscheinendem VFR")
 w.suche = "menue"
+w.v.rssiTief = 30
 suche(w)
 pruef(w.cfg.rssi == vfr and w.merk.rssi == nil, "«Suchen»: RSSI wird durch VFR ersetzt, Merker gelöscht")
+pruef(w.v.rssiTief == nil, "«Suchen»: alter RSSI-Tiefstwert wird beim Wechsel auf VFR zurückgesetzt")
 w.cfg.rssi = rssi
 w.suche = "menue"
 suche(w)

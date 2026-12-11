@@ -1148,7 +1148,7 @@ function ansagen(w, now)
   if now - (w.tTon or -100) >= 1 then
     for i = 1, w.nAktiv do
       local m = w.aktiv[i]
-      if m.wav == nil and m.stufe == 2 and (m.tAns == nil or (m.bed and now - m.tAns >= w.g.wdh)) then
+      if m.wav == nil and m.stufe == 2 and ((m.tAns == nil and m.bed ~= false) or (m.bed and m.tAns and now - m.tAns >= w.g.wdh)) then
         m.tAns, w.tTon = now, now
         if system.playTone then pcall(system.playTone, 2200, 180, 60) end   -- Ton erzwungen: keine Ansage möglich
         local key, S = m.name:sub(1, -2), w.studio

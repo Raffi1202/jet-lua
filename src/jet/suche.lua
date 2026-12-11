@@ -1,5 +1,5 @@
 -- Jet: Sensoren automatisch zuweisen (Vorgaben Sensorzuordnung, 20.11.2026; Muster Elektro).
--- Füllt nur leere Felder; was von Hand gesetzt ist, bleibt.
+-- Füllt leere Felder (und ersetzt ein von Jet eingetragenes RSSI durch VFR); was von Hand gesetzt ist, bleibt.
 -- Stufe 1, Kennung: AppID + Teilwert -> Schlüssel (kennung.lua, gemeinsame Tabelle, dazu die Turbinen-AppIDs
 --   unten in TURBINE, die Ethos nicht selbst anlegt). Je Feld eine Rangfolge von Schlüsseln; der erste Schlüssel,
 --   zu dem es einen Sensor gibt, gewinnt. Passen mehrere Sensoren: zuerst der mit gültigem Wert, dann die

@@ -39,7 +39,11 @@ loadfile = function(p, ...)                 -- kern.lua: Testhaken auf die globa
     local t = a:read("a") a:close()
     local s, e = t:find("local TEST = nil", 1, true)
     assert(s, "Testhaken fehlt in kern.lua")
-    return load(t:sub(1, s - 1) .. "local TEST = LTEST" .. t:sub(e + 1), "@" .. pfad(p))
+    t = t:sub(1, s - 1) .. "local TEST = LTEST" .. t:sub(e + 1)
+    local s2 = t:find("\nreturn K%s*$")
+    assert(s2, "Schluss «return K» fehlt in kern.lua")
+    t = t:sub(1, s2) .. "LANSAGEN = ansagen\n" .. t:sub(s2 + 1)    -- Test: Ansage-Schritt direkt aufrufbar
+    return load(t, "@" .. pfad(p))
   end
   return laden(pfad(p), ...)
 end
@@ -70,7 +74,8 @@ system = stumm({ getVersion = function() return { simulation = false, board = "X
   getSource = function() return STD end, getSources = function() return {} end, getLocale = function() return "de" end,
   getAudioVoice = function() return "de" end, registerWidget = function(t) _G.WIDGET = t end,
   playNumber = function(x) ANSAGEN[#ANSAGEN + 1] = { T, "zahl", x } end,
-  playFile = function(f) ANSAGEN[#ANSAGEN + 1] = { T, "datei", f } end })
+  playFile = function(f) ANSAGEN[#ANSAGEN + 1] = { T, "datei", f } end,
+  playTone = function() ANSAGEN[#ANSAGEN + 1] = { T, "ton" } end })
 model = stumm({ name = function() return "TEST" end, path = function() return "models/test.bin" end })
 form = setmetatable({}, { __index = function() return function() return leer end end })
 local F0 = assert(laden(tmp .. "/jet/felder.lua"))()
@@ -213,5 +218,20 @@ local danach = zaehle("kraftstoff_reserve", a6)
 pruefe(egtDa == 1, "Ausgangslage: EGT-Alarm angesagt, Kraftstoff-Alarm wartet")
 pruefe(danach == vorher, "noch nicht angesagter Kraftstoff-Alarm kommt nach dem Löschen nicht mehr (vorher " .. vorher .. ", danach " .. danach .. ")")
 
+-- Nachprüfung 2: Alarme ohne Ansage-Datei (nur Ton). Ein Ton-Alarm, dessen Ursache weg ist (bed == false, z. B.
+-- Sensor gelöscht), der aber noch nie getönt hat, darf nicht mehr tönen; einer mit Ursache schon.
+do
+  local function ton(bed)
+    local n0 = #ANSAGEN
+    w.folge, w.tTon, w.tAnsage = nil, nil, nil
+    w.aktiv, w.nAktiv = { { name = "xA", stufe = 2, bed = bed } }, 1
+    LANSAGEN(w, T)
+    local n = 0
+    for i = n0 + 1, #ANSAGEN do if ANSAGEN[i][2] == "ton" then n = n + 1 end end
+    return n
+  end
+  pruefe(ton(false) == 0, "Ton-Alarm ohne Ursache (Sensor gelöscht) tönt nicht mehr")
+  pruefe(ton(true) == 1, "Ton-Alarm mit Ursache tönt (Gegenprobe)")
+end
 print_(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)
