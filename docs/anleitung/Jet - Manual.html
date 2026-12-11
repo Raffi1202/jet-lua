@@ -145,8 +145,10 @@ a list of your runs. The pictures in this manual show the German display except 
   <tr><td>Altitude, Speed</td><td>From the ECU (JetCat), the vario or GPS.</td></tr>
   <tr><td>Throttle % (sensor)</td><td>Throttle position from the ECU, e.g. «THRT» (Xicoy). Without a sensor Jet uses the throttle channel (group Switches).</td></tr>
   <tr><td>Signal (VFR), Receiver battery</td><td>Reception and receiver battery voltage, e.g. «RxBatt». The search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. When setting up and at «Search» Jet takes VFR instead of an RSSI set by the search; in operation the source never changes. Sources chosen by hand stay.</td></tr>
-  <tr><td>Signal 2 (VFR), Receiver battery 2</td><td>The same for a second receiver. Leave empty if there is none.</td></tr>
+  <tr><td>Signal 2 (VFR), Receiver battery 2</td><td>Second receiver, choose by hand (the search does not fill these lines). Leave empty if there is none.</td></tr>
 </table>
+<h3>Show and create sensors (telemetry check)</h3>
+<p>Ethos discovery does not find the IDs of Xicoy (0x4400–0x4406) and JetCat (0x5000–0x53FF). Jet still reads these values itself. Tap the <b>STATUS</b> field: in the status window <b>SHOW SENSORS</b> lists every value with its source and every frame that arrives from the ECU (used, other ID, unused, implausible). <b>CREATE SENSORS</b> creates the missing sensors in Ethos as DIY sensors after a question and assigns them to the lines at once; Jet writes the values into them itself. Tapping again creates nothing twice. Pictures and details: wiki «Show and create sensors».</p>
 <p class="klein">Turbines 2 to 4 (JetCat) need no lines in the menu: Jet reads their values from the telemetry itself. A value read this way is valid for 5 seconds; if none arrives, the sensor from the menu applies again.</p>
 <div class="halb">
   <div><img src="../bilder-simulator/Jet - Sim 800x480 11 Xicoy nur Teil.png" alt="Xicoy"><div class="t">Xicoy: flow and speed missing (dash), one field shows THROTTLE</div></div>
@@ -184,7 +186,7 @@ is set by <b>Fuel ml is</b>; default «by manufacturer». If the tank size is 0 
 <h3>Fuel flow and second receiver (from 0.12.0)</h3>
 <p><b>Kingtech at the VSpeak without fuel sensor:</b> Jet then detects the ECU as SportECU (both send status 0x0410 and battery 0x0900). Set <b>Manufacturer</b> to <b>VSpeak converter</b> and <b>ECU at VSpeak</b> to <b>Kingtech</b> by hand.</p>
 <p><b>Fuel flow:</b> If the ECU sends no fuel flow (e.g. Kingtech at the VSpeak, which sends only «used ml»), Jet calculates ml/min from the change of fuel ml, smoothed and only while the turbine runs. If the ml value does not change for a while, the field shows «—».</p>
-<p><b>Second receiver:</b> Under Sensors there are <b>RSSI 2</b> and <b>Receiver battery 2</b>, under Fields the contents <b>Signal 2</b> and <b>Receiver battery 2</b>. Limits (RSSI 2 default 45 / 40 dB, RX battery 2 default off) and «Alarm also with turbine off» as for the first receiver; the announcement is «Signal» or «Receiver battery».</p>
+<p><b>Second receiver:</b> Under Sensors there are <b>Signal 2 (VFR)</b> and <b>Receiver battery 2</b> (choose them by hand, the search does not fill them), under Fields the contents <b>Signal 2</b> and <b>Receiver battery 2</b>. Limits (Signal 2 default 45 / 40, in % with VFR, in dB with RSSI; RX battery 2 default off) and «Alarm also with turbine off» as for the first receiver; the announcement is «Signal» or «Receiver battery».</p>
 <div class="bild"><img src="../bilder-simulator/Jet - Sim 800x480 23b Fluss und Empfang 2.png" alt="Fuel flow and signal 2"><div class="t">Flow from the change of ml, fields Signal 2 and RX battery 2</div></div>
 <p><b>Several turbines:</b> With 2 to 4 turbines, EGT, FUEL and ECU BATT show the most critical value (highest EGT, least fuel, lowest battery);
 the title then carries e.g. «T2». Page 2 shows all turbines side by side (chapter 7).</p>

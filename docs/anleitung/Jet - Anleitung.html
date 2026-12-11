@@ -148,8 +148,10 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
   <tr><td>Höhe, Geschwindigkeit</td><td>Von der ECU (JetCat), vom Vario oder GPS.</td></tr>
   <tr><td>Gas % (Sensor)</td><td>Gasstellung von der ECU, z. B. «THRT» (Xicoy). Ohne Sensor nimmt Jet den Gaskanal (Gruppe Schalter).</td></tr>
   <tr><td>Empfang (VFR), Empfängerakku</td><td>Empfang und Spannung des Empfängerakkus, z. B. «RxBatt». Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR RSSI in dB. Beim Einrichten und bei «Suchen» nimmt Jet VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand gewählte Quellen bleiben.</td></tr>
-  <tr><td>Empfang 2 (VFR), Empfängerakku 2</td><td>Dasselbe für einen zweiten Empfänger. Leer lassen, wenn es keinen gibt.</td></tr>
+  <tr><td>Empfang 2 (VFR), Empfängerakku 2</td><td>Zweiter Empfänger, von Hand wählen (die Suche füllt diese Zeilen nicht). Leer lassen, wenn es keinen gibt.</td></tr>
 </table>
+<h3>Sensoren anzeigen und anlegen (Telemetrie-Check)</h3>
+<p>Ethos findet beim Suchen neuer Sensoren die Kennungen von Xicoy (0x4400–0x4406) und JetCat (0x5000–0x53FF) nicht. Jet liest diese Werte trotzdem selbst. Tippe das Feld <b>STATUS</b> an: Im Statusfenster zeigt <b>SENSOREN ANZEIGEN</b> jeden Wert mit seiner Herkunft und jeden Rahmen, der von der ECU ankommt (genutzt, andere ID, ungenutzt, unglaubhaft). <b>SENSOREN ANLEGEN</b> legt die fehlenden Sensoren nach einer Rückfrage als DIY-Sensoren in Ethos an und weist sie gleich den Zeilen zu; Jet schreibt die Werte selbst hinein. Nochmals antippen legt nichts doppelt an. Bilder und Einzelheiten: Wiki «Sensoren anzeigen und anlegen».</p>
 <p class="klein">Turbine 2 bis 4 (JetCat) brauchen keine Zeilen im Menü: Jet liest ihre Werte selbst aus der Telemetrie. Ein selbst gelesener Wert gilt 5 Sekunden; kommt keiner mehr, gilt wieder der Sensor aus dem Menü.</p>
 <div class="halb">
   <div><img src="../bilder-simulator/Jet - Sim 800x480 11 Xicoy nur Teil.png" alt="Xicoy"><div class="t">Xicoy: Fluss und Speed fehlen (Strich), ein Feld zeigt GAS</div></div>
@@ -186,7 +188,7 @@ sind, legt <b>Kraftstoff ml ist</b> fest; ab Werk «nach Hersteller». Ist die T
 <h3>Fluss und zweiter Empfänger (ab 0.12.0)</h3>
 <p><b>Kingtech am VSpeak ohne Fuel-Sensor:</b> Jet erkennt die ECU dann als SportECU (beide senden Status 0x0410 und Akku 0x0900). Stelle unter <b>Hersteller</b> von Hand <b>VSpeak-Converter</b> und bei <b>ECU am VSpeak</b> <b>Kingtech</b> ein.</p>
 <p><b>Fluss:</b> Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine. Ändert sich der ml-Wert eine Weile nicht, zeigt das Feld «—».</p>
-<p><b>Zweiter Empfänger:</b> Unter Sensoren gibt es <b>RSSI 2</b> und <b>Empfängerakku 2</b>, unter Felder die Inhalte <b>Empfang 2</b> und <b>Empfängerakku 2</b>. Grenzwerte (RSSI 2 ab Werk 45 / 40 dB, RX-Akku 2 ab Werk aus) und «Alarm auch bei Turbine aus» wie beim ersten Empfänger; angesagt wird «Empfang» bzw. «Empfängerakku».</p>
+<p><b>Zweiter Empfänger:</b> Unter Sensoren gibt es <b>Empfang 2 (VFR)</b> und <b>Empfängerakku 2</b> (von Hand wählen, die Suche füllt sie nicht), unter Felder die Inhalte <b>Empfang 2</b> und <b>Empfängerakku 2</b>. Grenzwerte (Empfang 2 ab Werk 45 / 40, in % bei VFR, in dB bei RSSI; RX-Akku 2 ab Werk aus) und «Alarm auch bei Turbine aus» wie beim ersten Empfänger; angesagt wird «Empfang» bzw. «Empfängerakku».</p>
 <div class="bild"><img src="../bilder-simulator/Jet - Sim 800x480 23b Fluss und Empfang 2.png" alt="Fluss und Empfang 2"><div class="t">Fluss aus der Änderung der ml, Felder Empfang 2 und RX-Akku 2</div></div>
 <p><b>Mehrere Turbinen:</b> Bei 2 bis 4 Turbinen zeigen EGT, KRAFTSTOFF und ECU-AKKU den kritischsten Wert (höchste EGT, wenigster Kraftstoff,
 tiefster Akku); hinter dem Titel steht dann z. B. «T2». Alle Turbinen nebeneinander zeigt Seite 2 (Kapitel 7).</p>

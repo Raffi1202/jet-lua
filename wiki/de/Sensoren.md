@@ -1,6 +1,6 @@
 [🇬🇧 English](../en/Sensors.md) · 🇩🇪 Deutsch
 
-# Sensoren anzeigen und anlegen (ab 0.13.0)
+# Sensoren anzeigen und anlegen (nächste Version, noch unveröffentlicht)
 
 Ethos legt bei **Sensoren suchen** nur Sensoren an, die in FrSkys eigener Liste stehen. Die Kennungen von **Xicoy** (0x4400–0x4406) und **JetCat** (0x5000–0x53FF) gehören nicht dazu. Darum findet die Suche diese Turbinenwerte nicht.
 

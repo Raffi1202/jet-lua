@@ -6,8 +6,12 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
 
 ## Unreleased
 
+- Telemetry check: tap the STATUS field › **SHOW SENSORS**. The window lists every value Jet shows with its source and every frame that arrives from the ECU (used, other ID, unused, implausible). See wiki «Show and create sensors».
+- **CREATE SENSORS** (status window): creates the Xicoy (0x4400–0x4406) and JetCat (0x5000–0x5010) sensors that Ethos discovery does not find, as DIY sensors on the internal RF module, only for values that arrive repeatedly with plausible values and for one turbine make; Jet writes the values into them itself and assigns them to its fields at once. Tapping again creates nothing twice. (This replaces the «Create sensors» removed in 0.1.2, whose sensors stayed empty on the radio.)
+- Xicoy values are accepted from any Physical ID (telemetry adapter 0x1B, HubPro direct 0x0B).
+- Search: current 0x0200 is only taken from the turbine ID 0x1B (an electric motor's ESC current was taken as ECU current).
 - Signal (reception): VFR is shown as «VFR 97 %» (tile, compact view, header bar, announcements in %); without VFR the RSSI as «RSSI 80 dB» (also in the header bar). The tile title stays «Signal»/«Link». Alarms and limits apply to the shown value (% with VFR).
-- If the search entered RSSI (no VFR sensor yet) Jet remembers that (stored; new flag per signal field, storage format 4). At first setup and at «Search» Jet takes VFR instead of such an RSSI; in operation the source never changes: the background search (also the periodic one) only fills empty fields and never replaces an assigned source. A source chosen by hand in the menu is never replaced.
+- If the search entered RSSI (no VFR sensor yet) Jet remembers that (stored; new flag per signal field, storage format 4). After updating from 0.12.1 or older, an RSSI in the field Signal counts as entered by the search, so «Search» takes VFR once a VFR sensor exists. At first setup and at «Search» Jet takes VFR instead of such an RSSI; in operation the source never changes: the background search (also the periodic one) only fills empty fields and never replaces an assigned source. A source chosen by hand in the menu is never replaced.
 - Deleted telemetry sensor: Jet checks one telemetry field per second; if its source reports name «---» and no AppID (sensor deleted in Ethos), the field is emptied and saved (display a dash, menu «---»), the flag is cleared and the search may fill it again. Switches, sticks and channels are never touched; losing telemetry in flight never empties a field (the name stays).
 - Deleted telemetry sensor, immediately: a source that reports name «---» with value 0 now counts as «no value» at once (like a missing sensor): no alarm, no announcement, no «Turbine off» until the throttled check has emptied the field. Emptying a field also resets its maximum/minimum, and a new fuel sensor adopts its fuel steps silently (no false «Fuel 5 %» after re-creating the sensor).
 - Alarm run-on: after the cause is gone, the display holds the message for 3 s, but no repeat announcement, tone or haptic comes any more in that time.
@@ -277,7 +281,7 @@ Nach Entscheid des Users:
   glaubhaftem Wert zählen; höchstens 16 Rahmen je Weckruf.
 - Negative Statuscodes (32 Bit) werden richtig gelesen.
 - Der Hersteller wird auch an der empfangenen Telemetrie erkannt.
-- **«Sensoren anlegen» und «Turbinen anlegen bis» entfernt** (die angelegten Sensoren blieben am Sender leer).
+- **«Sensoren anlegen» und «Turbinen anlegen bis» entfernt** (die angelegten Sensoren blieben am Sender leer; neu als Knopf CREATE SENSORS im Statusfenster, siehe Unreleased).
 - «Turbine läuft» kommt bei mehreren Turbinen nur einmal.
 
 ## 0.1.1 (20.11.2026)

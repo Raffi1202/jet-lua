@@ -1,10 +1,10 @@
 # Tests von Jet
 
-Alle Aufrufe gelten **aus dem Repo-Ordner** (dem Ordner mit `src/` und `test/`). Lua-Tests brauchen Lua 5.4 (`lua`),
+Alle Aufrufe gelten **aus dem Repo-Ordner** (dem Ordner mit `src/` und `test/`). Lua-Tests laufen mit Lua 5.4 und 5.5 (`lua`),
 den Simulator brauchen nur die Abläufe `*.json`. Jeder Lua-Test meldet am Schluss «ERGEBNIS: kein Fehler» und beendet sich mit Exit-Code 0;
 bei einem Fehler Exit-Code 1 (bei fehlenden Dateien 2). Es werden keine Dateien im Repo verändert (die Tests arbeiten in temporären Ordnern).
 
-## Lua-Tests (nur Lua 5.4, kein Sender, kein Simulator)
+## Lua-Tests (Lua 5.4 oder 5.5, kein Sender, kein Simulator)
 
 | Test | Zweck | Aufruf (Arbeitsordner = Repo) | Braucht |
 |---|---|---|---|
@@ -58,12 +58,12 @@ nur die Rahmen einspielen, keinen RSSI-Sensor anlegen; für Jet-Sensoren genügt
 | `test/simulator/` | Treiber `sim.cjs`, `telemetrie.lua`, Grundstand einer leeren X18RS (`grundstand-X18RS/`) |
 | `test/format2-testdateien/` | Testdateien Lua-Studio-Format 2 für `format2-test.lua` und `last-test.lua` |
 | `test/studio/`, `test/studio-dateien/` | Studio-Dateien für `studio-test.lua` und die Abläufe |
-| `test/stand-mit-werten/` | Gesicherter Simulator-Stand mit Werten, Grundstand für Abläufe mit `"grundstand"` |
+| `test/stand-mit-werten/` | Gesicherter Simulator-Stand mit Werten, Grundstand für Abläufe mit `"grundstand"`. **Nicht im Repo** (`.gitignore`, nur lokal beim Autor); ohne ihn den Grundstand `test/simulator/grundstand-X18RS/` nehmen |
 | `test/hell/` | Dieselben Abläufe im hellen Design |
 
 ## English (short)
 
-All calls run from the repo folder. The Lua tests need only Lua 5.4: `lua test/<name>.lua` (see the table above for the arguments).
+All calls run from the repo folder. The Lua tests need only Lua 5.4 or 5.5: `lua test/<name>.lua` (see the table above for the arguments).
 `update-test.lua` needs a **full git clone with tags** (it reads the old `felder.lua` with `git show v0.12.1:src/jet/felder.lua`).
 `format2-test.lua` and `last-test.lua` use the test files in `test/format2-testdateien` and need nothing else. The 77 simulator runs
 (`test/*.json`, `test/hell/*.json`) use driver steps (`widget`, `zustand`, ...) that the bundled `test/simulator/sim.cjs` does not know;

@@ -82,7 +82,7 @@ Kingtech at VSpeak: pump as power «PW»
 
 **Fuel flow.** If the ECU sends no fuel flow (e.g. Kingtech at the VSpeak, which sends only «used ml»), Jet calculates ml/min from the change of fuel ml, smoothed and only while the turbine runs. If the ml value does not change for a while, the field shows «—». When the turbine stands, the field shows a dash.
 
-**Second receiver.** Under Sensors there are **RSSI 2** and **Receiver battery 2**, under Fields the contents **Signal 2** and **Receiver battery 2**. The limits (RSSI 2 default 45 / 40 dB, RX battery 2 default off) and «Alarm also with turbine off» work as for the first receiver; the announcement is «Signal» or «Receiver battery».
+**Second receiver.** Under Sensors there are **Signal 2 (VFR)** and **Receiver battery 2** (choose them by hand, the search does not fill them), under Fields the contents **Signal 2** and **Receiver battery 2**. The limits (Signal 2 default 45 / 40, in % with VFR, in dB with RSSI; RX battery 2 default off) and «Alarm also with turbine off» work as for the first receiver; the announcement is «Signal» or «Receiver battery».
 
 ![Fuel flow and signal 2](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2023b%20Fluss%20und%20Empfang%202.png)
 

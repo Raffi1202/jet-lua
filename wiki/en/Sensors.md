@@ -1,6 +1,6 @@
 🇬🇧 English · [🇩🇪 Deutsch](../de/Sensoren.md)
 
-# Show and create sensors (from 0.13.0)
+# Show and create sensors (next version, not yet released)
 
 On **Discover new sensors**, Ethos only creates sensors that are in FrSky's own list. The IDs of **Xicoy** (0x4400–0x4406) and **JetCat** (0x5000–0x53FF) are not in it. That is why discovery does not find these turbine values.
 

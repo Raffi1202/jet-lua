@@ -432,6 +432,13 @@ function M.lies(w)
         for i, name in ipairs(q) do
           if i <= anz then c[name] = istQuelle(werte[i]) and werte[i] or nil end
         end
+        -- Update aus Format 1–3 (bis 0.12.1, Nachprüfung 11.12.): dort gab es den Merker nicht. Ein RSSI im Feld Empfang
+        -- (kein VFR) gilt als von der Suche eingetragen, damit «Suchen» VFR nehmen darf. Empfang 2 füllt die Suche nie.
+        if fmt < 4 and c.rssi ~= nil and type(c.rssi.appId) == "function" then
+          local okA, id = pcall(c.rssi.appId, c.rssi)
+          id = okA and type(id) == "number" and math.floor(id) or nil
+          if id ~= 0xF010 and id ~= 0xF011 then w.merk.rssi = true end
+        end
       else
         print(tostring(w.name) .. ": gespeicherte Sensoren unlesbar, bitte neu zuweisen")
       end

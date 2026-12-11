@@ -166,6 +166,24 @@ local gleichQ = 0
 for i, k in ipairs(ALT.quellen()) do if ns.cfg[k] and ns.cfg[k].nr == i then gleichQ = gleichQ + 1 end end
 pruefe(gleichQ == nAlt and ns.studioWahl == "studio/x.lua", "neu liest FORMAT " .. ALT.FORMAT .. ": " .. gleichQ .. " von " .. nAlt .. " Quellen, Studio-Wahl gleich")
 pruefe(VON12 or (ns.cfg.rssi2 == nil and ns.cfg.rx2 == nil and ns.cfg.swTank == nil), "neue Quellen leer")
+-- Nachprüfung 11.12.: Update aus dem alten Format: ein RSSI im Feld Empfang bekommt den Merker («Suchen» darf VFR nehmen),
+-- ein VFR nicht
+for _, fall in ipairs({ { 0xF101, true, "RSSI" }, { 0xF010, nil, "VFR" } }) do
+  SP, pos = {}, 0
+  local wa = { name = "Jet", cfg = {}, studioWahl = "" }
+  for i, k in ipairs(ALT.quellen()) do wa.cfg[k] = quelle(i) end
+  wa.cfg.rssi.appId = function() return fall[1] end
+  ALT.schreibe(wa)
+  pos = 0
+  local wn = { name = "Jet" }
+  NEU.lies(wn)
+  pruefe(wn.merk.rssi == fall[2], "Update FORMAT " .. ALT.FORMAT .. " mit " .. fall[3] .. " im Feld Empfang: Merker " .. tostring(wn.merk.rssi))
+end
+SP, pos = {}, 0
+ALT.schreibe(ws)
+pos = 0
+ns = { name = "Jet" }
+NEU.lies(ns)
 ns.cfg.rssi2, ns.cfg.rx2, ns.cfg.swTank = quelle(23), quelle(24), quelle(25)
 SP, pos = {}, 0
 NEU.schreibe(ns)

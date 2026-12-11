@@ -1,4 +1,4 @@
--- Jet: Fenster «Telemetrie-Check» (0.13.0). Öffnen: Feld STATUS antippen, dann TELEMETRIE.
+-- Jet: Fenster «Telemetrie-Check» (0.13.0). Öffnen: Feld STATUS antippen, dann SENSOREN ANZEIGEN.
 -- Oben die Werte, die Jet gerade zeigt, mit ihrer Herkunft (ECU-Rahmen oder zugewiesener Ethos-Sensor). Darunter
 -- jeder S.Port-Rahmen, den Jet selbst liest (JetCat, Xicoy, SportECU), mit AppID, Physical ID, Rohwert, Umrechnung
 -- und Grund, auch wenn Jet ihn verworfen hat (z. B. andere Physical ID). Drehrad rollt die Liste.
