@@ -32,7 +32,7 @@ You reach the widget menu any time through Model › Screens › select the scre
 
 - Open the group **Sensors** and check every line. Select anything empty or wrong by hand. An empty line is allowed; the field then shows a dash.
 
-- With **Find sensors (empty only)** › **Search** Jet later fills the empty lines and replaces an RSSI that Jet set by itself with VFR; a source you chose by hand stays.
+- With **Find sensors (empty only)** › **Search** Jet later fills the empty lines and replaces an RSSI that Jet set by itself with VFR; a source you chose by hand stays (after updating from 0.12.1 or older an RSSI in the Signal field counts as set by Jet).
 
 - The group **Check assignment** shows the chosen sensor of each line with Physical ID and AppID (e.g. «EngState1  P1B / 5004»). If several identical sensors matched, a line below says «n sensors match, chosen: … - please check».
 
