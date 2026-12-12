@@ -266,22 +266,24 @@ do
   lcd.RGB = rgb
   local farbe
   local echtP = Zm.pille
-  Zm.pille = function(L, x, y, b, h, t, fb, voll, gr, tf) if t == w.T.pLaeuft then farbe = { fb, voll } end end
+  Zm.pille = function(L, x, y, b, h, t, fb, voll, gr, tf) if t == w.T.pLaeuft or t == w.T.pAbsch then farbe = { fb, voll } end end
   local okL = true
-  local function leiste(tele)
+  local function leiste(pille, tele)
     farbe = nil
-    w.pille, w.v.tele = 3, tele
+    w.pille, w.v.tele = pille, tele
     w.stufe, w.grund, w.hinweis, w.sHinweis, w.sDauer = 0, nil, nil, nil, nil   -- keine Meldung: sonst deckt sie die Pillen ab
     local ok1, e1 = pcall(Zm.leiste, w, Zm.layout(800, 480))
     if not ok1 then print_("Fehler in Z.leiste: " .. tostring(e1)) end
     okL = ok1 and okL
     return farbe
   end
-  local f1 = leiste(true)
-  local f0 = leiste(false)
+  local f1 = leiste(3, true)
+  local f0 = leiste(3, false)
+  local fa = leiste(4, false)
   Zm.pille = echtP
   pruefe(okL and f1 and f1[1] == C.statusF[3] and f1[2] == true, "Statuspille LÄUFT mit Telemetrie grün und gefüllt")
   pruefe(okL and f0 and f0[1] == C.statusF[1] and f0[2] == false, "Statuspille LÄUFT ohne Telemetrie grau, nicht gefüllt (Text bleibt)")
+  pruefe(okL and fa and fa[1] == C.statusF[4], "Statuspille ABSCHALTUNG bleibt ohne Telemetrie rot")
 end
 print_(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)

@@ -1666,7 +1666,7 @@ function K.wecke(w)
       KOPF.status = function(w, T, C, L)           -- Code 4: Turbine AUS grau, START Akzent, LÄUFT grün, ABSCHALTUNG rot
         local p = w.pille or 1
         local t = (p == 1 and T.pAus) or (p == 2 and T.pStart) or (p == 3 and T.pLaeuft) or T.pAbsch
-        local q = w.v.tele and p or 1              -- ohne Telemetrie grau wie AUS: der Text bleibt, ist aber nicht aktuell
+        local q = (w.v.tele or p == 4) and p or 1  -- ohne Telemetrie grau wie AUS (Text bleibt); ABSCHALTUNG bleibt rot
         return t, C.statusF[q], q == 2 or q == 3, C.statusS[q]
       end
       for i = 1, 2 do                              -- Codes 10, 11: Schalter 1 und 2 der Statusleiste

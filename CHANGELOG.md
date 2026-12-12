@@ -7,7 +7,7 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
 ## Unreleased
 
 - **Fuel steps:** if the fuel value jumps past a step (more than 5 % below it, e.g. 85 → 62 %), Jet says the real value («Fuel 62 %») instead of the step («75 %»); with steady consumption it still says the step.
-- **Turbine pill without telemetry:** while «NO DATA» is shown, the turbine pill (status bar and header bar) is grey; its text keeps the last state (was e.g. «RUNNING» in green).
+- **Turbine pill without telemetry:** while «NO DATA» is shown, the turbine pill (status bar and header bar) is grey; its text keeps the last state (was e.g. «RUNNING» in green); «SHUTDOWN» stays red.
 - Telemetry check: tap the STATUS field › **SHOW SENSORS**. The window lists every value Jet shows with its source and every frame that arrives from the ECU (used, other ID, unused, implausible). See wiki «Show and create sensors».
 - **CREATE SENSORS** (status window): creates the Xicoy (0x4400–0x4406) and JetCat (0x5000–0x5010) sensors that Ethos discovery does not find, as DIY sensors on the internal RF module, only for values that arrive repeatedly with plausible values and for one turbine make; Jet writes the values into them itself and assigns them to its fields at once. Tapping again creates nothing twice. (This replaces the «Create sensors» removed in 0.1.2, whose sensors stayed empty on the radio.)
 - Xicoy values are accepted from any Physical ID (telemetry adapter 0x1B, HubPro direct 0x0B).
