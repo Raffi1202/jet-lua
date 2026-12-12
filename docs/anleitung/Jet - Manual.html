@@ -162,7 +162,7 @@ a list of your runs. The pictures in this manual show the German display except 
 <p class="klein">The picture shows the German display. The English titles are given in brackets.</p>
 <table>
   <tr><th style="width:9mm">No.</th><th>Field (place)</th><th>What it shows</th></tr>
-  <tr><td>1</td><td>Pills (status bar left)</td><td>State: OK green, WARNING orange, ALARM red (blinking), NO DATA grey. Next to it the turbine pill: OFF grey, START in the accent colour, RUNNING green, SHUTDOWN red. Then your own switches as a pill, filled in the accent colour when on, grey outline when off (e.g. «STABI», «FAHRWERK»; not on 480 × 320).</td></tr>
+  <tr><td>1</td><td>Pills (status bar left)</td><td>State: OK green, WARNING orange, ALARM red (blinking), NO DATA grey. Next to it the turbine pill: OFF grey, START in the accent colour, RUNNING green, SHUTDOWN red. Without telemetry (NO DATA) the turbine pill is grey, its text shows the last state. Then your own switches as a pill, filled in the accent colour when on, grey outline when off (e.g. «STABI», «FAHRWERK»; not on 480 × 320).</td></tr>
   <tr><td>2</td><td>Model name, run time (status bar right)</td><td>Name of the model in the radio and the duration of the current run in minutes:seconds (it runs while the turbine turns). If space is short, the model name goes first.</td></tr>
   <tr><td>3</td><td>Message row (below the status bar)</td><td>Appears only when needed: <span class="rot">red</span> on an alarm or a shutdown, <span class="orange">orange</span> on a warning, each with the reason in plain text (e.g. high EGT, low fuel, or the reason of a shutdown); the affected tile has a red border. Otherwise it shows short hints in the accent colour and hints about the Studio file.</td></tr>
   <tr><td>4</td><td>Bars, battery icon, page counter (far right)</td><td>Signal strength (RSSI) in four steps, the radio battery and the page, e.g. «Turbine 1/3». Page 2 (turbines) exists only with more than one turbine.</td></tr>
@@ -250,7 +250,7 @@ showing the ECU value. Then check the assignment (menu › Check assignment), fo
 assigned as EGT. No tone, no announcement.</p>
 
 <h3>Fuel in steps</h3>
-<p>When the fuel drops below 75, 50, 30, 10 and 5 %, the radio says «Fuel» and the number in percent, once each. At 10 and 5 % it also
+<p>When the fuel drops below 75, 50, 30, 10 and 5 %, the radio says «Fuel» and the number in percent, once each. If the value jumps past a step (more than 5 % below it, e.g. from 85 to 62 %), it says the real value («62 %») instead of the step. At 10 and 5 % it also
 vibrates if «Vibration on alarm» is on. If you refuel and the value rises 5 % above a step, that step counts again.
 Switch off with «Fuel in steps».</p>
 

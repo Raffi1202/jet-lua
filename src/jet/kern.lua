@@ -1238,8 +1238,12 @@ function ansagen(w, now)
   if w.offenKraft then
     local p = w.offenKraft
     w.offenKraft, w.tAnsage = nil, now
+    -- Springt der Wert über die Stufe hinaus (mehr als 5 % darunter, z. B. 85 -> 62 %), gilt der echte Wert («62 %»
+    -- statt «75 %»); beim stetigen Verbrauch bleibt es bei der Stufe (Entscheid 12.12.2026)
+    local x = (v.proz and v.tele) and floor(v.proz + 0.5) or p
+    if x >= p - 5 then x = p end
     sage(w, "kraftstoff")
-    zahlSagen(p, UNIT_PERCENT, 0)
+    zahlSagen(x, UNIT_PERCENT, 0)
     if p <= 10 and c.vibration and system.playHaptic then pcall(system.playHaptic, "- . -") end
   end
 end
@@ -1662,7 +1666,8 @@ function K.wecke(w)
       KOPF.status = function(w, T, C, L)           -- Code 4: Turbine AUS grau, START Akzent, LÄUFT grün, ABSCHALTUNG rot
         local p = w.pille or 1
         local t = (p == 1 and T.pAus) or (p == 2 and T.pStart) or (p == 3 and T.pLaeuft) or T.pAbsch
-        return t, C.statusF[p], p == 2 or p == 3, C.statusS[p]
+        local q = w.v.tele and p or 1              -- ohne Telemetrie grau wie AUS: der Text bleibt, ist aber nicht aktuell
+        return t, C.statusF[q], q == 2 or q == 3, C.statusS[q]
       end
       for i = 1, 2 do                              -- Codes 10, 11: Schalter 1 und 2 der Statusleiste
         KOPF.eigen[9 + i] = function(w, T, C, L)

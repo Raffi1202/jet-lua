@@ -42,7 +42,7 @@ Liest Jet einen Wert direkt aus der Telemetrie der ECU (JetCat, Xicoy, SportECU)
 
 ### Kraftstoff in Stufen
 
-Fällt der Kraftstoff unter 75, 50, 30, 10 und 5 %, sagt der Sender je einmal «Kraftstoff» und die Zahl in Prozent. Bei 10 und 5 % vibriert er zusätzlich, wenn «Vibration bei Alarm» ein ist. Tankst du nach und der Wert steigt 5 % über eine Stufe, gilt sie wieder. Abschalten mit «Kraftstoff in Stufen».
+Fällt der Kraftstoff unter 75, 50, 30, 10 und 5 %, sagt der Sender je einmal «Kraftstoff» und die Zahl in Prozent. Springt der Wert über eine Stufe hinaus (mehr als 5 % darunter, z. B. von 85 auf 62 %), sagt er den echten Wert («62 %») statt der Stufe. Bei 10 und 5 % vibriert er zusätzlich, wenn «Vibration bei Alarm» ein ist. Tankst du nach und der Wert steigt 5 % über eine Stufe, gilt sie wieder. Abschalten mit «Kraftstoff in Stufen».
 
 ### Abschaltung
 

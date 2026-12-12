@@ -3,6 +3,7 @@
 --       nach dem Neuanlegen des Kraftstoff-Sensors keine Falschansage (erste Werte 0 vor den ersten Rahmen)
 --   G2  Nach dem Ende der Ursache keine Wiederholungs-Ansage mehr (Nachlauf AUS_S betrifft nur die Anzeige)
 --   G4  Empfangssensor mit AppID 0xF010 ohne Einheit zeigt «%» (Prozent), Werte ausserhalb 0 bis 100 sind «kein Wert»
+--   Entscheid 12.12.2026: Kraftstoff-Sprung über eine Stufe sagt den echten Wert; Turbinen-Pille ohne Telemetrie grau
 -- Aufruf aus dem Repo-Ordner: lua test/geloescht-test.lua   (Exit 0 = kein Fehler)
 -- Jet: Lücken-Test mit Kraftstoff von der ECU (Kingtech, Kraftstoff % von der ECU in ganzen Prozent, Tank 3000 ml).
 -- Ein Lauf über 300 s, Kraftstoff von 100 % auf 5 %, mit Telemetrie-Lücken von 0,5 s alle 8 s, einer Lücke von 8 s
@@ -232,6 +233,55 @@ do
   end
   pruefe(ton(false) == 0, "Ton-Alarm ohne Ursache (Sensor gelöscht) tönt nicht mehr")
   pruefe(ton(true) == 1, "Ton-Alarm mit Ursache tönt (Gegenprobe)")
+end
+-- Entscheid 12.12.2026 (Prüfbefund B7): Springt der Kraftstoff über eine Stufe hinweg (95 -> 62 %), sagt Jet den echten
+-- Wert («Kraftstoff 62 %»), nicht die Stufe («75 %»)
+do
+  w.cfg.proz = kraft2
+  kraft2.w = 95 lauf(3)
+  local a = #ANSAGEN + 1
+  kraft2.w = 62 lauf(5)
+  local zahl
+  for i = a, #ANSAGEN do
+    if ANSAGEN[i][2] == "datei" and ANSAGEN[i][3]:find("kraftstoff.wav", 1, true) and ANSAGEN[i + 1] and ANSAGEN[i + 1][2] == "zahl" then zahl = ANSAGEN[i + 1][3] end
+  end
+  pruefe(zahl == 62, "Sprung 95 -> 62 %: Ansage «Kraftstoff 62 %», nicht die Stufe (angesagt: " .. tostring(zahl) .. ")")
+  -- Stetiger Verbrauch: knapp unter der Stufe (74 %) bleibt die Ansage «75 %»
+  kraft2.w = 95 lauf(3)
+  a = #ANSAGEN + 1
+  kraft2.w = 74 lauf(5)
+  zahl = nil
+  for i = a, #ANSAGEN do
+    if ANSAGEN[i][2] == "datei" and ANSAGEN[i][3]:find("kraftstoff.wav", 1, true) and ANSAGEN[i + 1] and ANSAGEN[i + 1][2] == "zahl" then zahl = ANSAGEN[i + 1][3] end
+  end
+  pruefe(zahl == 75, "knapp unter der Stufe (74 %): Ansage bleibt «Kraftstoff 75 %» (angesagt: " .. tostring(zahl) .. ")")
+end
+
+-- Entscheid 12.12.2026 (Prüfbefund B6): Statuspille ohne Telemetrie grau wie AUS, der Text («LÄUFT») bleibt
+do
+  local Zm = assert(laden((arg[0]:gsub("test/geloescht%-test%.lua$", "")) .. "src/jet/zeichnen.lua"))()
+  local rgb = lcd.RGB
+  lcd.RGB = function(r, g, b) return r * 65536 + g * 256 + b end   -- eindeutige Farbzahlen (grau ≠ grün)
+  local C = Zm.design(false)
+  lcd.RGB = rgb
+  local farbe
+  local echtP = Zm.pille
+  Zm.pille = function(L, x, y, b, h, t, fb, voll, gr, tf) if t == w.T.pLaeuft then farbe = { fb, voll } end end
+  local okL = true
+  local function leiste(tele)
+    farbe = nil
+    w.pille, w.v.tele = 3, tele
+    w.stufe, w.grund, w.hinweis, w.sHinweis, w.sDauer = 0, nil, nil, nil, nil   -- keine Meldung: sonst deckt sie die Pillen ab
+    local ok1, e1 = pcall(Zm.leiste, w, Zm.layout(800, 480))
+    if not ok1 then print_("Fehler in Z.leiste: " .. tostring(e1)) end
+    okL = ok1 and okL
+    return farbe
+  end
+  local f1 = leiste(true)
+  local f0 = leiste(false)
+  Zm.pille = echtP
+  pruefe(okL and f1 and f1[1] == C.statusF[3] and f1[2] == true, "Statuspille LÄUFT mit Telemetrie grün und gefüllt")
+  pruefe(okL and f0 and f0[1] == C.statusF[1] and f0[2] == false, "Statuspille LÄUFT ohne Telemetrie grau, nicht gefüllt (Text bleibt)")
 end
 print_(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)

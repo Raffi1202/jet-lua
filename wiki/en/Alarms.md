@@ -42,7 +42,7 @@ If Jet reads a value directly from the ECU telemetry (JetCat, Xicoy, SportECU) a
 
 ### Fuel in steps
 
-When the fuel drops below 75, 50, 30, 10 and 5 %, the radio says «Fuel» and the number in percent, once each. At 10 and 5 % it also vibrates if «Vibration on alarm» is on. If you refuel and the value rises 5 % above a step, that step counts again. Switch off with «Fuel in steps».
+When the fuel drops below 75, 50, 30, 10 and 5 %, the radio says «Fuel» and the number in percent, once each. If the value jumps past a step (more than 5 % below it, e.g. from 85 to 62 %), it says the real value («62 %») instead of the step. At 10 and 5 % it also vibrates if «Vibration on alarm» is on. If you refuel and the value rises 5 % above a step, that step counts again. Switch off with «Fuel in steps».
 
 ### Shutdown
 

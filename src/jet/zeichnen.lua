@@ -434,7 +434,8 @@ function Z.leiste(w, L)
   local zf = C[ZUSTAND_FARBE[w.zustand] or "grau"]
   pille(T[w.zustand] or "", zf, not (w.stufe == 2 and w.blink), 90 * s, C[ZUSTAND_SCHRIFT[w.zustand] or "grau"])
   local p = w.pille or 1
-  pille(({ T.pAus, T.pStart, T.pLaeuft, T.pAbsch })[p], C.statusF[p], p == 2 or p == 3, nil, C.statusS[p])
+  local q = (w.v and w.v.tele) and p or 1          -- ohne Telemetrie grau wie AUS: der Text bleibt, ist aber nicht aktuell
+  pille(({ T.pAus, T.pStart, T.pLaeuft, T.pAbsch })[p], C.statusF[q], q == 2 or q == 3, nil, C.statusS[q])
 end
 
 -- «!» der Studio-Datei (bis zum nächsten Modellwechsel), sobald kein Studio-Hinweis mehr steht. Wie Glider:

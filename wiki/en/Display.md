@@ -10,7 +10,7 @@ The picture shows the German display. The English titles are given in brackets.
 
 | No. | Field (place) | What it shows |
 |---|---|---|
-| 1 | Pills (status bar left) | State: OK green, WARNING orange, ALARM red (blinking), NO DATA grey. Next to it the turbine pill: OFF grey, START in the accent colour, RUNNING green, SHUTDOWN red. Then your own switches as a pill, filled in the accent colour when on, grey outline when off (e.g. «STABI», «FAHRWERK»; not on 480 × 320). |
+| 1 | Pills (status bar left) | State: OK green, WARNING orange, ALARM red (blinking), NO DATA grey. Next to it the turbine pill: OFF grey, START in the accent colour, RUNNING green, SHUTDOWN red. Without telemetry (NO DATA) the turbine pill is grey, its text shows the last state. Then your own switches as a pill, filled in the accent colour when on, grey outline when off (e.g. «STABI», «FAHRWERK»; not on 480 × 320). |
 | 2 | Model name, run time (status bar right) | Name of the model in the radio and the duration of the current run in minutes:seconds (it runs while the turbine turns). If space is short, the model name goes first. |
 | 3 | Message row (below the status bar) | Appears only when needed: red on an alarm or a shutdown, orange on a warning, each with the reason in plain text (e.g. high EGT, low fuel, or the reason of a shutdown); the affected tile has a red border. Otherwise it shows short hints in the accent colour and hints about the Studio file. |
 | 4 | Bars, battery icon, page counter (far right) | Signal strength (VFR or RSSI) in four steps, the radio battery and the page, e.g. «Turbine 1/3». Page 2 (turbines) exists only with more than one turbine. |
