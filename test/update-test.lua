@@ -216,20 +216,32 @@ for _, stand in ipairs(STAENDE) do
   SP, pos = {}, 0
   A.schreibe(wa)
   pruefe(A.schreibeDatei(wa), was .. ": alte Fassung schreibt Speicher (" .. #SP .. " Einträge) und Datei")
+  local altSP0 = { table.unpack(SP) }
   pos = 0
   local ra = { name = "Jet" }
   A.lies(ra)
   pos = 0
   local n1 = { name = "Jet" }
   NEU.lies(n1)
+  local altSP = { table.unpack(altSP0) }
   pruefe(n1.dateiOffen == true, was .. ": nach dem Lesen des alten Formats ist die Datei zum Schreiben vorgemerkt")
   vergleicheQuellen(n1.cfg, src, A, was .. " gelesen")
   local mOk = A.FORMAT < 4 or (n1.merk.rssi == true and n1.merk.rssi2 == true)
   pruefe(n1.studioWahl == wa.studioWahl and mOk, was .. ": Studio-Wahl und Merker gelesen")
-  -- erstes Speichern im neuen Format (wie Ethos: write → Speicher und Datei)
+  -- Update-Absicherung (Nachtrag 1 A): speichert Ethos, bevor die Datei im neuen Aufbau steht, bleibt der Widget-Speicher
+  -- im alten Format mit allem wie vorher
   SP, pos = {}, 0
   NEU.schreibe(n1)
-  pruefe(NEU.schreibeDatei(n1), was .. ": neu gespeichert")
+  pruefe(#SP == #altSP and SP[1] == A.FORMAT and SP[#SP] == A.FORMAT, was .. ": Speichern vor der Datei: altes Format " .. A.FORMAT
+    .. " mit " .. #SP .. " Werten (wie vorher " .. #altSP .. ")")
+  pos = 0
+  local nv = { name = "Jet" }
+  NEU.lies(nv)
+  vergleicheQuellen(nv.cfg, src, A, was .. " Speichern vor der Datei, wieder gelesen")
+  -- erstes Speichern im neuen Format: erst die Datei, dann der Widget-Speicher (wie K.schreibe)
+  pruefe(NEU.schreibeDatei(n1) and n1.speicherAlt == nil, was .. ": neu gespeichert, Absicherung aufgehoben")
+  SP, pos = {}, 0
+  NEU.schreibe(n1)
   pruefe(#SP == 25 and SP[1] == 6 and SP[25] == 6, was .. ": FORMAT 6 im Widget-Speicher: " .. #SP .. " Einträge (fmt, 23 Sensoren, ende)")
   local nurSensoren, nS = true, 0
   for i = 2, #SP - 1 do
@@ -243,8 +255,8 @@ for _, stand in ipairs(STAENDE) do
   pruefe(nurSensoren and nS == sollS, was .. ": im Widget-Speicher nur Sensoren (" .. nS .. " belegt, neue Felder leer)")
   local dt = (io.open(NEU.datei(), "r")):read("a")
   pruefe(dt:find("\nq_swAus=103,15,0\n", 1, true) and dt:find("\nq_swAnsage=103,20,0\n", 1, true)
-    and dt:find("\nq_sw2=n:Fahrwerk\n", 1, true) and dt:find("\nq_gas=102,2,\n", 1, true) and dt:find("\nwahl=SCRIPTS:/studio/x.jet.lua\n", 1, true),
-    was .. ": Datei mit q_swAus=103,15,0 (SF oben), q_sw2=n:Fahrwerk, q_gas=102,2, und wahl=")
+    and dt:find("\nq_sw2=n:Fahrwerk\n", 1, true) and dt:find("\nq_gas=102,2,0\n", 1, true) and dt:find("\nwahl=SCRIPTS:/studio/x.jet.lua\n", 1, true),
+    was .. ": Datei mit q_swAus=103,15,0 (SF oben), q_sw2=n:Fahrwerk, q_gas=102,2,0 (options unlesbar: 0) und wahl=")
   pos = 0
   local n2 = { name = "Jet" }
   NEU.lies(n2)

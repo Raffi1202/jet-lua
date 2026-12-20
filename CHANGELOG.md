@@ -24,11 +24,12 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
 - New optional sensor lines for page 2: «Cells ECU battery», «Cells receiver battery», «Signal 900 MHz», «Signal 2
   900 MHz» (chosen by hand).
 - **Storage (same layout in all Luas):** the widget storage of Ethos holds only the format number, the telemetry sensors
-  and an end mark (storage format 6, 25 values instead of 34, limit about 51). Channels and switches (Turbine off at,
+  and an end mark (storage format 6, 25 values instead of 30 in the last published version, limit about 51). Channels and switches (Turbine off at,
   Announce at, Switch 1, Switch 2, Throttle channel), the «Studio layout» choice and the signal markers moved to the
   model file `daten/<model>.txt` (`q_<field>=<category>,<member>,<options>`; a telemetry sensor chosen there by name).
   Update from 0.12.1 and from the earlier 0.13.0 state keeps all settings, sensors, channels, switches, counters and
-  runs; the first save writes the new format.
+  runs. The widget storage keeps the old format with everything until the model file has been written successfully in
+  the new layout; only then does it switch to format 6.
 - **Going back to an older version:** it does not know storage format 6. Nothing crashes, numbers, runs and counters
   stay, but all sensors, channels, switches and the Studio layout choice are empty: search the sensors again and choose
   channels, switches and the layout again.

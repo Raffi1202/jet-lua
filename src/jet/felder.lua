@@ -369,7 +369,8 @@ function M.quelleText(v)
   local okM, m = pcall(v.member, v)
   if not (ganz(k) and okM and ganz(m)) then return "" end
   local okO, o = pcall(v.options, v)
-  return string.format("%d,%d,", k, m) .. ((okO and ganz(o)) and string.format("%d", o) or "")
+  if not (okO and ganz(o)) then o = 0 end          -- options unlesbar: 0 (wie bei Kanälen und Schaltern üblich)
+  return string.format("%d,%d,%d", k, m, o)
 end
 -- Text aus der Modelldatei zurück in eine Quelle: nur übernehmen, wenn Ethos eine Quelle mit Namen liefert (ein
 -- Fehlgriff liefert «---» oder einen leeren Namen); sonst nil (Feld leer wie «nicht gewählt»).
@@ -381,7 +382,7 @@ local function quelleAus(v)
     ok, q = pcall(system.getSource, n)
   else
     local k, m, o = v:match("^(%-?%d+),(%-?%d+),(%-?%d*)$")
-    k, m, o = tonumber(k), tonumber(m), tonumber(o)
+    k, m, o = tonumber(k), tonumber(m), tonumber(o) or 0
     if not (k and m) then return nil end
     ok, q = pcall(system.getSource, { category = k, member = m, options = o })
   end
@@ -474,6 +475,7 @@ function M.lies(w)
   w.cfg = c
   w.studioWahl = ""
   w.merk = {}                                   -- Empfang: Suche hat RSSI eingetragen (FORMAT 4)
+  w.speicherAlt = nil                           -- Update-Absicherung: gelesenes altes Format (siehe M.schreibe)
   local gefunden, altFmt = false, false
   -- Quellen aus dem Widget-Speicher, in jedem bekannten Format
   if storage and storage.read then
@@ -505,6 +507,7 @@ function M.lies(w)
         if not neu then
           altFmt = true
           w.dateiOffen = true
+          w.speicherAlt = fmt
         end
         -- Update aus Format 1–3 (bis 0.12.1, Nachprüfung 11.12.): dort gab es den Merker nicht. Ein RSSI im Feld Empfang
         -- (kein VFR) gilt als von der Suche eingetragen, damit «Suchen» VFR nehmen darf. Empfang 2 füllt die Suche nie.
@@ -578,6 +581,27 @@ end
 function M.schreibe(w)
   if not (storage and storage.write) then return end
   local c = w.cfg
+  -- Update-Absicherung (Nachtrag 1 A): Wurde ein älteres Format gelesen, bleibt der Widget-Speicher in diesem Format mit
+  -- allem wie vorher (alle Quellen samt Kanälen und Schaltern, Studio-Wahl, Merker), bis die Modelldatei im neuen
+  -- Aufbau erfolgreich geschrieben ist (dann setzt das Schreiben der Datei w.speicherAlt zurück).
+  local alt = w.speicherAlt
+  if alt and M.FORMATE[alt] and alt < 6 then
+    pcall(storage.write, "fmt", alt)
+    local anz = M.FORMATE[alt]
+    for i, name in ipairs(quellen()) do
+      if i > anz then break end
+      local v = c[name]
+      pcall(storage.write, "q" .. i, istQuelle(v) and v or 0)
+    end
+    if alt >= 2 then pcall(storage.write, "wahl", type(w.studioWahl) == "string" and w.studioWahl or "") end
+    if alt >= 4 then
+      local mk = w.merk or {}
+      pcall(storage.write, "m1", (mk.rssi and c.rssi ~= nil) and 1 or 0)
+      pcall(storage.write, "m2", (mk.rssi2 and c.rssi2 ~= nil) and 1 or 0)
+    end
+    pcall(storage.write, "ende", alt)
+    return
+  end
   pcall(storage.write, "fmt", M.FORMAT)
   for i, name in ipairs(sensoren()) do          -- FORMAT 6: nur Sensoren (Kanäle, Schalter, Wahl, Merker: Datei)
     local v = c[name]
@@ -690,7 +714,9 @@ function M.schreibeDatei(w)
   M.zeilen(w, 2, z)
   M.zeilen(w, 3, z)
   M.zeilen(w, 4, z)
-  return M.schreibeText(table.concat(z, "\n") .. "\n")
+  local ok = M.schreibeText(table.concat(z, "\n") .. "\n")
+  if ok then w.speicherAlt = nil end            -- Datei im neuen Aufbau steht: ab jetzt FORMAT 6 im Widget-Speicher
+  return ok
 end
 
 return M

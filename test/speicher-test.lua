@@ -2,6 +2,8 @@
 -- sofort das Modell speichert (create, read, write, ohne einen einzigen wakeup). Danach müssen Kanäle und Schalter (auch die
 -- Schalterstellung SF oben = member 15), Studio-Wahl und Merker in der Modelldatei stehen und im Widget-Speicher nur noch
 -- fmt, 23 Sensoren und ende (25 Werte). Ein neuer Start (create, read) liest alle Quellen und Zahlen gleich zurück.
+-- Update-Absicherung (Nachtrag 1 A): ist die Datei nicht schreibbar, bleibt der Widget-Speicher im alten Format mit allem.
+-- Vorrang (Nachtrag 1 B): alter Widget-Speicher gilt vor den q_-Zeilen der Datei.
 -- Ausgangsstände: 82a7065 (= main, FORMAT 4) und 4f8d543 (linie vor FORMAT 6, FORMAT 5; änderbar wie in update-test.lua
 -- über JET_STAND_VOR6). Braucht einen Git-Clone.
 -- Aufruf aus dem Repo-Ordner: lua test/speicher-test.lua   (Exit 0 = kein Fehler, 1 = Fehler)
@@ -22,7 +24,11 @@ local function pfad(p)
   return tmp .. "/jet/" .. p:gsub("^SCRIPTS:/", "")
 end
 local io_open, laden, os_rename, os_remove = io.open, loadfile, os.rename, os.remove
-io.open = function(p, m) return io_open(pfad(p), m) end
+local SPERRE = false                        -- true: Modelldatei nicht schreibbar (SD voll, Schreibfehler)
+io.open = function(p, m)
+  if SPERRE and m and m:find("w", 1, true) and p:find("daten/", 1, true) then return nil, "gesperrt" end
+  return io_open(pfad(p), m)
+end
 loadfile = function(p, ...) return laden(pfad(p), ...) end
 os.rename = function(a, b) return os_rename(pfad(a), pfad(b)) end
 os.remove = function(p) return os_remove(pfad(p)) end
@@ -98,7 +104,31 @@ for _, stand in ipairs({ "82a7065", VOR6 }) do
   A.schreibe(wa)
   assert(A.schreibeDatei(wa))
   local nAlt = #SP
-  -- neues Widget: create, read, sofort write (Ethos speichert das Modell), kein wakeup
+  local function gleicheQuellen(wx)
+    local g, n = 0, 0
+    for _, k in ipairs(A.quellen()) do
+      n = n + 1
+      if wx.cfg[k] ~= nil and wx.cfg[k] == src[k] then g = g + 1 end
+    end
+    return g, n
+  end
+  -- Fall 1 (Nachtrag 1 A): Datei nicht schreibbar, Ethos speichert: der Widget-Speicher bleibt im alten Format mit allem
+  pos = 0
+  local wg = R.create()
+  R.read(wg)
+  SPERRE = true
+  SP = {}
+  R.write(wg)
+  SPERRE = false
+  pruefe(#SP == nAlt and SP[1] == A.FORMAT and SP[#SP] == A.FORMAT, was .. ": Datei nicht schreibbar: Widget-Speicher bleibt Format "
+    .. A.FORMAT .. " mit " .. #SP .. " Werten (vorher " .. nAlt .. ")")
+  pos = 0
+  local wg2 = R.create()
+  R.read(wg2)
+  local g1, n1 = gleicheQuellen(wg2)
+  pruefe(g1 == n1 and wg2.studioWahl == wa.studioWahl and wg2.merk.rssi == true and wg2.merk.rssi2 == true,
+    was .. ": nach dem Fehlschlag und Neustart " .. g1 .. " von " .. n1 .. " Quellen, Studio-Wahl und Merker gleich")
+  -- Fall 2: neues Widget: create, read, sofort write (Ethos speichert das Modell), kein wakeup
   pos = 0
   local w = R.create()
   R.read(w)
@@ -109,7 +139,7 @@ for _, stand in ipairs({ "82a7065", VOR6 }) do
   local dt = f and f:read("a") or ""
   if f then f:close() end
   pruefe(dt:find("\nq_swAus=103,15,0\n", 1, true) and dt:find("\nq_swAnsage=103,20,0\n", 1, true) and dt:find("\nq_sw1=104,3,0\n", 1, true)
-    and dt:find("\nq_sw2=n:Fahrwerk\n", 1, true) and dt:find("\nq_gas=102,2,\n", 1, true) and dt:find("\nq_swTank=105,1,2\n", 1, true)
+    and dt:find("\nq_sw2=n:Fahrwerk\n", 1, true) and dt:find("\nq_gas=102,2,0\n", 1, true) and dt:find("\nq_swTank=105,1,2\n", 1, true)
     and dt:find("\nwahl=SCRIPTS:/studio/x.jet.lua\n", 1, true) and dt:find("\nm1=1\n", 1, true) and dt:find("\nm2=1\n", 1, true),
     was .. ": nach write allein stehen Kanäle, Schalter (SF oben 103,15,0), Studio-Wahl und Merker in der Datei")
   -- Neustart: create, read
@@ -125,6 +155,17 @@ for _, stand in ipairs({ "82a7065", VOR6 }) do
   pruefe(w2.cfg.tank == 4200 and w2.cfg.egtA == 790 and w2.cfg.sw1Name == "STABI X" and w2.studioWahl == wa.studioWahl
     and w2.merk.rssi == true and w2.merk.rssi2 == true, was .. ": Zahlen, Text, Studio-Wahl und Merker gleich")
   pruefe(not w2.fehler and not w.fehler, was .. ": kein Fehler im Widget (" .. tostring(w.fehler or w2.fehler) .. ")")
+  -- Vorrang (Nachtrag 1 B): Datei mit Schalter SF oben (q_swAus), alter Widget-Speicher mit SA unten: SA unten gilt
+  local sa = mk(K_STELLUNG, 2, 0, "SA\u{2193}", 907)
+  wa.cfg.swAus = sa
+  SP = {}
+  A.schreibe(wa)
+  wa.cfg.swAus = src.swAus
+  pos = 0
+  local wb = R.create()
+  R.read(wb)
+  pruefe(dt:find("\nq_swAus=103,15,0\n", 1, true) and wb.cfg.swAus == sa and wb.cfg.gas == src.gas,
+    was .. ": Datei SF oben, alter Speicher SA unten: es gilt SA unten (alter Speicher vor q_-Zeilen)")
 end
 
 os.execute("rm -rf '" .. tmp .. "'")

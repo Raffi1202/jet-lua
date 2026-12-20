@@ -1529,6 +1529,7 @@ local function schreibeDatei(w, now)
   end
   w.schreibS, w.schreibZ = nil, nil
   if ok and erfolg then
+    w.speicherAlt = nil                            -- Datei im neuen Aufbau steht: Widget-Speicher ab jetzt FORMAT 6
     w.dateiFehler = nil
     if w.fehler == "Datei schreiben" then w.fehler = nil end
   else
@@ -2074,8 +2075,8 @@ end
 
 function K.schreibe(w)
   local F = lade("felder.lua")
-  F.schreibe(w)
-  -- Ethos speichert das Modell (Menü zu, Modellwechsel, Ausschalten): angefangenes Schreiben der Datei jetzt abschliessen
+  -- Ethos speichert das Modell (Menü zu, Modellwechsel, Ausschalten): angefangenes Schreiben der Datei jetzt abschliessen.
+  -- Erst die Datei, dann der Widget-Speicher: nach einem Update bleibt er im alten Format, solange die Datei nicht steht.
   if w.dateiOffen or w.schreibS then
     w.schreibS, w.schreibZ = nil, nil
     w.dateiOffen, w.dateiJetzt = false, false
@@ -2085,6 +2086,7 @@ function K.schreibe(w)
       if w.fehler == "Datei schreiben" then w.fehler = nil end
     end
   end
+  F.schreibe(w)
 end
 
 return K
