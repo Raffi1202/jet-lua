@@ -5,7 +5,10 @@ return function(w, F, fertig, suche, aktion, K)
   local c = w.cfg
   local name = tostring(w.name)
   local sp, T = w.sp or 1, w.T or {}       -- Sprache beim Öffnen; ein Wechsel gilt im Menü ab dem nächsten Öffnen
-  local function tx(t) return F.text(t, sp) end
+  local function tx(t)                     -- wie F.text, ohne zweiten Aufruf (Befehlsgrenze im configure)
+    if type(t) == "table" then return t[sp] or t[1] end
+    return t
+  end
 
   local function frage(titel, zeile, ja, id, arg)
     if not form.openDialog then return end
@@ -101,10 +104,11 @@ return function(w, F, fertig, suche, aktion, K)
     if type(x) ~= "number" or x ~= x or x < 0 or x > 65535 then return "?" end
     return string.format("%0" .. stellen .. "X", math.floor(x))
   end
+  local function r(q, f) local okf, v = pcall(q[f], q) if okf then return v end return nil end
   local function info(q)
+    if q == nil then return T.mKeiner or "-" end   -- leeres Feld: ohne Prüfung (Befehlsgrenze)
     if not F.istQuelle(q) then return T.mKeiner or "-" end
-    local function r(f) local okf, v = pcall(q[f], q) if okf then return v end return nil end
-    local nm, ph, id = r("name"), r("physId"), r("appId")
+    local nm, ph, id = r(q, "name"), r(q, "physId"), r(q, "appId")
     local t = tostring(nm or "?")
     if type(id) == "number" then t = t .. "  P" .. hx(ph, 2) .. " / " .. hx(id, 4) end
     return t

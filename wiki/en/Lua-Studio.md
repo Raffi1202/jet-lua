@@ -10,7 +10,7 @@ With the PC program **Lua-Studio** you design the display per model: for each fi
 
 - **Without this file** Jet works exactly as before, with no message.
 
-- **By default** the view in Lua-Studio looks like Jet without a file: in full screen four gauges, STATUS and six fields (RUNS stays fixed at the bottom left and opens the run list), in the compact view four gauges, STATUS and seven fields including RUNS. Jet always draws the top bar itself.
+- **By default** the view in Lua-Studio looks like Jet without a file: in full screen four gauges, STATUS and six fields (RUNS stays fixed at the bottom left and opens the Runs page), in the compact view four gauges, STATUS and seven fields including RUNS. Jet always draws the top bar itself.
 
 - **With a file** its view applies only to the window size it was made for (e.g. full screen 800 × 480 or with bars 784 × 316), and in full screen only on page 1. For other sizes Jet draws its built-in display.
 

@@ -32,7 +32,7 @@ You reach the widget menu any time through Model › Screens › select the scre
 
 - Open the group **Sensors** and check every line. Select anything empty or wrong by hand. An empty line is allowed; the field then shows a dash.
 
-- With **Find sensors (empty only)** › **Search** Jet later fills the empty lines and replaces an RSSI that Jet set by itself with VFR; a source you chose by hand stays (after updating from 0.12.1 or older an RSSI in the Signal field counts as set by Jet).
+- With **Find sensors automatically** › **Search (empty only)** Jet later fills the empty lines and replaces an RSSI that Jet set by itself with VFR; a source you chose by hand stays (after updating from 0.12.1 or older an RSSI in the Signal field counts as set by Jet).
 
 - The group **Check assignment** shows the chosen sensor of each line with Physical ID and AppID (e.g. «EngState1  P1B / 5004»). If several identical sensors matched, a line below says «n sensors match, chosen: … - please check».
 
@@ -65,6 +65,8 @@ Jet looks at the AppID of the assigned sensors (an identification number you see
 | Throttle % (sensor) | Throttle position from the ECU, e.g. «THRT» (Xicoy). Without a sensor Jet uses the throttle channel (group Switches). |
 | Signal (VFR), Receiver battery | Reception and receiver battery voltage, e.g. «RxBatt». The search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. When setting up and at «Search» Jet takes VFR instead of an RSSI set by the search; in operation the source never changes. Sources chosen by hand stay. |
 | Signal 2 (VFR), Receiver battery 2 | The same for a second receiver. Leave empty if there is none. |
+| Cells ECU battery, Cells receiver battery | Optional cell sensor (e.g. FLVSS) on the ECU battery or the receiver battery. The Power page then shows one bar per cell, the difference Δ and the lowest cell. Choose by hand, the search does not fill these lines. |
+| Signal 900 MHz, Signal 2 900 MHz | Optional signal on the 900 MHz band of the first or second receiver (e.g. RSSI 900). Shown only on the Power page. Choose by hand. |
 
 Turbines 2 to 4 (JetCat) need no lines in the menu: Jet reads their values from the telemetry itself. A value read this way is valid for 5 seconds; if none arrives, the sensor from the menu applies again.
 
@@ -94,7 +96,7 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 |---|---|---|---|
 | top | Studio file | none | Shows whether a file from Lua-Studio applies: none, loaded, broken or too new. Button **Reset** (asks first): with a file «Back to Studio settings», without a file «Back to defaults». See «Lua-Studio» below. |
 | top | Detected | – | Shows the manufacturer that currently applies, or «nothing yet». |
-| Sensors | 19 lines | empty | See chapter 4. The first search runs by itself. |
+| Sensors | 23 lines | empty | See chapter 4. The first search runs by itself. Choose the cell sensors and 900 MHz (for the Power page) by hand. |
 | Manufacturer | Manufacturer | automatic | automatic, JetCat, Xicoy, SportECU, VSpeak converter, manual. Decides status texts and fuel. |
 | Manufacturer | ECU at VSpeak | not selected | Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky, JetCat. VSpeak converter only. |
 | Manufacturer | Fuel ml is | by manufacturer | remaining or used. Select it yourself for Swiwin at VSpeak. |
@@ -114,6 +116,11 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 | Limits (0 = off) | Signal 2 warning below / alarm below | 45 / 40 (% with VFR, dB with RSSI) | 0 to 120, for the second receiver. |
 | Limits (0 = off) | Altitude warn above / Altitude alarm above | 110 / 120 m | 0 to 5000 m. |
 | Limits (0 = off) | Speed warn above / Speed alarm above | 0 / 0 km/h (off) | 0 to 1500 km/h, step 10. |
+| Warnings | Announce alarms | on | Off: on alarm only tone and display. |
+| Warnings | Announce warnings too | off | On: the orange warning is announced as well. |
+| Warnings | Repeat alarm every | 10 s | 3 to 300 s. |
+| Warnings | Tone on alarm | on | Beep before the alarm announcement; on a shutdown only if there is no voice file. If an alarm is not announced (or its voice file is missing), a beep always comes, even with this setting off. An alarm is only silent if its limit is switched off. |
+| Warnings | Vibration on alarm | off | The radio vibrates on alarm, shutdown and the fuel steps 10 and 5 %. |
 | Alarm also with turbine off | all | on | Switches all ticks below on or off at once. Above it the hint «Unticked: silent while turbine off». |
 | Alarm also with turbine off | EGT, Fuel, ECU battery, Receiver battery, RSSI, Altitude, Speed, Receiver battery 2, RSSI 2 | on | Off: warning and alarm of this value stay silent while «Turbine off at» is off. Error codes and shutdown reasons always come. See chapter 6. |
 | Switches | Turbine off at | SF↑ | Switch position in which the turbine is off. Stopping in this position is intended, no alarm, unless the ECU reports an error code. |
@@ -122,23 +129,18 @@ Open the menu: Model › Screens › select the screen › tap the widget. Every
 | Switches | Switch 1 name / Switch 2 name | STABI / FAHRWERK | At most 12 characters: letters, digits, space, dot, hyphen. |
 | Switches | Throttle channel | empty | Throttle channel, for the field «Throttle %» when no throttle sensor is assigned. |
 | Switches | Reverse throttle | off | For «throttle reverse» (full throttle = stick back): Jet shows 100 % − channel. Only the throttle channel; «Throttle %» from the ECU stays as the ECU reports it. From 0.7.1. |
-| Announcements | Announce alarms | on | Off: on alarm only tone and display. |
-| Announcements | Announce warnings too | off | On: the orange warning is announced as well. |
-| Announcements | Repeat alarm every | 10 s | 3 to 300 s. |
 | Announcements | Fuel in steps | on | Announcements at 75, 50, 30, 10 and 5 %. |
 | Announcements | «Turbine running/off» | on | Announcement on reaching «running» and on an intended stop. |
 | Announcements | Announce: fuel | on | What is said on the announcement switch. |
 | Announcements | Announce: run time | on | What is said on the announcement switch. |
 | Announcements | Announce: altitude | off | What is said on the announcement switch. |
-| Announcements | Tone on alarm | on | Beep before the alarm announcement; on a shutdown only if there is no voice file. If an alarm is not announced (or its voice file is missing), a beep always comes, even with this setting off. An alarm is only silent if its limit is switched off. |
-| Announcements | Vibration on alarm | off | The radio vibrates on alarm, shutdown and the fuel steps 10 and 5 %. |
-| Fields | Gauge 1 to 4, Field 1 to 6 | as in the picture | Content: empty, RPM, EGT, Fuel %, ECU battery, Status, Fuel flow, Pump, Thrust, Altitude, Speed, Signal, Throttle %, Shaft RPM, ECU current, Run time, Fuel ml, Receiver battery, Signal 2, Receiver battery 2. |
-| Fields | RPM gauge up to (0 = auto) | 0 | 0 to 300,000, step 1000. End of the RPM arc; 0 = highest measured RPM. |
+| Fields and scales | Gauge 1 to 4, Field 1 to 6 | as in the picture | Content: empty, RPM, EGT, Fuel %, ECU battery, Status, Fuel flow, Pump, Thrust, Altitude, Speed, Signal, Throttle %, Shaft RPM, ECU current, Run time, Fuel ml, Receiver battery, Signal 2, Receiver battery 2. |
+| Fields and scales | RPM gauge up to (0 = auto) | 0 | 0 to 300,000, step 1000. End of the RPM arc; 0 = highest measured RPM. |
 | Display | Sprache / Language | as the radio | Deutsch or English for display, menu and announcements. The menu changes the next time you open it. |
 | Display | Theme | Like radio | Light or dark like the radio (System › General › Theme), switches within about 1 s; or fixed «Light» or «Dark». From 0.8.0. |
 | Display | Header pill 1–3, field 1–3 | State · turbine status · off; VFR · signal bars · radio battery | Selectable header bar: pills off, state, turbine status, switch 1/2; fields off, VFR, RSSI, LQ, receiver battery, radio battery, signal bars, run time, clock, model name, run number. Page counter always on the far right. From 0.11.0. |
 
-On first start Jet sets «Turbine off at» and «Announce at» to SF↑ and SG↓ if these switches exist. The top of the menu also holds: Find sensors (empty only), Version, Detected, Reassign turbine values (after the question «Reassign turbine values?» it replaces every turbine value whose sensor is not on the turbine ID 0x1B, for example when another device sends the same RPM ID), End run, Run no. to delete, Delete run, Delete whole list.
+On first start Jet sets «Turbine off at» and «Announce at» to SF↑ and SG↓ if these switches exist. The top of the menu also holds: Find sensors automatically with the button «Search (empty only)», Version, Detected, Reassign turbine values (after the question «Reassign turbine values?» it replaces every turbine value whose sensor is not on the turbine ID 0x1B, for example when another device sends the same RPM ID), End run, Run no. to delete, Delete run, Delete whole list.
 
 ---
 [← Home](../Home.md) | [Previous](Installation.md) | [Next →](Display.md)

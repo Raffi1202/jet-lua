@@ -257,9 +257,14 @@ do
   pruefe(zahl == 75, "knapp unter der Stufe (74 %): Ansage bleibt «Kraftstoff 75 %» (angesagt: " .. tostring(zahl) .. ")")
 end
 
--- Entscheid 12.12.2026 (Prüfbefund B6): Statuspille ohne Telemetrie grau wie AUS, der Text («LÄUFT») bleibt
+-- Entscheid 12.12.2026 (Prüfbefund B6): Statuspille ohne Telemetrie grau, der Text («LÄUFT») bleibt.
+-- Linie (Entscheid 9 A, 20.12.2026): LÄUFT gefüllt in Akzent, ohne Telemetrie grauer Rand, ABSCHALTUNG bleibt rot.
 do
-  local Zm = assert(laden((arg[0]:gsub("test/geloescht%-test%.lua$", "")) .. "src/jet/zeichnen.lua"))()
+  local src = (arg[0]:gsub("test/geloescht%-test%.lua$", "")) .. "src/jet/"
+  local lf = loadfile
+  loadfile = function(p, ...) return laden(src .. p, ...) end   -- zeichnen.lua lädt linie.lua aus demselben Ordner
+  local Zm = assert(laden(src .. "zeichnen.lua"))()
+  loadfile = lf
   local rgb = lcd.RGB
   lcd.RGB = function(r, g, b) return r * 65536 + g * 256 + b end   -- eindeutige Farbzahlen (grau ≠ grün)
   local C = Zm.design(false)
@@ -281,9 +286,9 @@ do
   local f0 = leiste(3, false)
   local fa = leiste(4, false)
   Zm.pille = echtP
-  pruefe(okL and f1 and f1[1] == C.statusF[3] and f1[2] == true, "Statuspille LÄUFT mit Telemetrie grün und gefüllt")
-  pruefe(okL and f0 and f0[1] == C.statusF[1] and f0[2] == false, "Statuspille LÄUFT ohne Telemetrie grau, nicht gefüllt (Text bleibt)")
-  pruefe(okL and fa and fa[1] == C.statusF[4], "Statuspille ABSCHALTUNG bleibt ohne Telemetrie rot")
+  pruefe(okL and f1 and f1[1] == C.akzent and f1[2] == true, "Turbinen-Pille LÄUFT mit Telemetrie in Akzent gefüllt")
+  pruefe(okL and f0 and f0[1] == C.grau and f0[2] == false, "Turbinen-Pille LÄUFT ohne Telemetrie grauer Rand (Text bleibt)")
+  pruefe(okL and fa and fa[1] == C.rot and fa[2] == false, "Turbinen-Pille ABSCHALTUNG bleibt ohne Telemetrie rot (Rand)")
 end
 print_(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)

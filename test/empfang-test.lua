@@ -139,7 +139,7 @@ w = neuW() w.g, w.stCache = {}, {}
 pruef(K.loeschFaellig({ tLoesch = 10 }, 10.5) == false and K.loeschFaellig({ tLoesch = 10 }, 11) == true, "Prüfung gedrosselt: alle 1 s ein Feld")
 model = nil
 
--- 8. Speicher FORMAT 4: Merker im Widget-Speicher, nach Reihenfolge der Aufrufe
+-- 8. Speicher FORMAT 5 (seit 0.13.0, Merker wie FORMAT 4): Merker im Widget-Speicher, nach Reihenfolge der Aufrufe
 model = { path = function() return "models/empfangstest.bin" end, name = function() return "EMPFANGSTEST" end }
 local F = assert(alt(ordner .. "/felder.lua"))()
 local SP, pos = {}, 0
@@ -148,12 +148,12 @@ local function qs(i) return { value = function() return i end, nr = i } end
 local ws = { name = "Jet", cfg = {}, studioWahl = "", merk = { rssi = true, rssi2 = true } }
 for i, k in ipairs(F.quellen()) do ws.cfg[k] = qs(i) end
 F.schreibe(ws)
-pruef(F.FORMAT == 4 and SP[1] == 4 and #SP == #F.quellen() + 5, "FORMAT 4: Formatnummer, Quellen, Studio-Wahl, 2 Merker, Ende (" .. #SP .. " Einträge)")
+pruef(F.FORMAT == 5 and SP[1] == 5 and #SP == #F.quellen() + 5, "FORMAT 5 (wie 4, 29 Quellen): Formatnummer, Quellen, Studio-Wahl, 2 Merker, Ende (" .. #SP .. " Einträge)")
 pos = 0
 local wl = { name = "Jet" }
 F.lies(wl)
-pruef(wl.merk and wl.merk.rssi == true and wl.merk.rssi2 == true, "FORMAT 4 gelesen: beide Merker gesetzt")
-pruef(wl.cfg.rssi and wl.cfg.rssi.nr == 16, "FORMAT 4 gelesen: Quellen an ihrer Stelle")
+pruef(wl.merk and wl.merk.rssi == true and wl.merk.rssi2 == true, "FORMAT 5 gelesen: beide Merker gesetzt")
+pruef(wl.cfg.rssi and wl.cfg.rssi.nr == 16, "FORMAT 5 gelesen: Quellen an ihrer Stelle")
 ws.merk, ws.cfg.rssi2 = { rssi = true, rssi2 = true }, nil            -- Merker ohne belegtes Feld wird nicht gespeichert
 SP, pos = {}, 0
 F.schreibe(ws)

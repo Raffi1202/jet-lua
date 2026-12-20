@@ -47,7 +47,7 @@
 <body>
 
 <h1>Jet</h1>
-<div class="unter">Anzeige für Turbinen · Anleitung · Version 0.12.1 · Stand 5.12.2026</div>
+<div class="unter">Anzeige für Turbinen · Anleitung · Version 0.13.0 · Stand 20.12.2026</div>
 
 <div class="bild schmal">
   <img src="../bilder-simulator/Jet - Sim 800x480 04 Normal.png" alt="Jet auf dem Sender">
@@ -60,7 +60,7 @@ sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
 
 <div class="kasten">
   Die deutschen Statustexte sind eigene Übersetzungen der Herstellertexte.
-  Fehlt eine Sprachdatei, kommt bei «Turbine läuft», «Turbine aus» und (mit «Ton bei Alarm») dem Abschaltgrund ein Ton, sonst bleibt es still; ein Alarm gibt immer einen Ton. Jet braucht rund 144 KB Lua-Speicher, mit Studio-Datei rund 100–115 KB mehr. Wechselst du auf ein Modell ohne Jet, gibt Jet den Speicher bis auf rund 5 KB wieder frei.
+  Fehlt eine Sprachdatei, kommt bei «Turbine läuft», «Turbine aus» und (mit «Ton bei Alarm») dem Abschaltgrund ein Ton, sonst bleibt es still; ein Alarm gibt immer einen Ton. Jet braucht rund 170 KB Lua-Speicher, mit Studio-Datei rund 100–115 KB mehr. Wechselst du auf ein Modell ohne Jet, gibt Jet den Speicher bis auf rund 5 KB wieder frei.
 </div>
 
 <h2>1. Was du brauchst</h2>
@@ -72,7 +72,7 @@ sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
   <li>Am Modell die Sensoren schon gesucht (Modell › Telemetrie › Sensoren suchen).</li>
   <li>Die Grösse deines Tanks in ml, die Art und Zellenzahl deines ECU-Akkus.</li>
   <li>Einen Computer mit der FrSky Suite und ein USB-Kabel.</li>
-  <li>Die Datei <code>Jet-0.12.1.zip</code>. Sie liegt neben dieser Anleitung in <code>Jet-0.12.1-share.zip</code>. Entpacke nur die äussere ZIP, die innere nicht.</li>
+  <li>Die Datei <code>Jet-0.13.0.zip</code>. Sie liegt neben dieser Anleitung in <code>Jet-0.13.0-share.zip</code>. Entpacke nur die äussere ZIP, die innere nicht.</li>
 </ul>
 
 <h2>2. Installieren</h2>
@@ -81,7 +81,7 @@ sagt Alarme und den Kraftstoff an und führt eine Liste deiner Läufe.</p>
   <li>Am Sender erscheint eine Auswahl. Wähle <b>Ethos Suite</b>.</li>
   <li>Öffne am Computer die <b>FrSky Suite</b>. Der Sender wird oben angezeigt.</li>
   <li>Klicke auf <b>Lua-Bibliothek</b>, dann auf <b>Von lokaler ZIP installieren</b>.</li>
-  <li>Wähle die Datei <code>Jet-0.12.1.zip</code>. Die Suite kopiert alles an den richtigen Ort.</li>
+  <li>Wähle die Datei <code>Jet-0.13.0.zip</code>. Die Suite kopiert alles an den richtigen Ort.</li>
   <li>Ziehe das Kabel ab und starte den Sender neu.</li>
 </ol>
 <p class="klein">Ohne Suite: Sender als «USB-Speicher» anschliessen und den Ordner <code>jet</code> aus der ZIP in den
@@ -118,7 +118,7 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
   Sensoren («Alle Sensoren löschen»), leert Jet die Felder dieser Sensoren selbst; nach dem Neuanlegen <b>Suchen</b> drücken, dann füllt die Suche sie wieder.</li>
   <li>Öffne die Gruppe <b>Sensoren</b> und kontrolliere jede Zeile. Was leer oder falsch ist, wählst du von Hand. Eine leere Zeile ist
   erlaubt, das Feld zeigt dann einen Strich.</li>
-  <li>Mit <b>Sensoren suchen (nur leere)</b> › <b>Suchen</b> füllt Jet später die leeren Zeilen und ersetzt ein von Jet selbst eingetragenes RSSI durch VFR; eine von Hand gewählte Quelle bleibt.</li>
+  <li>Mit <b>Sensoren automatisch suchen</b> › <b>Suchen (nur leere)</b> füllt Jet später die leeren Zeilen und ersetzt ein von Jet selbst eingetragenes RSSI durch VFR; eine von Hand gewählte Quelle bleibt.</li>
   <li>In der Gruppe <b>Zuordnung prüfen</b> steht je Zeile der gewählte Sensor mit Physical ID und AppID (z. B. «EngState1  P1B / 5004»).
   Passten mehrere gleiche Sensoren, steht darunter «n Sensoren passen, gewählt: … - bitte prüfen».</li>
   <li>Öffne die Gruppe <b>Turbine</b> und stelle <b>Tankgrösse</b>, <b>ECU-Akkuart</b> und <b>ECU-Akku Zellen</b> ein.</li>
@@ -149,6 +149,8 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
   <tr><td>Gas % (Sensor)</td><td>Gasstellung von der ECU, z. B. «THRT» (Xicoy). Ohne Sensor nimmt Jet den Gaskanal (Gruppe Schalter).</td></tr>
   <tr><td>Empfang (VFR), Empfängerakku</td><td>Empfang und Spannung des Empfängerakkus, z. B. «RxBatt». Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR RSSI in dB. Beim Einrichten und bei «Suchen» nimmt Jet VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand gewählte Quellen bleiben.</td></tr>
   <tr><td>Empfang 2 (VFR), Empfängerakku 2</td><td>Zweiter Empfänger, von Hand wählen (die Suche füllt diese Zeilen nicht). Leer lassen, wenn es keinen gibt.</td></tr>
+  <tr><td>Zellen ECU-Akku, Zellen Empfängerakku</td><td>Wahlweise ein Zellensensor (z. B. FLVSS) am ECU-Akku bzw. am Empfängerakku. Dann zeigt die Seite Elektrik je Zelle einen Balken, die Differenz Δ und die tiefste Zelle. Von Hand wählen, die Suche füllt diese Zeilen nicht.</td></tr>
+  <tr><td>Empfang 900 MHz, Empfang 2 900 MHz</td><td>Wahlweise der Empfang auf dem 900-MHz-Band des ersten bzw. zweiten Empfängers (z. B. RSSI 900). Erscheint nur auf der Seite Elektrik. Von Hand wählen.</td></tr>
 </table>
 <h3>Sensoren anzeigen und anlegen (Telemetrie-Check)</h3>
 <p>Ethos findet beim Suchen neuer Sensoren die Kennungen von Xicoy (0x4400–0x4406) und JetCat (0x5000–0x53FF) nicht. Jet liest diese Werte trotzdem selbst. Tippe das Feld <b>STATUS</b> an: Im Statusfenster zeigt <b>SENSOREN ANZEIGEN</b> jeden Wert mit seiner Herkunft und jeden Rahmen, der von der ECU ankommt (genutzt, andere ID, ungenutzt, unglaubhaft). <b>SENSOREN ANLEGEN</b> legt die fehlenden Sensoren nach einer Rückfrage als DIY-Sensoren in Ethos an und weist sie gleich den Zeilen zu; Jet schreibt die Werte selbst hinein. Nochmals antippen legt nichts doppelt an. Bilder und Einzelheiten: Wiki «Sensoren anzeigen und anlegen».</p>
@@ -164,16 +166,16 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
 </div>
 <table>
   <tr><th style="width:9mm">Nr.</th><th>Feld (Ort)</th><th>Was es zeigt</th></tr>
-  <tr><td>1</td><td>Pillen (Statusleiste links)</td><td>Zustand: OK grün, WARNUNG orange, ALARM rot (blinkt), KEINE DATEN grau. Daneben die Turbinen-Pille: AUS grau, START in der Akzentfarbe, LÄUFT grün, ABSCHALTUNG rot. Ohne Telemetrie (KEINE DATEN) ist die Turbinen-Pille grau, ihr Text zeigt den letzten Zustand; ABSCHALTUNG bleibt rot. Dahinter deine eigenen Schalter als Pille, eingeschaltet gefüllt in der Akzentfarbe, ausgeschaltet grau umrandet (z. B. «STABI», «FAHRWERK»; nicht auf 480 × 320).</td></tr>
+  <tr><td>1</td><td>Pillen (Statusleiste links)</td><td>Zustand: OK grün, WARNUNG orange, ALARM rot (blinkt), KEINE DATEN grau. Daneben die Turbinen-Pille wie die Antriebspille unserer anderen Luas: AUS grüner Rand, START oranger Rand, LÄUFT gefüllt in der Akzentfarbe, ABSCHALTUNG roter Rand. Ohne Telemetrie (KEINE DATEN) ist die Turbinen-Pille grau, ihr Text zeigt den letzten Zustand; ABSCHALTUNG bleibt rot. Dahinter deine eigenen Schalter als Pille, eingeschaltet gefüllt in der Akzentfarbe, ausgeschaltet grau umrandet (z. B. «STABI», «FAHRWERK»; nicht auf 480 × 320).</td></tr>
   <tr><td>2</td><td>Modellname, Laufzeit (Statusleiste rechts)</td><td>Name des Modells im Sender und die Dauer des laufenden Laufs in Minuten:Sekunden (sie läuft, solange die Turbine dreht). Wird es eng, fällt zuerst der Modellname weg.</td></tr>
   <tr><td>3</td><td>Meldezeile (unter der Statusleiste)</td><td>Erscheint nur bei Bedarf: <span class="rot">rot</span> bei einem Alarm oder einer Abschaltung, <span class="orange">orange</span> bei einer Warnung, jeweils mit dem Grund im Klartext (z. B. «EGT HOCH», «KRAFTSTOFF TIEF», bei einer Abschaltung deren Grund); die betroffene Kachel ist rot umrandet. Sonst zeigt sie kurze Hinweise in der Akzentfarbe und Hinweise zur Studio-Datei.</td></tr>
-  <tr><td>4</td><td>Balken, Akkusymbol, Seitenzähler (ganz rechts)</td><td>Empfangsstärke (RSSI) in vier Stufen, der Akku des Senders und die Seite, z. B. «Turbine 1/3». Seite 2 (Turbinen) gibt es nur bei mehr als einer Turbine.</td></tr>
+  <tr><td>4</td><td>Balken, Akkusymbol, Seitenzähler (ganz rechts)</td><td>Empfangsstärke (RSSI) in vier Stufen, der Akku des Senders und die Seite, z. B. «1/3». Antippen des Seitenzählers blättert zur nächsten Seite. Seite 4 (Turbinen) gibt es nur bei mehr als einer Turbine, dann steht «1/4».</td></tr>
   <tr><td>5</td><td>DREHZAHL (Tacho 1)</td><td>Drehzahl in U/min. Der Bogen reicht bis zur höchsten Soll- oder Ist-Drehzahl in diesem Lauf (beginnt bei jedem Start neu) (oder bis «Tacho Drehzahl bis»). Darunter grau SOLL (nur JetCat) oder MAX.</td></tr>
   <tr><td>6</td><td>EGT (Tacho 2)</td><td>Abgastemperatur in °C, Bogen 350–800 °C. Darunter MAX = höchster Wert in diesem Lauf (beginnt bei jedem Start neu).</td></tr>
   <tr><td>7</td><td>KRAFTSTOFF (Tacho 3)</td><td>Rest in %, darunter Rest in ml. Der %-Wert kommt von der ECU; fehlt er, rechnet Jet aus ml und Tankgrösse.</td></tr>
   <tr><td>8</td><td>ECU-AKKU (Tacho 4)</td><td>Spannung des ECU-Akkus in Volt. Der Bogen geht von leer bis voll je ECU-Akkuart und Zellenzahl. Darunter MIN.</td></tr>
-  <tr><td>9</td><td>STATUS (gross, links)</td><td>Zustand der ECU als Text, Farbe wie die Pille: grün läuft, Akzentfarbe Start, grau aus/bereit/abkühlen, rot Fehler. Darunter «seit 4:13», solange sie läuft. Kennt Jet den Code nicht: «Code n». Antippen öffnet die letzten Statuswechsel (Kapitel 7).</td></tr>
-  <tr><td>10</td><td>«6 Läufe» (unten links)</td><td>Zahl der gezählten Läufe dieses Modells. Antippen öffnet die Flugliste.</td></tr>
+  <tr><td>9</td><td>STATUS (gross, links)</td><td>Zustand der ECU als Text: grün läuft, weiss Start, grau aus/bereit/abkühlen, rot Fehler. Darunter «seit 4:13», solange sie läuft. Kennt Jet den Code nicht: «Code n». Antippen öffnet die letzten Statuswechsel (Kapitel 7).</td></tr>
+  <tr><td>10</td><td>«6 Läufe» (unten links)</td><td>Zahl der gezählten Läufe dieses Modells. Antippen öffnet die Seite Läufe (Seite 3).</td></tr>
   <tr><td>11</td><td>FLUSS ml/min (Feld 1)</td><td>Kraftstofffluss in ml/min, darunter in diesem Lauf verbraucht in ml.</td></tr>
   <tr><td>12</td><td>PUMPE (Feld 2)</td><td>Pumpenspannung in V, darunter MAX. Bei Kingtech am VSpeak als Leistung «PW».</td></tr>
   <tr><td>13</td><td>SCHUB (Feld 3)</td><td>Schub in N (nur JetCat), darunter MAX.</td></tr>
@@ -182,7 +184,8 @@ gehört er nach <code>scripts</code> auf der SD-Karte. Einen vorhandenen Ordner 
   <tr><td>16</td><td>EMPFANG (Feld 6)</td><td>«VFR 97 %», ohne VFR «RSSI 80 dB», darunter Empfängerakku («RX 7,9 V») und MIN. Liefert dein Empfänger RSSI in dBm (negativ), steht «dBm».</td></tr>
 </table>
 <p>Ein kurzer grauer Strich statt einer Zahl heisst: Dieser Wert kommt gerade nicht an oder hat keinen Sensor.
-Was in welchem Tacho und Feld steht, kannst du im Menü ändern (Kapitel 8, Gruppe Felder).</p>
+Was in welchem Tacho und Feld steht, kannst du im Menü ändern (Kapitel 8, Gruppe Felder und Skalen).</p>
+<p>Die Kacheln unter den Tachos stehen im selben Raster aus vier Spalten wie die Tachos. Oben an jedem Tacho und links an jeder Kachel zeigt ein Streifen bzw. Balken den Zustand: grün, solange ein überwachter Wert gut ist, orange bei einer Warnung, rot bei einem Alarm; Werte ohne Grenzen haben den Streifen in der Akzentfarbe.</p>
 <p><b>Kraftstoff:</b> Liefert die ECU nur ml, rechnet Jet die % aus der <b>Tankgrösse</b>. Ob die ml der Rest im Tank oder der Verbrauch
 sind, legt <b>Kraftstoff ml ist</b> fest; ab Werk «nach Hersteller». Ist die Tankgrösse 0 und fehlen die %, steht unter dem Tacho orange «Tankgrösse einstellen».</p>
 <h3>Fluss und zweiter Empfänger (ab 0.12.0)</h3>
@@ -191,12 +194,12 @@ sind, legt <b>Kraftstoff ml ist</b> fest; ab Werk «nach Hersteller». Ist die T
 <p><b>Zweiter Empfänger:</b> Unter Sensoren gibt es <b>Empfang 2 (VFR)</b> und <b>Empfängerakku 2</b> (von Hand wählen, die Suche füllt sie nicht), unter Felder die Inhalte <b>Empfang 2</b> und <b>Empfängerakku 2</b>. Grenzwerte (Empfang 2 ab Werk 45 / 40, in % bei VFR, in dB bei RSSI; RX-Akku 2 ab Werk aus) und «Alarm auch bei Turbine aus» wie beim ersten Empfänger; angesagt wird «Empfang» bzw. «Empfängerakku».</p>
 <div class="bild"><img src="../bilder-simulator/Jet - Sim 800x480 23b Fluss und Empfang 2.png" alt="Fluss und Empfang 2"><div class="t">Fluss aus der Änderung der ml, Felder Empfang 2 und RX-Akku 2</div></div>
 <p><b>Mehrere Turbinen:</b> Bei 2 bis 4 Turbinen zeigen EGT, KRAFTSTOFF und ECU-AKKU den kritischsten Wert (höchste EGT, wenigster Kraftstoff,
-tiefster Akku); hinter dem Titel steht dann z. B. «T2». Alle Turbinen nebeneinander zeigt Seite 2 (Kapitel 7).</p>
+tiefster Akku); hinter dem Titel steht dann z. B. «T2». Alle Turbinen nebeneinander zeigt Seite 4 (Kapitel 7).</p>
 
 <h3>Kompaktansicht</h3>
 <p>Wählst du das Layout mit Kopf- und Fussleiste (Kapitel 3), merkt Jet das selbst und zeigt eine kompakte Ansicht:
 oben eine schmale Leiste wie bei Glider: links die Laufzeit, dann die Pillen Zustand und Turbine, rechts der Empfang (Modellname und Senderakku stehen in der Ethos-Kopfzeile). Warnung, Alarm und Hinweise stehen in dieser Leiste anstelle der Pillen,
-darunter die vier Tachos und acht Felder: STATUS, Feld 1 bis 6 und LÄUFE. Antippen von LÄUFE öffnet die Flugliste.
+darunter die vier Tachos und acht Felder: STATUS, Feld 1 bis 6 und LÄUFE. Antippen von LÄUFE öffnet die Seite Läufe.
 Alles andere geht wie im Vollbild.</p>
 <div class="bild"><img src="../bilder-simulator/Jet - Sim 784x316 33 Kompakt Normal.png" alt="Kompaktansicht"></div>
 <p class="klein">Kompaktansicht auf X20 und X18RS (784 × 316). Auf X14 und X18 / Twin X Lite ist sie entsprechend kleiner.</p>
@@ -206,7 +209,8 @@ Alles andere geht wie im Vollbild.</p>
 nach höchstens etwa einer Sekunde mit. Unter Anzeige › <b>Design</b> stellst du Jet auch fest auf «Hell» oder «Dunkel».
 Die Farben bedeuten in beiden Designs dasselbe: grün gut, orange Warnung, rot Alarm, Akzentfarbe Hinweis, grau kein Wert.
 Helle Farben aus einer Studio-Datei (zum Beispiel Weiss) dunkelt Jet im hellen Design ab, damit sie auf Weiss lesbar bleiben. Ein Platz mit eigener Hintergrundfarbe behält seine Farben.</p>
-<p><b>Ab 0.9.0</b> sehen alle unsere Luas gleich aus, mit den Farben von Ethos 26.2: dunkel fast schwarze Seite mit dunkelgrauen Kacheln, hell hellgraue Seite mit grauen Kacheln. Blau gibt es nicht mehr: Balken, Ränder, die START-Pille und das Hinweisband sind in der Akzentfarbe (dunkel bernstein, hell orange). Grüne, orange und rote Schrift ist im hellen Design dunkler, damit sie lesbar bleibt. Schrift auf gefüllten Flächen ist schwarz, auf Rot im hellen Design weiss. Überschriften wie «Turbine 1» oder «Lauf 3» und die Max/Min-Zeilen sind grau. Werte stehen mit Leerzeichen vor der Einheit («712 °C», «7,4 V», «84 m»), die Drehzahl in U/min, ab 10 000 mit Apostroph («98'400 U/min»).</p>
+<p><b>Ab 0.13.0</b> zeichnen alle unsere Luas mit derselben Linie: gleiches Raster, gleiche Kacheln, Tachos in zwei festen Grössen (ist kein Platz, steht nur die Zahl), gleiche Knöpfe und Farben, im Vollbild und in der Kompaktansicht.</p>
+<p><b>Ab 0.9.0</b> sehen alle unsere Luas gleich aus, mit den Farben von Ethos 26.2: dunkel fast schwarze Seite mit dunkelgrauen Kacheln, hell hellgraue Seite mit grauen Kacheln. Blau gibt es nicht mehr: Balken, Ränder, die LÄUFT-Pille und das Hinweisband sind in der Akzentfarbe (dunkel bernstein, hell orange). Grüne, orange und rote Schrift ist im hellen Design dunkler, damit sie lesbar bleibt. Schrift auf gefüllten Flächen ist schwarz, auf Rot im hellen Design weiss. Überschriften wie «Turbine 1» oder «Lauf 3» und die Max/Min-Zeilen sind grau. Werte stehen mit Leerzeichen vor der Einheit («712 °C», «7,4 V», «84 m»), die Drehzahl in U/min, ab 10 000 mit Apostroph («98'400 U/min»).</p>
 <div class="halb">
   <div><img src="../bilder-simulator/Jet - Sim hell 800x480 04 Normal.png" alt="Design hell"><div class="t">Design hell</div></div>
   <div><img src="../bilder-simulator/Jet - Sim hell 800x480 06 Alarm.png" alt="Design hell bei Alarm"><div class="t">Hell bei Alarm: Meldezeile rot, Schrift weiss</div></div>
@@ -272,6 +276,11 @@ Grenzwert-Alarme (EGT, Kraftstoff, Akkus, Empfang) kommen auch bei SF «aus», a
 <h3>Studio-Layout finden (ab 0.4.0)</h3><ul><li><b>Orte:</b> Jet sucht die Studio-Datei in <code>SCRIPTS:/studio/</code>, <code>SD:/scripts/studio/</code> und <code>RADIO:/scripts/studio/</code>.</li><li><b>Name egal:</b> Passt der Dateiname nicht zum Modellnamen, im Widget-Menü unter <b>«Studio-Layout»</b> die Datei wählen (Liste mit Ort in Klammern). «automatisch (Modellname)» nimmt wie bisher <code>Modellname.jet.lua</code>. Die Wahl im Menü gewinnt.</li><li><b>Fenstergrösse egal:</b> Gibt es keine Ansicht für genau diese Grösse, rechnet Jet die ähnlichste Ansicht um und zeigt 5 Sekunden «Studio: Ansicht 800x480 angepasst». Zu kleine Plätze werden als Zahl gezeigt oder weggelassen.</li><li><b>Hinweiszeile:</b> Zeigt Jet trotz Datei die Standardanzeige, steht der Grund in der Meldezeile unter der Statusleiste, z. B. «Studio: Datei fehlerhaft (…)» oder «Studio: keine passende Ansicht».</li><li><b>Seit 0.6.0 keine Symbole:</b> Symbole in Studio-Dateien werden still überlesen, Schmuck (Linien, Rahmen, Texte) bleibt.</li></ul>
 <h3>Ein Layout für alle Modelle (ab 0.7.0)</h3><ul><li>Speichere das Layout in Lua-Studio «Für alle Modelle (Standard)». Es heisst dann <code>Standard.jet.lua</code> und liegt im selben Ordner wie die anderen Studio-Dateien.</li><li>Jet nimmt zuerst die Wahl im Menü «Studio-Layout», dann die Datei des Modells (<code>Modellname.jet.lua</code>), dann <code>Standard.jet.lua</code>.</li><li>Änderungen an der Funke bleiben je Modell.</li><li>Heisst ein Modell «Standard», gilt <code>Standard.jet.lua</code> als seine eigene Modelldatei.</li></ul>
 <h2 class="neu">7. Bedienen</h2>
+<h3>Seiten</h3>
+<p>Jet hat dieselbe Seitenfolge wie unsere anderen Luas: <b>1</b> Anzeige, <b>2</b> Elektrik, <b>3</b> Läufe und, nur bei 2 bis 4 Turbinen, <b>4</b> Turbinen.
+Du blätterst mit Wischen nach links und rechts, durch Antippen des Seitenzählers oben rechts (nächste Seite, nach der letzten wieder Seite 1) oder mit dem Drehrad.
+Wischen und Drehrad gehen auch in der Kompaktansicht; sie hat keinen Seitenzähler.</p>
+
 <h3>Läufe erkennen</h3>
 <p>Ein Lauf beginnt, sobald die Turbine dreht: Die ECU meldet einen Start- oder Lauf-Status, oder ohne Statussensor (bzw. ohne bekannten Statustext) liegt die Drehzahl
 über 1000 U/min. Die Laufzeit oben läuft. Erreicht die Turbine «läuft» (grün; ohne Statussensor: Drehzahl ab «Leerlauf ab», ab Werk
@@ -280,7 +289,7 @@ Grenzwert-Alarme (EGT, Kraftstoff, Akkus, Empfang) kommen auch bei SF «aus», a
 <p>Steht die Turbine 5 Sekunden (Drehzahl unter 1000 U/min, kein Start- oder Lauf-Status), endet der Lauf und kommt ohne Rückfrage in die
 Flugliste. Ein Lauf zählt erst ab 30 Sekunden («Lauf zählt ab»); kürzere Läufe, z. B. ein Fehlstart, fallen weg.</p>
 <div class="halb">
-  <div><img src="../bilder-simulator/Jet - Sim 800x480 21 Start.png" alt="Start"><div class="t">Start: Pille START, Status in der Akzentfarbe</div></div>
+  <div><img src="../bilder-simulator/Jet - Sim 800x480 21 Start.png" alt="Start"><div class="t">Start: Pille START mit orangem Rand, Status weiss</div></div>
   <div><img src="../bilder-simulator/Jet - Sim 800x480 26 Statusliste.png" alt="Statusliste"><div class="t">STATUS antippen: letzte Statuswechsel</div></div>
 </div>
 
@@ -288,25 +297,34 @@ Flugliste. Ein Lauf zählt erst ab 30 Sekunden («Lauf zählt ab»); kürzere L�
 <p>Tippe auf das Feld STATUS. Es öffnet sich «LETZTE STATUSWECHSEL» mit den letzten 5 Wechseln, je mit der Laufzeit, der neuste oben.
 <b>SCHLIESSEN</b> oder eine Drehung am Drehrad schliesst das Fenster.</p>
 
-<h3>Turbinen (Seite 2)</h3>
-<p>Nur bei 2 bis 4 Turbinen: Wische nach links. Je Turbine eine Spalte mit Drehzahl, EGT, Kraftstoff, ECU-Akku und Status. Werte über der
-Warnung sind orange, über dem Alarm rot.</p>
-<div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 23 Turbinen 2.png" alt="Turbinen"></div>
+<h3>Elektrik (Seite 2)</h3>
+<p>Wische einmal nach links. Oben stehen die Akkus: ECU-Akku, Empfängerakku und Empfängerakku 2, je mit Spannung und MIN.
+Ist ein Zellensensor zugewiesen (Menü › Sensoren › «Zellen ECU-Akku» bzw. «Zellen Empfängerakku»), zeigt Jet je Zelle einen Balken,
+links die Differenz Δ und rechts die tiefste Zelle. Ohne Zellensensor ist der Akku ein Balken von leer bis voll. Darunter steht der Empfang je
+Empfänger (RX1, RX2): VFR in % (ohne VFR RSSI), dazu 2,4 GHz und, wenn zugewiesen, 900 MHz, grau der tiefste Wert. Es erscheint nur, was
+einen Sensor hat.</p>
+<div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 29 Elektrik.png" alt="Elektrik"></div>
 
-<h3>Flugliste</h3>
-<p>Wische nach links (bei mehreren Turbinen zweimal) oder tippe auf «n Läufe». Rechts stehen die Läufe, der neuste oben, der laufende
-in der Akzentfarbe mit «läuft». Die Spalte «Ende» zeigt «SF aus», «Abschaltung» (rot) oder «-». Tippe einen Lauf an: Links erscheinen Laufzeit,
-Verbraucht, EGT Max, Drehzahl Max, Kraftstoff am Ende, Höhe Max, Speed Max, ECU-Akku Min, Ende (bei einer Abschaltung
-mit dem Text der ECU) und Turbinen.</p>
-<div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 25 Flugliste.png" alt="Flugliste"></div>
+<h3>Läufe (Seite 3)</h3>
+<p>Wische zweimal nach links oder tippe auf «n Läufe». Rechts stehen die Läufe mit Nr, Dauer, Verbrauch (ml) und Ende, der neuste oben, der laufende
+mit Rahmen in der Akzentfarbe und «läuft». Die Spalte «Ende» zeigt «SF aus», «Abschaltung» (rot) oder «-». Nach einem Lauf ist der beendete Lauf gewählt.
+Tippe einen Lauf an: Links erscheinen Dauer, Verbrauch, Turbinen, Ende (bei einer Abschaltung rot mit dem Text der ECU), Max. EGT, Max. Drehzahl,
+Max. Höhe, Max. Speed, Min. ECU-Akku und Kraftstoff am Ende. Werte ohne Sensor fallen weg, die übrigen rücken nach. Der Titel heisst «LAUF n»,
+beim laufenden Lauf «LAUF n · LÄUFT».</p>
+<div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 25 Flugliste.png" alt="Läufe"></div>
 <ol>
   <li>Einen Lauf löschen: Lauf antippen, <b>LAUF n LÖSCHEN</b>, dann <b>JA, LÖSCHEN</b>. In der Meldezeile erscheint «Lauf n gelöscht». Die späteren Nummern rücken nach.</li>
   <li>Alle Läufe löschen: <b>LISTE LÖSCHEN</b>, dann <b>JA, LÖSCHEN</b>. In der Meldezeile erscheint «Flugliste gelöscht». Der Zähler beginnt wieder bei 1.</li>
   <li>Mit <b>ABBRECHEN</b> bleibt alles, wie es ist.</li>
-  <li>Zurück zur Anzeige: <b>&lt; ZURÜCK</b> oder nach rechts wischen.</li>
+  <li>Zurück zur Anzeige: <b>&lt; ZURÜCK</b>.</li>
 </ol>
 <p class="klein">Die Liste behält die letzten 20 Läufe und bleibt beim Ausschalten erhalten. Ein Lauf, der beim Ausschalten noch offen war,
 kommt beim nächsten Einschalten in die Liste.</p>
+
+<h3>Turbinen (Seite 4)</h3>
+<p>Nur bei 2 bis 4 Turbinen: Wische dreimal nach links. Je Turbine eine Kachel mit Drehzahl, EGT, Kraftstoff, ECU-Akku und Status. Der Balken links ist grün,
+solange alles gut ist, orange bei einer Warnung, rot bei einem Alarm; Werte über der Warnung sind orange, über dem Alarm rot.</p>
+<div class="bild schmal"><img src="../bilder-simulator/Jet - Sim 800x480 23 Turbinen 2.png" alt="Turbinen"></div>
 
 <h3>Lauf von Hand beenden</h3>
 <p>Im Menü oben bei <b>Lauf beenden</b> auf <b>Beenden</b> tippen. Es erscheint «Lauf beenden?» mit «Er kommt in die Flugliste.».
@@ -317,8 +335,8 @@ kommt beim nächsten Einschalten in die Liste.</p>
 mit Metern. Was angesagt wird, wählst du in der Gruppe Ansagen.</p>
 
 <h3>Sender ohne Berührung (X14, X10, X12)</h3>
-<p>Das Drehrad blättert von der Anzeige zur Seite Turbinen und zur Flugliste. Auf der Flugliste wählst du damit Läufe; vor dem ersten Lauf
-zurückdrehen führt wieder zur Anzeige. Im Menü oben gibt es <b>Lauf beenden</b>, <b>Lauf löschen</b> (vorher bei «Lauf Nr. zum Löschen»
+<p>Das Drehrad blättert von der Anzeige zur Seite Elektrik und zur Seite Läufe. Auf der Seite Läufe wählst du damit Läufe; vor dem ersten Lauf
+zurückdrehen führt wieder zur Seite Elektrik, nach dem letzten Lauf weiterdrehen zur Seite Turbinen (wenn es sie gibt). Im Menü oben gibt es <b>Lauf beenden</b>, <b>Lauf löschen</b> (vorher bei «Lauf Nr. zum Löschen»
 die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
 
 <h2 class="neu">8. Alle Einstellungen</h2>
@@ -327,13 +345,13 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><th>Gruppe</th><th>Einstellung</th><th>Ab Werk</th><th>Bereich und Wirkung</th></tr>
   <tr><td>oben</td><td>Studio-Datei</td><td>keine</td><td>Zeigt, ob eine Datei aus Lua-Studio gilt: keine, geladen, kaputt oder zu neu. Knopf <b>Zurück</b> (mit Rückfrage): mit Datei «Zurück auf Studio-Stand», ohne Datei «Zurück auf Standard». Siehe unten «Lua-Studio».</td></tr>
   <tr><td>oben</td><td>Erkannt</td><td>–</td><td>Zeigt den Hersteller, der gerade gilt, oder «noch nichts».</td></tr>
-  <tr><td>Sensoren</td><td>19 Zeilen</td><td>leer</td><td>Siehe Kapitel 4. Die erste Suche läuft von selbst.</td></tr>
+  <tr><td>Sensoren</td><td>23 Zeilen</td><td>leer</td><td>Siehe Kapitel 4. Die erste Suche läuft von selbst. Die Zellensensoren und 900 MHz (für die Seite Elektrik) wählst du von Hand.</td></tr>
   <tr><td rowspan="5">Hersteller</td><td>Hersteller</td><td>automatisch</td><td>automatisch, JetCat, Xicoy, SportECU, VSpeak-Converter, von Hand. Bestimmt Statustexte und Kraftstoff.</td></tr>
   <tr><td>ECU am VSpeak</td><td>nicht gewählt</td><td>Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky, JetCat. Nur für den VSpeak-Converter.</td></tr>
   <tr><td>Kraftstoff ml ist</td><td>nach Hersteller</td><td>Rest im Tank oder verbraucht. Bei Swiwin am VSpeak selbst wählen.</td></tr>
   <tr><td>Drehzahl mal</td><td>1</td><td>1, 10 oder 100. Für ECUs, die die Drehzahl geteilt senden; Beispiel: Ethos zeigt 9840, die ECU 98 400 → 10.</td></tr>
   <tr><td>SportECU: Hornet-Texte</td><td>aus</td><td>Ein: Statuscodes der SportECU als Hornet-Texte statt «Code n».</td></tr>
-  <tr><td rowspan="6">Turbine</td><td>Tankgrösse</td><td>0 ml</td><td>0 bis 50 000 ml in 50er-Schritten. Für Kraftstoff % aus ml. 0 = nicht gesetzt.</td></tr>
+  <tr><td rowspan="5">Turbine</td><td>Tankgrösse</td><td>0 ml</td><td>0 bis 50 000 ml in 50er-Schritten. Für Kraftstoff % aus ml. 0 = nicht gesetzt.</td></tr>
   <tr><td>ECU-Akkuart</td><td>LiPo</td><td>LiPo, LiFe, Li-Ion, NiMH. Bestimmt den Bogen leer–voll und die Werkwerte der Grenzen.</td></tr>
   <tr><td>ECU-Akku Zellen</td><td>2 S</td><td>1 bis 6 Zellen.</td></tr>
   <tr><td>Leerlauf ab</td><td>10000 U/min</td><td>500 bis 200 000 U/min. Ohne Statussensor: ab hier gilt die Turbine als «läuft», darunter 2 s = Flammabriss.</td></tr>
@@ -347,6 +365,11 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><td>Empfang 2 Warnung unter / Alarm unter</td><td>45 / 40 (% bei VFR, dB bei RSSI)</td><td>0 bis 120, für den zweiten Empfänger.</td></tr>
   <tr><td>Höhe Warnung über / Alarm über</td><td>110 / 120 m</td><td>0 bis 5000 m.</td></tr>
   <tr><td>Speed Warnung über / Alarm über</td><td>0 / 0 km/h (aus)</td><td>0 bis 1500 km/h, Schritt 10.</td></tr>
+  <tr><td rowspan="5">Warnungen</td><td>Alarme ansagen</td><td>ein</td><td>Aus: bei Alarm nur Ton und Anzeige.</td></tr>
+  <tr><td>Warnung auch ansagen</td><td>aus</td><td>Ein: auch die orange Warnung wird angesagt.</td></tr>
+  <tr><td>Alarm wiederholen alle</td><td>10 s</td><td>3 bis 300 s.</td></tr>
+  <tr><td>Ton bei Alarm</td><td>ein</td><td>Piepton vor der Alarm-Ansage; bei einer Abschaltung nur, wenn keine Sprachdatei da ist. Ist die Ansage eines Alarms aus (oder fehlt seine Sprachdatei), kommt trotzdem immer ein Ton, auch wenn diese Einstellung aus ist. Ganz still ist ein Alarm nur, wenn seine Grenze abgeschaltet ist.</td></tr>
+  <tr><td>Vibration bei Alarm</td><td>aus</td><td>Der Sender vibriert bei Alarm, Abschaltung und den Kraftstoffstufen 10 und 5 %.</td></tr>
   <tr><td rowspan="2">Alarm auch bei Turbine aus</td><td>alle</td><td>ein</td><td>Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus».</td></tr>
   <tr><td>EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed, Empfängerakku 2, RSSI 2</td><td>ein</td><td>Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6.</td></tr>
   <tr><td rowspan="6">Schalter</td><td>Turbine aus bei</td><td>SF↑</td><td>Schalterstellung, in der die Turbine aus ist. Abschalten in dieser Stellung gilt als gewollt, ohne Alarm, ausser die ECU meldet einen Fehlercode.</td></tr>
@@ -355,22 +378,17 @@ die Nummer wählen) und <b>Ganze Liste löschen</b>, jeweils mit Rückfrage.</p>
   <tr><td>Schalter 1 Name / Schalter 2 Name</td><td>STABI / FAHRWERK</td><td>Höchstens 12 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich.</td></tr>
   <tr><td>Gaskanal</td><td>leer</td><td>Kanal des Gases, für das Feld «Gas %», wenn kein Gas-Sensor zugewiesen ist.</td></tr>
   <tr><td>Gas umkehren</td><td>aus</td><td>Für «Gas Reverse» (Vollgas = Knüppel hinten): Jet zeigt 100 % − Kanal. Nur für den Gaskanal; «Gas %» von der ECU bleibt, wie die ECU es meldet. Ab 0.7.1.</td></tr>
-  <tr><td rowspan="10">Ansagen</td><td>Alarme ansagen</td><td>ein</td><td>Aus: bei Alarm nur Ton und Anzeige.</td></tr>
-  <tr><td>Warnung auch ansagen</td><td>aus</td><td>Ein: auch die orange Warnung wird angesagt.</td></tr>
-  <tr><td>Alarm wiederholen alle</td><td>10 s</td><td>3 bis 300 s.</td></tr>
-  <tr><td>Kraftstoff in Stufen</td><td>ein</td><td>Ansagen bei 75, 50, 30, 10 und 5 %.</td></tr>
+  <tr><td rowspan="5">Ansagen</td><td>Kraftstoff in Stufen</td><td>ein</td><td>Ansagen bei 75, 50, 30, 10 und 5 %.</td></tr>
   <tr><td>«Turbine läuft/aus»</td><td>ein</td><td>Ansage beim Erreichen von «läuft» und beim gewollten Abschalten.</td></tr>
   <tr><td>Ansage: Kraftstoff</td><td>ein</td><td rowspan="3">Was auf dem Ansageschalter gesagt wird.</td></tr>
   <tr><td>Ansage: Laufzeit</td><td>ein</td></tr>
   <tr><td>Ansage: Höhe</td><td>aus</td></tr>
-  <tr><td>Ton bei Alarm</td><td>ein</td><td>Piepton vor der Alarm-Ansage; bei einer Abschaltung nur, wenn keine Sprachdatei da ist. Ist die Ansage eines Alarms aus (oder fehlt seine Sprachdatei), kommt trotzdem immer ein Ton, auch wenn diese Einstellung aus ist. Ganz still ist ein Alarm nur, wenn seine Grenze abgeschaltet ist.</td></tr>
-  <tr><td>Vibration bei Alarm</td><td>aus</td><td>Der Sender vibriert bei Alarm, Abschaltung und den Kraftstoffstufen 10 und 5 %.</td></tr>
-  <tr><td rowspan="2">Felder</td><td>Tacho 1 bis 4, Feld 1 bis 6</td><td>wie im Bild</td><td>Inhalt wählbar: leer, Drehzahl, EGT, Kraftstoff %, ECU-Akku, Status, Kraftstofffluss, Pumpe, Schub, Höhe, Speed, Empfang, Gas %, Welle, ECU-Strom, Laufzeit, Kraftstoff ml, Empfängerakku, Empfang 2, Empfängerakku 2.</td></tr>
+  <tr><td rowspan="2">Felder und Skalen</td><td>Tacho 1 bis 4, Feld 1 bis 6</td><td>wie im Bild</td><td>Inhalt wählbar: leer, Drehzahl, EGT, Kraftstoff %, ECU-Akku, Status, Kraftstofffluss, Pumpe, Schub, Höhe, Speed, Empfang, Gas %, Welle, ECU-Strom, Laufzeit, Kraftstoff ml, Empfängerakku, Empfang 2, Empfängerakku 2.</td></tr>
   <tr><td>Tacho Drehzahl bis (0 = auto)</td><td>0</td><td>0 bis 300 000, Schritt 1000. Endwert des Drehzahlbogens; 0 = höchste gemessene Drehzahl.</td></tr>
   <tr><td rowspan="2">Anzeige</td><td>Sprache / Language</td><td>wie der Sender</td><td>Deutsch oder English für Anzeige, Menü und Ansagen. Das Menü wechselt beim nächsten Öffnen.</td></tr>
   <tr><td>Design</td><td>Wie Funke</td><td>Hell oder dunkel wie die Funke (System › Allgemein › Design), Wechsel nach höchstens etwa 1 s; oder fest «Hell» bzw. «Dunkel». Ab 0.8.0.</td></tr>
 </table>
-<p class="klein">«Turbine aus bei» und «Ansage bei» setzt Jet beim ersten Start auf SF↑ und SG↓, wenn es diese Schalter gibt. Oben im Menü stehen ausserdem: Sensoren suchen (nur leere), Version, Erkannt, Turbinenwerte neu zuordnen (ersetzt nach der Rückfrage «Turbinenwerte neu zuordnen?» alle Turbinenwerte, deren Sensor nicht auf der Turbinen-ID 0x1B liegt, zum Beispiel wenn ein anderes Gerät dieselbe Drehzahl-ID sendet), Lauf beenden, Lauf Nr. zum Löschen, Lauf löschen, Ganze Liste löschen.</p>
+<p class="klein">«Turbine aus bei» und «Ansage bei» setzt Jet beim ersten Start auf SF↑ und SG↓, wenn es diese Schalter gibt. Oben im Menü stehen ausserdem: Sensoren automatisch suchen mit dem Knopf «Suchen (nur leere)», Version, Erkannt, Turbinenwerte neu zuordnen (ersetzt nach der Rückfrage «Turbinenwerte neu zuordnen?» alle Turbinenwerte, deren Sensor nicht auf der Turbinen-ID 0x1B liegt, zum Beispiel wenn ein anderes Gerät dieselbe Drehzahl-ID sendet), Lauf beenden, Lauf Nr. zum Löschen, Lauf löschen, Ganze Liste löschen.</p>
 
 <h3>Lua-Studio (Einstellungsdatei je Modell)</h3>
 <p>Mit dem PC-Programm <b>Lua-Studio</b> gestaltest du die Anzeige je Modell frei: Für jeden Platz wählst du Wert,
@@ -383,7 +401,7 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
 <ul>
   <li><b>Ohne diese Datei</b> arbeitet Jet genau wie bisher, ohne Hinweis.</li>
   <li><b>Ab Werk</b> sieht die Ansicht in Lua-Studio aus wie Jet ohne Datei: im Vollbild vier Tachos, STATUS und sechs
-  Felder (LÄUFE bleibt fest unten links und öffnet die Flugliste), in der Kompaktansicht vier Tachos, STATUS und
+  Felder (LÄUFE bleibt fest unten links und öffnet die Seite Läufe), in der Kompaktansicht vier Tachos, STATUS und
   sieben Felder mit LÄUFE. Oben zeichnet Jet die Kopfleiste immer selbst.</li>
   <li><b>Mit Datei</b> gilt ihre Ansicht nur für die Fenstergrösse, für die sie gemacht ist (z. B. Vollbild 800 × 480
   oder mit Leisten 784 × 316), und im Vollbild nur auf Seite 1. Für andere Grössen zeichnet Jet seine eingebaute Anzeige.</li>
@@ -446,7 +464,7 @@ rechnet das selbst. Jet liest die Datei beim Laden des Modells.</p>
   <div><img src="../bilder-simulator/Jet - Sim 480x320 06 Alarm.png" alt="480x320"><div class="t">480 × 320 (X18): gekürzte Titel</div></div>
   <div><img src="../bilder-simulator/Jet - Sim 800x480 12 Englisch.png" alt="Englisch"><div class="t">Englisch: Sprache im Menü oder wie der Sender</div></div>
 </div>
-<p class="klein">Jet Version 0.12.1 · 5.12.2026</p>
+<p class="klein">Jet Version 0.13.0 · 20.12.2026</p>
 
 </body>
 </html>

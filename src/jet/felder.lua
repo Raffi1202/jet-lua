@@ -38,6 +38,7 @@ M.gruppen = {
     { "soll", "q", { "Soll-Drehzahl", "Set RPM" } },
     { "egt", "q", "EGT" },
     { "ecu", "q", { "ECU-Akku", "ECU battery" } },
+    { "zEcu", "q", { "Zellen ECU-Akku", "Cells ECU battery" } },                   -- Linie: Seite 2 (wahlweise)
     { "pumpe", "q", { "Pumpe", "Pump" } },
     { "status", "q", "Status" },
     { "ml", "q", { "Kraftstoff ml", "Fuel ml" } },
@@ -50,8 +51,11 @@ M.gruppen = {
     { "strom", "q", { "ECU-Strom", "ECU current" } },
     { "gasQ", "q", { "Gas % (Sensor)", "Throttle % (sensor)" } },
     { "rssi", "q", { "Empfang (VFR)", "Signal (VFR)" } },        -- 0.13.3: Suche nimmt VFR, sonst RSSI
+    { "r900", "q", { "Empfang 900 MHz", "Signal 900 MHz" } },                       -- Linie: Seite 2 (wahlweise)
     { "rx", "q", { "Empfängerakku", "Receiver battery" } },
+    { "zRx", "q", { "Zellen Empfängerakku", "Cells receiver battery" } },           -- Linie: Seite 2 (wahlweise)
     { "rssi2", "q", { "Empfang 2 (VFR)", "Signal 2 (VFR)" } },                                                     -- 0.12.0 zweiter Empfänger
+    { "r900b", "q", { "Empfang 2 900 MHz", "Signal 2 900 MHz" } },                  -- Linie: Seite 2 (wahlweise)
     { "rx2", "q", { "Empfängerakku 2", "Receiver battery 2" } },
   } },
   { { "Hersteller", "Manufacturer" }, {
@@ -94,6 +98,15 @@ M.gruppen = {
     { "speedW", "z", { "Speed Warnung über", "Speed warn above" }, 0, 0, 1500, 0, " km/h", 10 },
     { "speedA", "z", { "Speed Alarm über", "Speed alarm above" }, 0, 0, 1500, 0, " km/h", 10 },
   } },
+  -- Linie (Konzept Abschnitt 6): Ansage, Wiederholung, Ton und Vibration der Alarme als eigene Gruppe nach den
+  -- Grenzwerten (vorher in «Ansagen»; Namen und Speicherplätze unverändert)
+  { { "Warnungen", "Warnings" }, {
+    { "ansage", "b", { "Alarme ansagen", "Announce alarms" }, true },
+    { "warnAnsage", "b", { "Warnung auch ansagen", "Announce warnings too" }, false },
+    { "wdh", "z", { "Alarm wiederholen alle", "Repeat alarm every" }, 10, 3, 300, 0, " s" },
+    { "ton", "b", { "Ton bei Alarm", "Tone on alarm" }, true },
+    { "vibration", "b", { "Vibration bei Alarm", "Vibration on alarm" }, false },
+  } },
   -- «Alarm auch bei Turbine aus» je überwachtem Wert (Lua-Studio-Format 2 §3.5, Schlüssel beiMotorAus): ohne Haken
   -- schweigt dieser Grenzwert-Alarm, solange der Schalter «Turbine aus» auf aus steht. Fehlercodes und
   -- Abschaltgründe kommen immer. Das Menü setzt oben einen Schalter «alle» davor.
@@ -120,18 +133,13 @@ M.gruppen = {
     { "gasInv", "b", { "Gas umkehren", "Reverse throttle" }, false },
   } },
   { { "Ansagen", "Announcements" }, {
-    { "ansage", "b", { "Alarme ansagen", "Announce alarms" }, true },
-    { "warnAnsage", "b", { "Warnung auch ansagen", "Announce warnings too" }, false },
-    { "wdh", "z", { "Alarm wiederholen alle", "Repeat alarm every" }, 10, 3, 300, 0, " s" },
     { "kraftStufen", "b", { "Kraftstoff in Stufen", "Fuel in steps" }, true },
     { "laufAns", "b", { "«Turbine läuft/aus»", "«Turbine running/off»" }, true },
     { "sgKraft", "b", { "Ansage: Kraftstoff", "Announce: fuel" }, true },
     { "sgZeit", "b", { "Ansage: Laufzeit", "Announce: run time" }, true },
     { "sgHoehe", "b", { "Ansage: Höhe", "Announce: altitude" }, false },
-    { "ton", "b", { "Ton bei Alarm", "Tone on alarm" }, true },
-    { "vibration", "b", { "Vibration bei Alarm", "Vibration on alarm" }, false },
   } },
-  { { "Felder", "Fields" }, {
+  { { "Felder und Skalen", "Fields and scales" }, {
     { "t1", "w", { "Tacho 1", "Gauge 1" }, 1, INHALT },
     { "t2", "w", { "Tacho 2", "Gauge 2" }, 2, INHALT },
     { "t3", "w", { "Tacho 3", "Gauge 3" }, 3, INHALT },
@@ -209,6 +217,7 @@ M.folge = {
   "egtMA", "kraftMA", "ecuMA", "rxMA", "rssiMA", "hoeheMA", "speedMA", "gasInv", "design",
   "kp1", "kp2", "kp3", "kf1", "kf2", "kf3",                                         -- 0.11.0 Kopfleiste (nur Datei)
   "rssi2", "rx2", "swTank", "spritF", "rx2W", "rx2A", "rssi2W", "rssi2A", "rx2MA", "rssi2MA",   -- 0.12.0
+  "zEcu", "zRx", "r900", "r900b",                                                   -- 0.13.0 Linie (Seite 2)
 }
 
 -- Speicherformat der Quellen im Widget-Speicher: Nummer -> Zahl der Quellen in diesem Format.
@@ -218,8 +227,10 @@ M.folge = {
 -- FORMAT 3 (0.12.0): drei Quellen mehr (RSSI 2, Empfängerakku 2, Tank voll; Tank voll ab 0.12.1 nur Platzhalter).
 -- FORMAT 4 (Unveröffentlicht): nach der Studio-Wahl zwei Merker (Empfang und Empfang 2: 1 = die Suche hat RSSI eingetragen,
 -- das Lua wechselt selbst auf VFR, sobald es einen gibt; 0 = nicht). Die Quellen bleiben 25.
-M.FORMAT = 4
-M.FORMATE = { [1] = 22, [2] = 22, [3] = 25, [4] = 25 }
+-- FORMAT 5 (0.13.0, Linie): vier Quellen mehr für Seite 2 Elektrik (Zellen ECU-Akku, Zellen Empfängerakku,
+-- Empfang 900 MHz, Empfang 2 900 MHz). Sonst wie Format 4.
+M.FORMAT = 5
+M.FORMATE = { [1] = 22, [2] = 22, [3] = 25, [4] = 25, [5] = 29 }
 -- Format der Datei daten/<Modell>.txt: 2 ab 0.1.1 (0.1.0 schrieb keine Nummer)
 M.DVER = 2
 
@@ -259,7 +270,7 @@ function M.studioEinstellung(name)
     STUDIO_GRUPPE = {}
     for gi, g in ipairs(M.gruppen) do
       local gname = type(g[1]) == "table" and g[1][1] or g[1]
-      if gname ~= "Sensoren" and gname ~= "Felder" and gname:sub(1, 10) ~= "Grenzwerte" and gname:sub(1, 5) ~= "Alarm" then
+      if gname ~= "Sensoren" and gname:sub(1, 6) ~= "Felder" and gname:sub(1, 10) ~= "Grenzwerte" and gname:sub(1, 5) ~= "Alarm" then
         for _, f in ipairs(g[2]) do
           if f[2] ~= "q" then STUDIO_GRUPPE[f[1]] = true end
         end

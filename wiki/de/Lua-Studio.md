@@ -10,7 +10,7 @@ Mit dem PC-Programm **Lua-Studio** gestaltest du die Anzeige je Modell frei: Fü
 
 - **Ohne diese Datei** arbeitet Jet genau wie bisher, ohne Hinweis.
 
-- **Ab Werk** sieht die Ansicht in Lua-Studio aus wie Jet ohne Datei: im Vollbild vier Tachos, STATUS und sechs Felder (LÄUFE bleibt fest unten links und öffnet die Flugliste), in der Kompaktansicht vier Tachos, STATUS und sieben Felder mit LÄUFE. Oben zeichnet Jet die Kopfleiste immer selbst.
+- **Ab Werk** sieht die Ansicht in Lua-Studio aus wie Jet ohne Datei: im Vollbild vier Tachos, STATUS und sechs Felder (LÄUFE bleibt fest unten links und öffnet die Seite Läufe), in der Kompaktansicht vier Tachos, STATUS und sieben Felder mit LÄUFE. Oben zeichnet Jet die Kopfleiste immer selbst.
 
 - **Mit Datei** gilt ihre Ansicht nur für die Fenstergrösse, für die sie gemacht ist (z. B. Vollbild 800 × 480 oder mit Leisten 784 × 316), und im Vollbild nur auf Seite 1. Für andere Grössen zeichnet Jet seine eingebaute Anzeige.
 

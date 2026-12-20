@@ -23,6 +23,10 @@ runs. Display, menu and voice are in German and English.
   converter for Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky and JetCat. Jet detects the brand from the
   sensors, or you choose it in the menu. Jet reads the JetCat, Xicoy and SportECU values for which Ethos creates no
   sensors directly from the telemetry.
+- **Four pages** (new in 0.13.0): 1 display, 2 Power (ECU battery, receiver batteries with cells, signal per receiver
+  with 2.4 GHz and 900 MHz), 3 Runs, 4 Turbines (only with 2–4 turbines). Page by swiping, tapping the page counter or
+  with the rotary encoder. Same line as all our Luas (grid, tiles, rings, colours). Turbine pill: OFF green outline,
+  START orange outline, RUNNING filled in the accent colour, SHUTDOWN red outline.
 - **Shutdown with reason:** «Turbine off» and the reason («Flameout», «Out of fuel», «Battery low» …) when the turbine
   stops without the turbine-off switch or with an ECU error code.
 - **Alarm also with turbine off** (new in 0.4.0): per value, on by default. ECU error codes and shutdown reasons always come.
@@ -36,7 +40,7 @@ runs. Display, menu and voice are in German and English.
 
 ## Quick start
 
-1. Download `Jet-0.12.1.zip` from the latest [release](https://github.com/Raffi1202/jet-lua/releases).
+1. Download `Jet-0.13.0.zip` from the latest [release](https://github.com/Raffi1202/jet-lua/releases).
 2. Connect the radio via USB, choose **Ethos Suite** on the radio and open the **FrSky Suite** on the computer.
 3. Suite › **Lua library** › **Install from local ZIP** › choose the ZIP. Restart the radio.
 4. Model › Screens › **+** › layout **Full screen** (or with bars) › tap the box › widget **Jet**.
@@ -69,7 +73,7 @@ All FrSky radios with Ethos 26.2 or newer and a colour display:
 | 480 × 320, touch | X18, X18S, X18SE, Twin X Lite, Twin X Lite S |
 | 480 × 272, no touch | X10, X10S, X10 Express, X12S (with Ethos) |
 
-Jet needs about 144 KB of Lua memory, with a Studio file about 100–115 KB more; after switching to a model without
+Jet needs about 170 KB of Lua memory, with a Studio file about 100–115 KB more; after switching to a model without
 Jet about 5 KB stay.
 
 **Note:** During the first runs, watch the GSU or the ECU display; Jet's alarms do not replace them.

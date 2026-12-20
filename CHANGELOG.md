@@ -4,8 +4,30 @@ The version number is in `src/jet/main.lua` (`local VERSION`). It is the same in
 here. The top section appears as release note in the FrSky Suite. From 0.4.0 on the changelog is in English;
 **older entries in German**.
 
-## Unreleased
+## 0.13.0 (2026-12-20)
 
+- One line for all Lua scripts (new shared drawing module `linie.lua`): same grid, tiles, gauges, bars, buttons and
+  colours in full screen and compact view. The tiles below the gauges sit in the same 4-column grid as the gauges
+  (STATUS 192 px wide instead of 232), gauges have two fixed ring sizes, tiles have a bar on the left (state colour
+  for monitored values, otherwise accent), one space before units.
+- Four pages: 1 main display, 2 «Power» (new), 3 «Runs» (was page 3, or 2 with one turbine), 4 «Turbines» (was page 2,
+  only with 2–4 turbines). Page 2 shows ECU battery, receiver battery and receiver battery 2 (one bar per cell with a
+  cell sensor, otherwise the battery as a bar; Δ and MIN) and the signal per receiver (VFR or RSSI, 2.4 GHz and
+  900 MHz); only what has a sensor. Also in the compact view.
+- Runs page: values of the selected run on the left (Duration, Used, Turbines, End, Max. EGT, Max. RPM, Max.
+  altitude, Max. speed, Min. ECU batt, Fuel at end; values without a sensor are left out), list on the right with
+  the current run in an accent border; title «RUN n · RUNNING» while it runs. After a run the finished run is selected.
+- Page counter «1/4» can be tapped (next page). Rotary encoder: 1 → 2 → 3, on page 3 it selects the run (before the
+  first run back to page 2, after the last to page 4 if there is one).
+- Turbine pill like the drive pill of the other Luas: OFF green outline, START orange outline, RUNNING filled in the
+  accent colour, SHUTDOWN red outline. Without telemetry the text stays and the pill turns grey; SHUTDOWN stays red.
+- New optional sensor lines for page 2: «Cells ECU battery», «Cells receiver battery», «Signal 900 MHz», «Signal 2
+  900 MHz» (chosen by hand). Storage format 5 (four sources added at the end); update from 0.12.1 keeps all settings,
+  sensors, counters and runs.
+- Menu: new group «Warnings» (announce alarms, announce warnings too, repeat alarm, tone, vibration; before in
+  «Announcements»), «Fields» is now «Fields and scales», line «Find sensors automatically» with the button «Search
+  (empty only)». No setting was removed; Lua-Studio may set the same settings as before.
+- Studio view: values of the Studio places are calculated in the wakeup (8 places per call), paint only draws.
 - **Fuel steps:** if the fuel value jumps past a step (more than 5 % below it, e.g. 85 → 62 %), Jet says the real value («Fuel 62 %») instead of the step («75 %»); with steady consumption it still says the step.
 - **Turbine pill without telemetry:** while «NO DATA» is shown, the turbine pill (status bar and header bar) is grey; its text keeps the last state (was e.g. «RUNNING» in green); «SHUTDOWN» stays red.
 - Telemetry check: tap the STATUS field › **SHOW SENSORS**. The window lists every value Jet shows with its source and every frame that arrives from the ECU (used, other ID, unused, implausible). See wiki «Show and create sensors».

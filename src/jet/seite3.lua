@@ -1,5 +1,8 @@
--- Jet: Seite 3, Flugliste wie Heli RF und Elektro. Links die Werte des gewählten Laufs, rechts die Liste
--- (neueste oben, der laufende Lauf zuerst), unten ZURÜCK, LAUF n LÖSCHEN und LISTE LÖSCHEN (mit Rückfrage).
+-- Jet: Seite 3 «Läufe» nach der Linie (Flüge-Seite). Links die Werte des gewählten Laufs (2 Spalten, 5 Zeilen), rechts
+-- die Liste (neueste oben, der laufende Lauf zuerst, mit Akzentrand), unten die Knopfreihe ZURÜCK, LAUF n LÖSCHEN
+-- und LISTE LÖSCHEN (mit Rückfrage). Nach dem Lauf ist der beendete Lauf gewählt (Entscheid 7 A, kern.lua laufEnde).
+-- Vollbild: zwei Felder 391 breit, y 82 bis 428, Knopfreihe 40 hoch. Kompaktfenster: zwei Felder 384 und 385 breit,
+-- y 41 bis 274, Knopfreihe 32 hoch.
 local S = {}
 local floor, max, min = math.floor, math.max, math.min
 
@@ -17,91 +20,137 @@ local function endeText(w, r, kurz)
   return kurz and "-" or T.eNormal
 end
 
+-- Beschriftung so weit kürzen (mit Punkt), bis sie in die Breite m passt (nur kleine Fenster, einzeilige Werte)
+local function kuerzen(Z, L, t, gr, m)
+  while #t > 4 and Z.breite(L, t, gr) > m do t = Z.kurz((t:gsub("%.$", "")), #t - 2) end
+  return t
+end
+
 function S.zeichne(w, L, Z)
   local C, W, H, g, s, T = Z.C, L.W, L.H, L.gp, L.s, w.T
+  local komp = L.kompakt
   local y0 = L.y0
-  local kh = max(floor(40 * s), L.tipp)
+  local kh = max(floor((komp and 32 or 40) * s), L.tipp)
   local h = H - y0 - kh - 2 * g
   local bl = (W - 3 * g) / 2
+  local xl = 2 * g + bl
+  local br = W - g - xl
   Z.kachel(L, g, y0, bl, h)
-  Z.kachel(L, 2 * g + bl, y0, bl, h)
+  Z.kachel(L, xl, y0, br, h)
 
   local e = {}
   if w.akt and w.akt[1] then e[1] = w.akt end
-  -- 0.10.0: kurz nach dem Lesen (rund 1 s) werden die Läufe noch in Häppchen zerlegt: dann noch keine Liste zeigen
+  -- kurz nach dem Lesen (rund 1 s) werden die Läufe noch in Häppchen zerlegt: dann noch keine Liste zeigen
   if not w.listeRoh then for i = #w.liste, 1, -1 do e[#e + 1] = w.liste[i] end end
   local sel = nil
   for _, r in ipairs(e) do if r[1] == w.wahl then sel = r end end
   if sel == nil then w.wahl = nil end
 
-  -- links: Werte des gewählten Laufs
+  local tg = komp and 14 or 17                         -- Feldtitel
+  local ty = y0 + (komp and 17 or 18) * s
+  -- links: Werte des gewählten Laufs (Beschriftung 12 grau, Wert 22; Kompakt 10 und 17)
   if sel then
-    Z.text(L, g + 14 * s, y0 + 20 * s, string.format(T.lauf, string.format("%.0f", sel[1])), 17, C.gelb, LEFT, bl - 28 * s, true)
+    local ft = sel == w.akt and T.laufLaeuft or T.lauf
+    Z.text(L, g + 12 * s, ty, string.format(ft, string.format("%.0f", sel[1])), tg, C.weiss, LEFT, bl - 24 * s, true)
     local function f(x, dez, e2) return x and (Z.zahl(x, dez) .. e2) or nil end
+    -- Reihenfolge der Linie: Dauer, Verbrauch, eigene Werte, Höchstwerte, Tiefstwerte, Werte am Ende
     local D = {
-      { T.dLaufzeit, Z.zeit(sel[2]) }, { T.dVerbraucht, f(sel[3], 0, " ml") }, { T.dEgt, f(sel[4], 0, " °C") },
-      { T.dRpm, f(sel[5], 0, "") }, { T.dKraftstoff, f(sel[6], 0, " %") }, { T.dHoehe, f(sel[7], 0, " m") },
-      { T.dSpeed, f(sel[8], 0, " km/h") }, { T.dEcu, f(sel[9], 1, " V") },
-      { T.dEnde, sel == w.akt and T.laeuft or endeText(w, sel) }, { T.dTurbinen, f(sel[13], 0, "") },
+      { T.dLaufzeit, Z.zeit(sel[2]) }, { T.dVerbraucht, sel[3] and Z.tsd(f(sel[3], 0, " ml")) },
+      { T.dTurbinen, f(sel[13], 0, "") }, { T.dEnde, sel == w.akt and T.laeuft or endeText(w, sel) },
+      { T.dEgt, f(sel[4], 0, " °C") }, { T.dRpm, sel[5] and Z.tsd(f(sel[5], 0, "")) },
+      { T.dHoehe, f(sel[7], 0, " m") }, { T.dSpeed, f(sel[8], 0, " km/h") }, { T.dEcu, f(sel[9], 1, " V") },
+      { T.dKraftstoff, f(sel[6], 0, " %") },
     }
-    local zh = (h - 40 * s) / 5
+    for i = 1, #D do D[i][3] = i end                  -- Nummer für Kurztext und Farbe
+    for i = #D, 2, -1 do if D[i][2] == nil then table.remove(D, i) end end   -- ohne Sensor: Wert entfällt, Rest rückt nach
+    local oben = (komp and 32 or 36) * s
+    local zh = (h - oben - 6 * s) / 5
+    local bg, wg = komp and 10 or 12, komp and 17 or 22
+    local hb, hw = Z.hoehe(L, bg), Z.hoehe(L, wg)
+    local eine = zh < hb + hw + 2                      -- kleine Fenster: Beschriftung und Wert auf einer Zeile
+    local sb = bl / 2 - 18 * s
+    local kurz = nil
+    if eine then kurz = {} for t in (T.dKurz or ""):gmatch("[^|]+") do kurz[#kurz + 1] = t end end
+    local pad = max(0, (zh - hb - hw - 2) / 2)
     for i, d in ipairs(D) do
-      local cx = g + 14 * s + ((i - 1) % 2) * (bl / 2)
-      local cy = y0 + 40 * s + ((i - 1) // 2) * zh
-      Z.text(L, cx, cy + zh * 0.28, d[1], 12, C.neben, LEFT, bl / 2 - 18 * s)
-      local farbe = (i == 9 and sel[10] == 2) and C.sRot or C.weiss
-      Z.wert(L, cx, cy + zh * 0.66, d[2], 22, farbe, LEFT, bl / 2 - 18 * s, true)
+      local cx = g + 12 * s + ((i - 1) % 2) * (bl / 2)
+      local cy = y0 + oben + ((i - 1) // 2) * zh
+      local farbe = (d[3] == 4 and sel[10] == 2 and sel ~= w.akt) and C.sRot or C.weiss   -- Abschaltung rot
+      if eine then
+        local vb = Z.wert(L, cx + sb, cy + zh / 2, d[2], bg, farbe, RIGHT, sb * 0.6, true) or 0
+        local m = sb - vb - 6 * s
+        local t = d[1]                                  -- passt die volle Beschriftung nicht: Kurztext, sonst kürzen
+        if Z.breite(L, t, bg) > m then t = kuerzen(Z, L, kurz[d[3]] or t, bg, m) end
+        Z.text(L, cx, cy + zh / 2, t, bg, C.titel, LEFT, m)
+      else                                              -- Beschriftung und Wert als Paar in der Zeile, 2 px Abstand
+        Z.text(L, cx, cy + pad + hb / 2, d[1], bg, C.titel, LEFT, sb)
+        Z.wert(L, cx, cy + pad + hb + 2 + hw / 2, d[2], wg, farbe, LEFT, sb, true)
+      end
     end
   else
-    Z.text(L, g + bl / 2, y0 + h / 2, #e > 0 and T.antippen or (w.listeRoh and T.laedt or T.keineLaeufe), 16, C.neben, CENTERED, bl - 20 * s)
+    Z.text(L, g + bl / 2, y0 + h / 2, #e > 0 and T.antippen or (w.listeRoh and T.laedt or T.keineLaeufe), 16, C.titel,
+      CENTERED, bl - 20 * s)
   end
 
   -- rechts: Liste
-  local xl = 2 * g + bl
-  Z.text(L, xl + 14 * s, y0 + 20 * s, T.laufListe, 17, C.gelb, LEFT, bl * 0.5, true)
-  Z.text(L, xl + bl - 12 * s, y0 + 20 * s, string.format(T.fertig, tostring(#w.liste + (w.listeRoh and #w.listeRoh or 0))), 13, C.neben, RIGHT, bl * 0.4)
-  local sp = { xl + 14 * s, xl + bl * 0.46, xl + bl * 0.68, xl + bl - 12 * s }
-  local yk = y0 + max(42 * s, 33)
-  local kopf = { T.nr, T.dauer, "ml", T.ende }
-  for i = 1, 4 do Z.text(L, sp[i], yk, kopf[i], 12, C.neben, i == 1 and LEFT or RIGHT) end
-  local yl = y0 + max(52 * s, 41)
-  Z.rechteck(xl + 10 * s, yl, bl - 20 * s, 1, C.linie)
+  Z.text(L, xl + 12 * s, ty, T.laufListe, tg, C.weiss, LEFT, br * 0.5, true)
+  Z.text(L, xl + br - 12 * s, ty, string.format(T.fertig, tostring(#w.liste + (w.listeRoh and #w.listeRoh or 0))),
+    komp and 11 or 13, C.titel, RIGHT, br * 0.4)
+  local sp = { xl + 14 * s, xl + br * 0.40, xl + br * 0.66, xl + br - 14 * s }
+  local yk = y0 + (komp and 40 or 42) * s
+  local hg = komp and 10 or 12
+  local kopf = { T.nr, T.dauer, T.dVerbraucht, T.ende }
+  -- passt der lange Spaltenname nicht (kleine Fenster): kurz «ml»
+  if Z.breite(L, kopf[3], hg) > sp[3] - sp[2] - 6 * s then kopf[3] = T.kVerbrauch end
+  for i = 1, 4 do Z.text(L, sp[i], yk, kopf[i], hg, C.titel, i == 1 and LEFT or RIGHT) end
+  local yl = y0 + (komp and 49 or 51) * s
+  Z.rechteck(xl + 10 * s, yl, br - 20 * s, 1, C.linie)
   local ys = yl + 4 * s
   local platz = y0 + h - 4 * s - ys
   local sicht = max(1, min(6, floor(platz / L.tipp)))   -- Zeilen sind antippbar: nie niedriger als L.tipp
   local rh = platz / sicht
   w.sicht = sicht
   if #e == 0 then
-    Z.text(L, xl + bl / 2, y0 + h / 2, w.listeRoh and T.laedt or T.keineLaeufe, 18, C.neben, CENTERED, bl - 20 * s)
+    Z.text(L, xl + br / 2, y0 + h / 2, w.listeRoh and T.laedt or T.keineLaeufe, 16, C.titel, CENTERED, br - 20 * s)
   end
   w.oben = max(0, min(w.oben or 0, max(0, #e - sicht)))
+  local zg = komp and 14 or 17
   for k = 1, sicht do
     local r = e[k + w.oben]
     if r == nil then break end
     local yy = ys + (k - 1) * rh
     local gewaehlt = r[1] == w.wahl
-    if gewaehlt then Z.rund(xl + 6 * s, yy, bl - 12 * s, rh, 4 * s, C.wahl) end
-    local farbe = (r == w.akt) and C.weiss or (r[10] == 2 and C.sRot or C.weiss)
-    local nr = string.format("%.0f", r[1])
-    if r == w.akt then nr = nr .. " " .. T.laeuft end
-    local t = { nr, Z.zeit(r[2]), r[3] and string.format("%.0f", r[3]), r == w.akt and "-" or endeText(w, r, true) }
-    for i = 1, 4 do
-      Z.wert(L, sp[i], yy + rh / 2, t[i], i == 4 and 15 or 20, farbe, i == 1 and LEFT or RIGHT,
-        i == 1 and bl * 0.3 or (i == 4 and bl * 0.3 or nil), gewaehlt)
+    local laeuft = r == w.akt
+    local rx, rb = xl + 6 * s, br - 12 * s
+    if laeuft then                                     -- laufender Lauf: Akzentrand 2 px
+      Z.rund(rx, yy + 1, rb, rh - 2, 6 * s, C.akzent)
+      Z.rund(rx + 2, yy + 3, rb - 4, rh - 6, 6 * s - 2, gewaehlt and C.wahl or C.kachel)
+    elseif gewaehlt then
+      Z.rund(rx, yy + 1, rb, rh - 2, 6 * s, C.wahl)
     end
-    Z.ziel(w, "wahl", xl, yy, bl, rh, r[1])
+    local nr = string.format("%.0f", r[1])
+    if laeuft then nr = nr .. " " .. T.laeuft end
+    local t = { nr, Z.zeit(r[2]), r[3] and Z.tsd(string.format("%.0f", r[3])), laeuft and "-" or endeText(w, r, true) }
+    local fe = (not laeuft and r[10] == 2) and C.sRot or C.weiss   -- Abschaltung in der Spalte Ende rot
+    if W < 700 and t[4] == T.eAbsch then t[4] = T.eAbschK end   -- «Abschaltung» passt in kleinen Fenstern nicht
+    for i = 1, 4 do
+      Z.wert(L, sp[i], yy + rh / 2, t[i], i == 4 and (komp and 12 or 14) or zg, i == 4 and fe or C.weiss,
+        i == 1 and LEFT or RIGHT, (i == 1 and br * 0.3) or (i == 4 and (sp[4] - sp[3] - 4 * s)) or nil, gewaehlt)
+    end
+    Z.ziel(w, "wahl", xl, yy, br, rh, r[1])
   end
 
-  -- Knöpfe
+  -- Knopfreihe: Nebenknopf ZURÜCK, Löschen mit orangem Rand (ohne Ziel grau)
   local kb, ky = (W - 4 * g) / 3, H - g - kh
-  Z.knopf(w, L, "seite1", g, ky, kb, kh, T.zurueck, C.akzent, false, 15, C.weiss)
+  local kg = komp and 14 or 15
+  Z.knopf(w, L, "seite1", g, ky, kb, kh, T.zurueck, C.titel, false, kg, C.weiss)
   local da = sel ~= nil
   Z.knopf(w, L, da and "loeschen" or nil, 2 * g + kb, ky, kb, kh,
     da and string.format(T.laufLoeschen, string.format("%.0f", sel[1])) or T.laufLoeschen0,
-    da and C.orange or C.rand, false, 15, da and C.sOrange or C.grau)
+    da and C.orange or C.rand, false, kg, da and C.weiss or C.grau)
   local liste = #e > 0
   Z.knopf(w, L, liste and "liste" or nil, 3 * g + 2 * kb, ky, kb, kh, T.listeLoeschen,
-    liste and C.akzent or C.rand, false, 15, liste and C.weiss or C.grau)
+    liste and C.orange or C.rand, false, kg, liste and C.weiss or C.grau)
 end
 
 return S

@@ -78,7 +78,7 @@ local QUELLE = setmetatable({ value = function() return 50 end, category = funct
 system = stumm({ getVersion = function() return { simulation = false, board = "X18RS", version = "26.2.0", lcdWidth = 800 } end,
   getSource = function() return QUELLE end, getSources = function() return SENSOREN or {} end, getLocale = function() return "de" end,
   getAudioVoice = function() return "de" end, registerWidget = function(t) _G.WIDGET = t end })
-model = stumm({ name = function() return "TEST" end, path = function() return "models/test.bin" end,
+model = stumm({ name = function() return MODELLNAME or "TEST" end, path = function() return "models/test.bin" end,
   createSensor = function() return leer end })
 -- 0.13.0 Fall «an» (Sensoren anlegen): 100 vorhandene Sensoren (Ethos-Höchstzahl), keiner davon passt
 SENSOREN = nil
@@ -179,6 +179,7 @@ local function zustand(seite, art)
     z.dialog = "telemetrie"
   elseif art == "an" then                   -- 0.13.0: Sensoren anlegen (Prüfen, Rückfrage, Anlegen)
     z.dialog = "status"
+  elseif art == "std" then                  -- 0.13.0 (Linie): eingebaute Seite 1 ohne Studio-Datei (anderer Modellname)
   elseif art then
     z.erkannt, z.turb = 4, nil
     z.v.rssi2, z.v.rx2, z.v.fluss, z.v.status = 30, 4.1, nil, 20
@@ -243,6 +244,7 @@ local function fall(g, dunkel, seite, art)
   W, H, DUNKEL = g[1], g[2], dunkel
   ausgangsdatei()
   _G.LASTTEST = zustand(seite, art)
+  MODELLNAME = art == "std" and "OHNE" or nil     -- ohne passende Studio-Datei: eingebaute Seite 1
   _G.WIDGET = nil
   local M = assert(loadfile("main.lua"))()
   M.init()
@@ -276,7 +278,7 @@ local function fall(g, dunkel, seite, art)
   assert(hakenDa, "Testhaken «" .. TESTZEILE .. "» fehlt in kern.lua")
   local nR = messe(R.read, w)
   if nR > maxRead then maxRead = nR end
-  if art then w.cfg.ml, w.cfg.proz, w.cfg.fluss = nil, nil, nil end   -- Zusatzfälle: ohne Kraftstoff-/Flussquelle
+  if art and art ~= "std" then w.cfg.ml, w.cfg.proz, w.cfg.fluss = nil, nil, nil end   -- Zusatzfälle: ohne Kraftstoff-/Flussquelle
   -- Schalter-Pillen der Kopfleiste brauchen eine Quelle (die Datei kennt keine): Ersatzquelle mit Wert
   local sq = { value = function() return 1024 end }
   w.cfg.sw1, w.cfg.sw2 = w.cfg.sw1 or sq, w.cfg.sw2 or sq
@@ -348,6 +350,15 @@ for _, art in ipairs({ "ml" }) do
   for _, s in ipairs(SEITEN) do fall(GROESSEN[1], true, s, art) end
 end
 fall(GROESSEN[1], true, 1, "an")              -- 0.13.0: Sensoren anlegen
+for kf, kopf in ipairs(KOPF_FAELLE) do        -- 0.13.0 (Linie): eingebaute Seite 1 ohne Studio-Datei, alle Grössen
+  KOPF = kopf
+  for _, g in ipairs(GROESSEN) do
+    if kf == 1 or not g[3] then
+      for _, dunkel in ipairs({ true, false }) do fall(g, dunkel, 1, "std") end
+    end
+  end
+end
+KOPF = KOPF_FAELLE[1]
 for _, g in ipairs(GROESSEN) do               -- 0.13.0: Telemetrie-Check in allen Grössen, hell und dunkel
   for _, dunkel in ipairs({ true, false }) do fall(g, dunkel, 1, "tc") end
 end

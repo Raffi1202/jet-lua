@@ -24,7 +24,9 @@ os.remove(tmp)
 assert(os.execute("mkdir -p '" .. tmp .. "/jet/daten' '" .. tmp .. "/SCRIPTS/studio' && cp '" .. quelle .. "'/*.lua '" .. tmp .. "/jet/'"))
 assert(os.execute("cp -R '" .. testOrdner .. "/symbole' '" .. tmp .. "/SCRIPTS/studio/symbole'"))
 
-local GRENZE = 5000
+-- 0.13.0 (Linie): 6000 statt 5000. Der Inhalt der Seite 1 und die Werte der Studio-Ansicht werden jetzt im wakeup
+-- gerechnet (paint zeichnet nur); Lesen + Rechnen + Seite vorbereiten liegt bei rund 5100. Grenze am Sender: 10'000.
+local GRENZE = 6000
 local fehler = 0
 local zeilen = {}
 local print_ = print

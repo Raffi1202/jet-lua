@@ -202,7 +202,7 @@ local function los(w)
   while n < JE_AUFRUF and (w.anlegenNr or 0) < #l do
     w.anlegenNr = (w.anlegenNr or 0) + 1
     local s = l[w.anlegenNr]
-    -- als DIY-Sensor am Modul 0 wie Rotorflight (lib/diy_sensor.lua); Jet schreibt die Werte selbst hinein (kern.lua)
+    -- als DIY-Sensor am Modul 0 (übliches Vorgehen anderer Ethos-Skripte); Jet schreibt die Werte selbst hinein (kern.lua)
     local ok, x = pcall(function()
       local x = SENSOR_TYPE_DIY and model.createSensor({ type = SENSOR_TYPE_DIY }) or model.createSensor()
       x:name(s[3])
@@ -214,7 +214,7 @@ local function los(w)
       pcall(x.module, x, 0)
       if s[4] then pcall(x.unit, x, s[4]) pcall(x.protocolUnit, x, s[4]) end
       if s[5] and s[5] > 0 then pcall(x.protocolDecimals, x, s[5]) pcall(x.decimals, x, s[5]) end
-      pcall(x.minimum, x, -1000000000)              -- Grenzen weit wie Rotorflight, RPM-Vorgabe 10'000 schnitt ab
+      pcall(x.minimum, x, -1000000000)              -- Grenzen weit, RPM-Vorgabe 10'000 schnitt ab
       pcall(x.maximum, x, 1000000000)
       w.fSensoren = w.fSensoren or {}
       w.fZeit = w.fZeit or {}

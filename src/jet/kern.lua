@@ -7,7 +7,7 @@ local Z = nil          -- zeichnen.lua
 local KOPF = nil       -- kopf.lua (gemeinsame Kopfleiste aller Luas, Vorlage Glider, 0.11.0)
 local VFR = nil        -- vfr.lua: VFR-Quelle selbst suchen (nicht gespeichert, 0.11.0)
 local SEITE = {}       -- geladene Seite (immer nur die sichtbare)
-local SEITEN = 3       -- 1 Anzeige, 2 Turbinen (nur bei 2–4 Turbinen), 3 Flugliste
+local SEITEN = 4       -- Linie: 1 Hauptseite, 2 Elektrik, 3 Läufe, 4 Turbinen (nur bei 2–4 Turbinen)
 
 -- Diagnose am Sender: true schreibt jeden Ansage-Schritt ins Lua-Log (getLog / Suite «Debug-Log»). Im Release false.
 local DIAG = false
@@ -42,7 +42,8 @@ local GROSS = 1e7      -- Werte darüber gelten als unplausibel
 local BEREICH = { rpm = { 0, 400000 }, soll = { 0, 400000 }, egt = { -60, 1300 }, ecu = { 0, 40 }, pumpe = { 0, 40 },
   status = { -200, 200 }, ml = { 0, 100000 }, proz = { 0, 100 }, fluss = { 0, 50000 }, schub = { 0, 10000 },
   hoehe = { -1000, 20000 }, speed = { 0, 1500 }, welle = { 0, 400000 }, strom = { -50, 500 }, gasS = { 0, 100 },
-  rssi = { -150, 150 }, rx = { 0, 40 }, rssi2 = { -150, 150 }, rx2 = { 0, 40 } }
+  rssi = { -150, 150 }, rx = { 0, 40 }, rssi2 = { -150, 150 }, rx2 = { 0, 40 }, r900 = { -150, 150 },
+  r900b = { -150, 150 } }
 local STUFEN = { 75, 50, 30, 10, 5 }          -- Kraftstoff-Ansagen (20 % meldet der Alarm «Kraftstoff Reserve»)
 local GRUND_WAV = { "flammabriss", "kraftstoff_leer", "akku_tief", "uebertemperatur", "failsafe" }
 -- Statustabelle je Hersteller (status.lua): JetCat 1, Xicoy 2; VSpeak nach der ECU dahinter
@@ -88,11 +89,32 @@ local function gut(v)
   return v
 end
 
-local function zahl(q)
+local function zahl(q, opt)
   if q == nil then return nil end
-  local ok, v = pcall(q.value, q)
+  local ok, v
+  if opt ~= nil then ok, v = pcall(q.value, q, { options = opt }) else ok, v = pcall(q.value, q) end
   if not ok then return nil end
   return gut(v)
+end
+
+-- Linie (Seite 2 Elektrik): Zellen eines Zellensensors lesen (wie Electric). Nur ein echter Zellensensor hat eine
+-- ganze Zellenzahl und Zellen bis 5 V; ein reiner Spannungssensor liefert auf jede Abfrage die Gesamtspannung.
+-- Rückgabe: Zahl der Zellen (0 = keine), die Werte stehen in z.
+local function liesZellen(q, z)
+  for i = #z, 1, -1 do z[i] = nil end
+  if q == nil or OPTION_CELL_COUNT == nil or OPTION_CELL_INDEX == nil then return 0 end
+  local n = zahl(q, OPTION_CELL_COUNT)
+  if n == nil or n < 1 or n ~= math.floor(n) or n > 14 then return 0 end
+  for i = 1, n do
+    local ok, opt = pcall(OPTION_CELL_INDEX, i)
+    local u = ok and zahl(q, opt) or nil
+    if u == nil or u > 5 or u < 0 then
+      for k = 1, n do z[k] = nil end
+      return 0
+    end
+    z[i] = u
+  end
+  return n
 end
 
 local function rufe(q, f)
@@ -211,9 +233,10 @@ end
 -- meldet name() == "---" und appId() == nil. Ein Sensor ohne Signal behält seinen Namen und wird nie geleert.
 -- Geprüft wird gedrosselt: alle 1 s ein Feld (2 Aufrufe), nur Telemetriefelder (nicht Schalter, Geber, Kanäle).
 local TELE_FELDER = { "rpm", "soll", "egt", "ecu", "pumpe", "status", "ml", "proz", "fluss", "schub", "hoehe", "speed",
-  "welle", "strom", "gasQ", "rssi", "rx", "rssi2", "rx2" }
+  "welle", "strom", "gasQ", "rssi", "rx", "rssi2", "rx2", "zEcu", "zRx", "r900", "r900b" }
 local HOCH_TIEF = { egt = "egtHoch", rpm = "rpmHoch", soll = "sollHoch", pumpe = "pumpeHoch", schub = "schubHoch",
-  hoehe = "hoeheHoch", speed = "speedHoch", welle = "welleHoch", ecu = "ecuTief", rx = "rxTief", rssi = "rssiTief" }
+  hoehe = "hoeheHoch", speed = "speedHoch", welle = "welleHoch", ecu = "ecuTief", rx = "rxTief", rssi = "rssiTief",
+  rssi2 = "rssi2Tief", rx2 = "rx2Tief", r900 = "r900Tief", r900b = "r900bTief" }
 function K.loeschFaellig(w, now)
   return now - (w.tLoesch or 0) >= 1
 end
@@ -386,11 +409,13 @@ local function kraftArt(w)
 end
 
 -- Statuscode -> Text, Gruppe, Ansage (über status.lua, je Tabelle/Code/Sprache gemerkt)
+local STATUS_NEU = false   -- 0.13.0: status.lua in diesem wakeup geladen (dann kein teurer Bild-Schritt)
 local function statusText(w, tab, code)
   if tab == nil or code == nil then return nil end
   local key = tab * 1000 + code
   local e = w.stCache[key]
   if e == nil then
+    STATUS_NEU = true
     local ok, f = pcall(lade, "status.lua")
     local t, g, a = nil, nil, nil
     if ok and type(f) == "function" then
@@ -612,6 +637,11 @@ local function lesen(w, now, dt)
   v.ml, v.proz, v.fluss, v.schub, v.hoehe, v.speed = s(c.ml), s(c.proz), s(c.fluss), s(c.schub), s(c.hoehe), s(c.speed)
   v.welle, v.strom, v.gasS, v.rssi, v.rx = s(c.welle), s(c.strom), s(c.gasQ), s(c.rssi), s(c.rx)
   v.rssi2, v.rx2 = s(c.rssi2), s(c.rx2)                -- 0.12.0 zweiter Empfänger
+  v.r900, v.r900b = s(c.r900), s(c.r900b)              -- Linie (Seite 2): Empfang 900 MHz je Empfänger
+  -- Linie (Seite 2): Zellen von ECU-Akku und Empfängerakku, wenn ein Zellensensor zugeordnet ist (wahlweise)
+  w.znEcu, w.znRx = w.znEcu or {}, w.znRx or {}
+  v.nzEcu = tele and liesZellen(c.zEcu, w.znEcu) or 0
+  v.nzRx = tele and liesZellen(c.zRx, w.znRx) or 0
   v.vfr = w.qVfr and s(w.qVfr) or nil              -- 0.11.0: Kopfleiste Feld VFR (Quelle sucht vfr.lua)
   v.aus, v.ansageSw, v.sw1, v.sw2 = aktiv(c.swAus), aktiv(c.swAnsage), aktiv(c.sw1), aktiv(c.sw2)
   v.gasP = prozent(c.gas)
@@ -644,6 +674,13 @@ local function lesen(w, now, dt)
   if testWerte then
     for k, x in pairs(TEST.v or {}) do v[k] = x end
     for _, k in ipairs(TEST.ohne or {}) do v[k] = nil end
+    for _, k in ipairs({ "znEcu", "znRx" }) do         -- Simulator: Zellen ohne echten Zellensensor
+      local z = TEST[k]
+      if z and tele then
+        for i = 1, 14 do w[k][i] = z[i] end
+        v[k == "znEcu" and "nzEcu" or "nzRx"] = #z
+      end
+    end
     if TEST.turb then
       w.nTurb = #TEST.turb + 1
       for i, r in ipairs(TEST.turb) do
@@ -673,6 +710,9 @@ local function lesen(w, now, dt)
   if v.rssi and v.rssi < 0 and not v.rssiProz then v.rssi, v.dbm = v.rssi + 120, true end
   v.dbm2 = nil
   if v.rssi2 and v.rssi2 < 0 and not v.rssi2Proz then v.rssi2, v.dbm2 = v.rssi2 + 120, true end
+  v.dbm9, v.dbm9b = nil, nil                       -- 900 MHz: RSSI in dB, dBm (negativ) wie oben intern +120
+  if v.r900 and v.r900 < 0 then v.r900, v.dbm9 = v.r900 + 120, true end
+  if v.r900b and v.r900b < 0 then v.r900b, v.dbm9b = v.r900b + 120, true end
   v.gas = v.gasS or v.gasP
   local h = hersteller(w)
   v.pumpePW = h == 4 and c.vsEcu == 1          -- Kingtech am VSpeak: Pumpe als Leistung «PW» (2,57 V = 257 PW)
@@ -751,6 +791,8 @@ local function lesen(w, now, dt)
     if v.ecu and v.ecu > 0.5 then tief(v, "ecuTief", v.ecu) end
     if v.rx and v.rx > 0.5 then tief(v, "rxTief", v.rx) end
     tief(v, "rssiTief", v.rssi)
+    if v.rx2 and v.rx2 > 0.5 then tief(v, "rx2Tief", v.rx2) end   -- Linie (Seite 2): MIN je Zeile
+    tief(v, "rssi2Tief", v.rssi2) tief(v, "r900Tief", v.r900) tief(v, "r900bTief", v.r900b)
   end
 end
 
@@ -824,10 +866,8 @@ local function kopfDaten(w)
   local nr = a and a[1] or (#w.liste + (w.listeRoh and #w.listeRoh or 0))
   w.kopfNr = (nr and nr > 0) and nr or nil
   w.meldText = w.grund or ""
-  -- Seitenzähler: Seite 2 (Turbinen) gibt es nur bei mehr als einer Turbine, dann zählt die Flugliste als 2/2
-  local zwei = (w.nTurb or 1) > 1
-  w.kopfSeite = (w.seite == 3 and not zwei) and 2 or w.seite
-  w.seiten = zwei and 3 or 2
+  -- Seitenzähler: Seite 4 (Turbinen) gibt es nur bei mehr als einer Turbine (1/3 bzw. 1/4)
+  w.seiten = (w.nTurb or 1) > 1 and 4 or 3
 end
 
 local function warnungen(w, now)
@@ -940,6 +980,7 @@ local function laufEnde(w)
   local l = w.liste
   l[#l + 1] = r
   while #l > w.MAX_FLUEGE do table.remove(l, 1) end
+  w.wahl, w.oben = r[1], 0                         -- Linie, Entscheid 7 A: der beendete Lauf ist gewählt (oben in der Liste)
   w.dateiOffen, w.dateiJetzt = true, true
 end
 
@@ -1068,6 +1109,7 @@ local function lauf(w, now, dt)
     -- Höchst- und Tiefstwerte gelten je Lauf: beim Start neu beginnen
     v.egtHoch, v.rpmHoch, v.sollHoch, v.pumpeHoch, v.schubHoch = nil, nil, nil, nil, nil
     v.hoeheHoch, v.speedHoch, v.welleHoch, v.ecuTief, v.rxTief, v.rssiTief = nil, nil, nil, nil, nil, nil
+    v.rx2Tief, v.rssi2Tief, v.r900Tief, v.r900bTief = nil, nil, nil, nil
     a[13] = w.nTurb
     w.akt = a
     if STUDIO and w.studio then STUDIO.flugNeu(w) end   -- Min/Max/Mittel der Studio-Plätze je Lauf
@@ -1442,7 +1484,7 @@ local function studioWecke(w, now)
 end
 
 -- ---------------------------------------------------------------- Ablauf
-local function seiteDa(w, s) return s ~= 2 or w.nTurb > 1 end
+local function seiteDa(w, s) return s ~= 4 or w.nTurb > 1 end
 
 -- Design (0.8.0): 0 = wie die Funke (lcd.darkMode, höchstens 1× je Sekunde gelesen), 1 = hell, 2 = dunkel.
 -- Wechselt es, wird die Farbtabelle gewählt (w.C, je Widget) und neu gezeichnet; paint setzt nur Z.C = w.C.
@@ -1515,6 +1557,8 @@ end
 function K.wecke(w)
   local now = os.clock()
   local schwer = false   -- 0.10.0: in diesem Aufruf lief schon ein teurer Schritt (dann keine Ansicht vorbereiten)
+  local laedt = false    -- 0.13.0: in diesem Aufruf wurde eine Datei geladen (dann auch die Seite nicht vorbereiten)
+  STATUS_NEU = false
   designPruefen(w, now)
   if w.tL == nil then w.tL, w.tE, w.tB = now - DT_LESEN, now - 3, now - 1 end
   local lesenJetzt = now - w.tL >= DT_LESEN
@@ -1526,6 +1570,7 @@ function K.wecke(w)
     and (not lesenJetzt or (w.gelesenZuletzt and now - (w.tStudio or -100) >= 1)) then
     w.tStudio = now
     schwer = not w.studio          -- Datei laden ist teuer; der laufende Schritt bei geladener Datei nicht
+    laedt = schwer
     studioWecke(w, now)
     lesenJetzt, w.gelesenZuletzt = false, false
   end
@@ -1564,7 +1609,10 @@ function K.wecke(w)
     elseif w.listeRoh then
       schwer = true
       if FELDER ~= nil then pcall(FELDER.flugHappen, w, FLUG_HAPPEN)   -- felder.lua laden ist ein eigener Schritt
-      elseif not pcall(felderFuerSchritte) then w.listeRoh = nil end
+      else
+        laedt = true
+        if not pcall(felderFuerSchritte) then w.listeRoh = nil end
+      end
     elseif w.schreibS then
       schwer = true
       schreibeDatei(w, now)
@@ -1585,6 +1633,7 @@ function K.wecke(w)
       -- 0.13.0: Sensoren anlegen in Schritten (anlegen.lua laden ist ein eigener Schritt)
       schwer = true
       if ANLEGEN == nil then
+        laedt = true
         local okL, f = pcall(lade, "anlegen.lua")
         ANLEGEN = okL and f or false
         if not ANLEGEN then w.anlegen = nil hinweis(w, w.T.anFehler, now) end
@@ -1612,6 +1661,7 @@ function K.wecke(w)
     elseif w.suche and frei then
       schwer = true
       if SUCHE == nil then
+        laedt = true
         local okL, f = pcall(lade, "suche.lua")
         SUCHE = okL and f or false
       end
@@ -1643,7 +1693,7 @@ function K.wecke(w)
       -- Suche nie (Quelle wechselt im Betrieb nie).
       schwer = true
       if w.qVfr ~= nil then w.tVfrHalt = now end
-      if VFR == nil then VFR = lade("vfr.lua") else
+      if VFR == nil then laedt = true VFR = lade("vfr.lua") else
         VFR(w, now)
       end
     elseif K.autoFaellig(w, now) then
@@ -1662,13 +1712,9 @@ function K.wecke(w)
     w.tB = now
     if Z == nil then Z = lade("zeichnen.lua")
     elseif KOPF == nil then
+      laedt = true
       KOPF = lade("kopf.lua")                      -- eigener Aufruf (Befehlsgrenze); Jet-eigene Pillen anmelden
-      KOPF.status = function(w, T, C, L)           -- Code 4: Turbine AUS grau, START Akzent, LÄUFT grün, ABSCHALTUNG rot
-        local p = w.pille or 1
-        local t = (p == 1 and T.pAus) or (p == 2 and T.pStart) or (p == 3 and T.pLaeuft) or T.pAbsch
-        local q = (w.v.tele or p == 4) and p or 1  -- ohne Telemetrie grau wie AUS (Text bleibt); ABSCHALTUNG bleibt rot
-        return t, C.statusF[q], q == 2 or q == 3, C.statusS[q]
-      end
+      KOPF.status = Z.turbine                      -- Code 4: Turbinen-Pille nach Entscheid 9 A (zeichnen.lua)
       for i = 1, 2 do                              -- Codes 10, 11: Schalter 1 und 2 der Statusleiste
         KOPF.eigen[9 + i] = function(w, T, C, L)
           local n, a = w.cfg["sw" .. i .. "Name"], w.v["sw" .. i]
@@ -1678,25 +1724,45 @@ function K.wecke(w)
       end
     end
     if w.C == nil then w.tDesign = nil designPruefen(w, now) end   -- Farbtabelle vor dem ersten paint
-    if w.dialog == "telemetrie" then
-      if TCHECK == nil then TCHECK = lade("diagnose.lua")
-      else TCHECK.vorbereiten(w, K, now) end        -- Zeilen hier bauen, paint zeichnet nur (Befehlsgrenze)
-    elseif TCHECK then
-      TCHECK = nil
-      collectgarbage()
-    end
     if SEITE[w.seite] == nil then
       for i = 1, SEITEN do SEITE[i] = nil end
       collectgarbage()
       SEITE[w.seite] = lade("seite" .. w.seite .. ".lua")
+      laedt = true
     end
-    -- 0.10.0: Studio-Ansicht im wakeup vorbereiten (4 Plätze je Aufruf), nie zusammen mit Studio-Schritt, Häppchen,
-    -- Schreiben oder Suche (Befehlsgrenze); paint zeichnet sie erst, wenn sie bereit ist
+    -- 0.13.0 (Linie): je Aufruf höchstens ein teurer Bild-Schritt (Telemetrie-Check, Studio-Ansicht vorbereiten,
+    -- Seite bzw. Studio-Werte rechnen) und nie zusammen mit einem teuren Schritt oder einer geladenen Datei
+    -- (Befehlsgrenze). Was nicht drankommt, holt der nächste Aufruf nach (Ethos ruft wakeup viel öfter auf, als
+    -- gelesen wird; der nächste Aufruf liest nicht). Der paint zeichnet nur.
+    local voll = schwer or laedt or STATUS_NEU
+    local nachholen = false
+    if w.dialog == "telemetrie" then
+      if TCHECK == nil then voll, TCHECK = true, lade("diagnose.lua")
+      elseif voll then nachholen = true
+      else TCHECK.vorbereiten(w, K, now) voll = true end   -- die Seite dahinter ist verdeckt und wartet
+    elseif TCHECK then
+      TCHECK = nil
+      collectgarbage()
+    end
+    -- 0.10.0: Studio-Ansicht im wakeup vorbereiten (3 Plätze je Aufruf); paint zeichnet sie erst, wenn sie bereit ist
     local A = not schwer and Z and ansichtWartet(w)
     if A then
       if ANSICHT == nil then ANSICHT = lade("ansicht.lua")
+      elseif voll then nachholen = true
       else ANSICHT.vorbereiten(w, w.L, Z, A, STUDIO, 3) end
+    elseif Z and w.L and w.dialog ~= "telemetrie" then
+      -- Linie (0.13.0): Inhalt der Seite bzw. Werte der fertigen Studio-Ansicht
+      local AB = w.seite == 1 and w.studio and STUDIO and w.studio.ansichten[w.L.W .. "x" .. w.L.H]
+      local SA = SEITE[w.seite]
+      if voll then
+        if (AB and AB.bereit and ANSICHT) or (not AB and SA and SA.vorbereiten) then nachholen = true end
+      elseif AB then
+        if AB.bereit and ANSICHT then ANSICHT.werte(w, w.L, Z, AB, STUDIO, 8) end
+      elseif SA and SA.vorbereiten then
+        SA.vorbereiten(w, Z, w.L)
+      end
     end
+    if nachholen then w.tB = now - DT_BILD end
     w.blink = floor(now * 2) % 2 == 0
     lcd.invalidate()
   end
@@ -1746,10 +1812,8 @@ function K.zeichne(w)
   if L.kompakt then
     Z.leiste(w, L)                                 -- Kompaktansicht: schmale Leiste wie Glider kompakt.lua
   else
-    local s0 = w.seite                             -- kopf.lua zeigt w.seite: Jet zählt die Flugliste ohne Seite 2 als 2
-    w.seite = w.kopfSeite or s0
     KOPF.zeichne(w, L, Z)
-    w.seite = s0
+    if not w.dialog then Z.ziel(w, "weiter", W - 64 * L.s, 0, 64 * L.s, max(L.sb, L.tipp)) end   -- Seitenzähler antippbar, nie niedriger als 32 px (Linie)
     KOPF.meldung(w, L, Z)
     Z.meldungRest(w, L)
   end
@@ -1771,9 +1835,9 @@ local function treffer(w, x, y)
 end
 
 local function blaettern(w, r)
-  local s = w.seite + r
-  if s == 2 and not seiteDa(w, 2) then s = s + r end
-  return clamp(s, 1, SEITEN)
+  local s = clamp(w.seite + r, 1, SEITEN)
+  while s > 1 and not seiteDa(w, s) do s = s - 1 end   -- Seite 4 (Turbinen) fehlt bei einer Turbine
+  return s
 end
 
 -- Aktion nach Antippen oder aus dem Menü. Alles, was Daten löscht, geht nur über eine Rückfrage mit «JA, …».
@@ -1793,6 +1857,10 @@ local function aktion(w, id, arg, now)
     w.seite = 3
   elseif id == "seite1" then
     w.seite = 1
+  elseif id == "weiter" then                      -- Linie, Entscheid 5 A: Seitenzähler antippen = nächste Seite
+    local s = w.seite % SEITEN + 1
+    if not seiteDa(w, s) then s = 1 end
+    w.seite = s
   elseif id == "wahl" then
     w.wahl = arg
   elseif id == "loeschen" and w.wahl then
@@ -1851,9 +1919,11 @@ function K.eintraege(w)
   return e
 end
 
--- Wisch nach links/rechts blättert, auf der Flugliste rollt auf/ab die Liste. Drehrad: blättert vorwärts, auf der
--- Flugliste wählt es den Lauf (vor den ersten Lauf = zurück zu Seite 1). Drehungen behält das Widget immer
--- (gemessen 26.1.2: gibt es eine zurück, kommen keine mehr an).
+-- Wisch nach links/rechts blättert, auf Seite 3 (Läufe) rollt auf/ab die Liste. Drehrad: Seite 1 -> 2 -> 3, auf
+-- Seite 3 wählt es den Lauf (vor den ersten Lauf = zurück zu Seite 2, nach dem letzten weiter auf Seite 4, wenn es
+-- sie gibt; auf Seite 4 links = zurück zu Seite 3). Seitenzähler antippen: nächste Seite (Linie, Entscheid 5 A, nur
+-- im Vollbild; das Kompaktfenster hat keinen Zähler). Drehungen behält das Widget immer (gemessen 26.1.2: gibt es
+-- eine zurück, kommen keine mehr an).
 function K.ereignis(w, kat, wert, x, y)
   if kat == EVT_KEY and (wert == KEY_ROTARY_RIGHT or wert == KEY_ROTARY_LEFT) then
     if w.dialog then
@@ -1866,6 +1936,7 @@ function K.ereignis(w, kat, wert, x, y)
     end
     local rechts = wert == KEY_ROTARY_RIGHT
     if w.seite ~= 3 then
+      if w.seite == 4 and rechts then w.tB = 0 return true end
       w.seite = blaettern(w, rechts and 1 or -1)
     else
       local e = K.eintraege(w)
@@ -1873,7 +1944,9 @@ function K.ereignis(w, kat, wert, x, y)
       for k, r in ipairs(e) do if r[1] == w.wahl then i = k end end
       i = i + (rechts and 1 or -1)
       if i < 1 then
-        w.wahl, w.seite = nil, 1
+        w.wahl, w.seite = nil, 2
+      elseif i > #e and seiteDa(w, 4) then
+        w.seite = 4
       else
         i = min(i, #e)
         w.wahl = e[i] and e[i][1] or nil

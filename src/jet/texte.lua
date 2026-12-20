@@ -16,14 +16,16 @@ local TEXT = {
   t16 = { "KRAFTSTOFF ML", "FUEL ML" }, t17 = { "RX-AKKU", "RX BATT" }, t18 = { "EMPFANG 2", "SIGNAL 2" }, t19 = { "RX-AKKU 2", "RX BATT 2" },
   umin = { "U/min", "rpm" }, volt = { "VOLT", "VOLT" },
   soll = { "SOLL", "SET" }, hoechst = { "MAX", "MAX" }, tiefst = { "MIN", "MIN" },
-  verbr = { "%s ml verbr.", "%s ml used" }, seit = { "seit %s", "since %s" }, code = { "Code %s", "Code %s" },
+  verbr = { "%s ml verbr.", "%s ml used" }, rest = { "Rest %s ml", "Left %s ml" }, seit = { "seit %s", "since %s" }, code = { "Code %s", "Code %s" },
   turbineAus = { "Turbine aus %s", "Turbine off %s" }, absch = { "Abschaltung %s", "Shutdown %s" },
   laeufe = { "%s Läufe", "%s runs" }, lauf1 = { "1 Lauf", "1 run" },
   tankEinst = { "Tankgrösse einstellen", "Set tank size" },
   ausMl = { "aus ml", "from ml" },
   hersteller = { "JetCat", "Xicoy", "SportECU", "VSpeak", "von Hand" },
   herstellerEn = { "JetCat", "Xicoy", "SportECU", "VSpeak", "manual" },
-  -- Seite 2 (Turbinen)
+  -- Seite 2 Elektrik (Linie)
+  e24 = { "2,4 GHz", "2.4 GHz" }, e900 = { "900 MHz", "900 MHz" },
+  -- Seite 4 (Turbinen)
   turbine = { "TURBINE %s", "TURBINE %s" },
   -- Statusliste (Feld STATUS antippen)
   statusListe = { "LETZTE STATUSWECHSEL", "LAST STATUS CHANGES" }, keineWechsel = { "Noch keine Wechsel", "No changes yet" },
@@ -44,15 +46,18 @@ local TEXT = {
   tcVonRahmen = { "ECU-Rahmen", "ECU frame" }, tcVonSensor = { "Sensor %s", "Sensor %s" }, tcOhne = { "keine Quelle", "no source" },
   tcG0 = { "verwendet", "used" }, tcG1 = { "ungenutzt", "unused" }, tcG2 = { "unglaubhaft", "implausible" },
   tcG3 = { "andere ID", "other ID" }, tcAlter = { "%s s", "%s s" },
-  -- Seite 3 (Flugliste)
-  lauf = { "LAUF %s", "RUN %s" }, laufListe = { "LÄUFE", "RUNS" }, fertig = { "%s fertig", "%s done" },
+  -- Seite 3 (Läufe)
+  lauf = { "LAUF %s", "RUN %s" }, laufLaeuft = { "LAUF %s · LÄUFT", "RUN %s · RUNNING" }, laufListe = { "LÄUFE", "RUNS" }, fertig = { "%s fertig", "%s done" },
   laeuft = { "läuft", "running" },
-  nr = { "Nr", "No" }, dauer = { "Zeit", "Time" }, ende = { "Ende", "End" },
-  dLaufzeit = { "Laufzeit", "Run time" }, dVerbraucht = { "Verbraucht", "Fuel used" }, dEgt = { "EGT Max", "EGT Max" },
-  dRpm = { "Drehzahl Max", "RPM Max" }, dKraftstoff = { "Kraftstoff am Ende", "Fuel at end" }, dHoehe = { "Höhe Max", "Altitude Max" },
-  dSpeed = { "Speed Max", "Speed Max" }, dEcu = { "ECU-Akku Min", "ECU batt Min" }, dEnde = { "Ende", "End" },
+  nr = { "Nr", "No" }, dauer = { "Dauer", "Duration" }, ende = { "Ende", "End" }, kVerbrauch = { "ml", "ml" },
+  -- Werte des Laufs (Linie: «Dauer», «Verbrauch», «Max. …», «Min. …», «… am Ende»)
+  dLaufzeit = { "Dauer", "Duration" }, dVerbraucht = { "Verbrauch", "Used" }, dEgt = { "Max. EGT", "Max. EGT" },
+  dRpm = { "Max. Drehzahl", "Max. RPM" }, dKraftstoff = { "Kraftstoff am Ende", "Fuel at end" }, dHoehe = { "Max. Höhe", "Max. altitude" },
+  dSpeed = { "Max. Speed", "Max. speed" }, dEcu = { "Min. ECU-Akku", "Min. ECU batt" }, dEnde = { "Ende", "End" },
   dTurbinen = { "Turbinen", "Turbines" },
-  eSf = { "SF aus", "SF off" }, eNormal = { "normal", "normal" }, eAbsch = { "Abschaltung", "Shutdown" },
+  -- Kurztexte derselben 10 Werte für sehr kleine Fenster (Seite 3, einzeilig), Reihenfolge wie dort
+  dKurz = { "Dauer|Verbr.|Turb.|Ende|EGT|Drehz.|Höhe|Speed|ECU|Kraftst.", "Time|Used|Turb.|End|EGT|RPM|Alt|Speed|ECU|Fuel" },
+  eSf = { "SF aus", "SF off" }, eNormal = { "normal", "normal" }, eAbsch = { "Abschaltung", "Shutdown" }, eAbschK = { "Abschalt.", "Shutdown" },
   keineLaeufe = { "Noch keine Läufe", "No runs yet" }, laedt = { "Läufe werden geladen …", "Loading runs …" }, antippen = { "Lauf in der Liste antippen", "Tap a run in the list" },
   zurueck = { "< ZURÜCK", "< BACK" }, laufLoeschen = { "LAUF %s LÖSCHEN", "DELETE RUN %s" },
   laufLoeschen0 = { "LAUF LÖSCHEN", "DELETE RUN" }, listeLoeschen = { "LISTE LÖSCHEN", "CLEAR LIST" },
@@ -70,8 +75,8 @@ local TEXT = {
   abbrechen = { "ABBRECHEN", "CANCEL" },
   herstellerWaehlen = { "Hersteller wählen", "Select manufacturer" },
   -- Menü (Kopf)
-  mSuchen = { "Sensoren suchen (nur leere)", "Find sensors (empty only)" },
-  mKnopf = { "Suchen", "Search" },
+  mSuchen = { "Sensoren automatisch suchen", "Find sensors automatically" },
+  mKnopf = { "Suchen (nur leere)", "Search (empty only)" },
   mErkannt = { "Erkannt", "Detected" }, mNichts = { "noch nichts", "nothing yet" },
   mNeu = { "Turbinenwerte neu zuordnen", "Reassign turbine values" }, mNeuK = { "Neu", "Reassign" },
   qNeu = { "Turbinenwerte neu zuordnen?", "Reassign turbine values?" },

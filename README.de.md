@@ -23,8 +23,12 @@ Deutsch und Englisch.
   (ProJET Hornet III u. a.) und der VSpeak-Converter für Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky
   und JetCat. Der Hersteller wird an den Sensoren erkannt oder im Menü gewählt. Alle anderen: Sensoren von Hand.
 - **Vier Tachos:** Drehzahl, EGT, Kraftstoff % und ECU-Akku. **STATUS** als Text in der Farbe des Zustands
-  (läuft grün, Start in der Akzentfarbe, aus grau, Fehler rot). **Sechs Felder** frei belegbar (Fluss, Pumpe, Schub, Höhe, Speed,
+  (läuft grün, Start weiss, aus grau, Fehler rot). Turbinen-Pille: AUS grüner Rand, START oranger Rand,
+  LÄUFT gefüllt in der Akzentfarbe, ABSCHALTUNG roter Rand. **Sechs Felder** frei belegbar (Fluss, Pumpe, Schub, Höhe, Speed,
   Empfang, Gas % …).
+- **Vier Seiten (neu in 0.13.0):** 1 Anzeige, 2 Elektrik (ECU-Akku, Empfängerakkus mit Zellen, Empfang je Empfänger
+  mit 2,4 GHz und 900 MHz), 3 Läufe, 4 Turbinen (nur bei 2–4 Turbinen). Blättern per Wischen, Seitenzähler antippen
+  oder Drehrad. Gleiche Linie wie alle unsere Luas (Raster, Kacheln, Ringe, Farben).
 - **Vollbild oder kompakt:** Im Layout mit Ethos-Kopf- und Fussleiste zeigt Jet von selbst eine Kompaktansicht mit
   vier Tachos und acht Feldern.
 - **Kraftstoff:** % von der ECU oder aus ml und Tankgrösse (Rest oder verbraucht). Ansagen bei 75, 50, 30, 10 und 5 %,
@@ -48,7 +52,7 @@ Stabile Version. Lizenz: GPL-3.0, siehe unten.
 
 ## Schnellstart in 5 Schritten
 
-1. `Jet-0.12.1.zip` aus dem neusten **Release** herunterladen (rechts auf der Repo-Seite unter «Releases»).
+1. `Jet-0.13.0.zip` aus dem neusten **Release** herunterladen (rechts auf der Repo-Seite unter «Releases»).
 2. Sender per USB anschliessen, am Sender **Ethos Suite** wählen, am Computer die **FrSky Suite** öffnen.
 3. Suite › **Lua-Bibliothek** › **Von lokaler ZIP installieren** › die ZIP wählen. Danach den Sender neu starten.
 4. Modell › Bildschirme › **+** › Layout **Vollbild** (oder mit Leisten) › ins Feld tippen › Widget **Jet**.
@@ -89,7 +93,7 @@ dieses Feld (Strich); «Suchen» drücken, dann füllt die Suche es wieder. Ein 
 - Wie Ethos die Drehzahl 0x0500 anzeigt (JetCat sendet «× 100», SportECU «× 10»). Stimmt die Zahl nicht, im Menü
   **Hersteller › Drehzahl mal** anpassen.
 - Die deutschen Statustexte sind eigene Übersetzungen der Hersteller-Kürzel.
-- Lua-Speicher rund 144 KB, mit Studio-Datei rund 100–115 KB mehr. Nach dem Wechsel auf ein Modell ohne Jet bleiben
+- Lua-Speicher rund 170 KB, mit Studio-Datei rund 100–115 KB mehr. Nach dem Wechsel auf ein Modell ohne Jet bleiben
   rund 5 KB (auch mit Studio-Datei und Symbolen). Mit vielen anderen
   Lua-Widgets auf dem Sender kann er knapp werden.
 

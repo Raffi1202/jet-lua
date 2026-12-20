@@ -32,7 +32,7 @@ Das Menü des Widgets erreichst du später jederzeit über Modell › Bildschirm
 
 - Öffne die Gruppe **Sensoren** und kontrolliere jede Zeile. Was leer oder falsch ist, wählst du von Hand. Eine leere Zeile ist erlaubt, das Feld zeigt dann einen Strich.
 
-- Mit **Sensoren suchen (nur leere)** › **Suchen** füllt Jet später die leeren Zeilen und ersetzt ein von Jet selbst eingetragenes RSSI durch VFR; eine von Hand gewählte Quelle bleibt (nach dem Update aus 0.12.1 oder älter gilt ein RSSI im Feld Empfang als von Jet eingetragen).
+- Mit **Sensoren automatisch suchen** › **Suchen (nur leere)** füllt Jet später die leeren Zeilen und ersetzt ein von Jet selbst eingetragenes RSSI durch VFR; eine von Hand gewählte Quelle bleibt (nach dem Update aus 0.12.1 oder älter gilt ein RSSI im Feld Empfang als von Jet eingetragen).
 
 - In der Gruppe **Zuordnung prüfen** steht je Zeile der gewählte Sensor mit Physical ID und AppID (z. B. «EngState1  P1B / 5004»). Passten mehrere gleiche Sensoren, steht darunter «n Sensoren passen, gewählt: … - bitte prüfen».
 
@@ -65,6 +65,8 @@ Jet schaut auf die AppID der zugewiesenen Sensoren (eine Kennnummer, die du unte
 | Gas % (Sensor) | Gasstellung von der ECU, z. B. «THRT» (Xicoy). Ohne Sensor nimmt Jet den Gaskanal (Gruppe Schalter). |
 | Empfang (VFR), Empfängerakku | Empfang und Spannung des Empfängerakkus, z. B. «RxBatt». Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR RSSI in dB. Beim Einrichten und bei «Suchen» nimmt Jet VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand gewählte Quellen bleiben. |
 | Empfang 2 (VFR), Empfängerakku 2 | Dasselbe für einen zweiten Empfänger. Leer lassen, wenn es keinen gibt. |
+| Zellen ECU-Akku, Zellen Empfängerakku | Wahlweise ein Zellensensor (z. B. FLVSS) am ECU-Akku bzw. am Empfängerakku. Dann zeigt die Seite Elektrik je Zelle einen Balken, die Differenz Δ und die tiefste Zelle. Von Hand wählen, die Suche füllt diese Zeilen nicht. |
+| Empfang 900 MHz, Empfang 2 900 MHz | Wahlweise der Empfang auf dem 900-MHz-Band des ersten bzw. zweiten Empfängers (z. B. RSSI 900). Erscheint nur auf der Seite Elektrik. Von Hand wählen. |
 
 Turbine 2 bis 4 (JetCat) brauchen keine Zeilen im Menü: Jet liest ihre Werte selbst aus der Telemetrie. Ein selbst gelesener Wert gilt 5 Sekunden; kommt keiner mehr, gilt wieder der Sensor aus dem Menü.
 
@@ -94,7 +96,7 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 |---|---|---|---|
 | oben | Studio-Datei | keine | Zeigt, ob eine Datei aus Lua-Studio gilt: keine, geladen, kaputt oder zu neu. Knopf **Zurück** (mit Rückfrage): mit Datei «Zurück auf Studio-Stand», ohne Datei «Zurück auf Standard». Siehe unten «Lua-Studio». |
 | oben | Erkannt | – | Zeigt den Hersteller, der gerade gilt, oder «noch nichts». |
-| Sensoren | 19 Zeilen | leer | Siehe Kapitel 4. Die erste Suche läuft von selbst. |
+| Sensoren | 23 Zeilen | leer | Siehe Kapitel 4. Die erste Suche läuft von selbst. Die Zellensensoren und 900 MHz (für die Seite Elektrik) wählst du von Hand. |
 | Hersteller | Hersteller | automatisch | automatisch, JetCat, Xicoy, SportECU, VSpeak-Converter, von Hand. Bestimmt Statustexte und Kraftstoff. |
 | Hersteller | ECU am VSpeak | nicht gewählt | Kingtech, Swiwin, PBS, evoJet, Hornet/Behotec, Jakadofsky, JetCat. Nur für den VSpeak-Converter. |
 | Hersteller | Kraftstoff ml ist | nach Hersteller | Rest im Tank oder verbraucht. Bei Swiwin am VSpeak selbst wählen. |
@@ -114,6 +116,11 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Grenzwerte (0 = aus) | Empfang 2 Warnung unter / Alarm unter | 45 / 40 (% bei VFR, dB bei RSSI) | 0 bis 120, für den zweiten Empfänger. |
 | Grenzwerte (0 = aus) | Höhe Warnung über / Alarm über | 110 / 120 m | 0 bis 5000 m. |
 | Grenzwerte (0 = aus) | Speed Warnung über / Alarm über | 0 / 0 km/h (aus) | 0 bis 1500 km/h, Schritt 10. |
+| Warnungen | Alarme ansagen | ein | Aus: bei Alarm nur Ton und Anzeige. |
+| Warnungen | Warnung auch ansagen | aus | Ein: auch die orange Warnung wird angesagt. |
+| Warnungen | Alarm wiederholen alle | 10 s | 3 bis 300 s. |
+| Warnungen | Ton bei Alarm | ein | Piepton vor der Alarm-Ansage; bei einer Abschaltung nur, wenn keine Sprachdatei da ist. Ist die Ansage eines Alarms aus (oder fehlt seine Sprachdatei), kommt trotzdem immer ein Ton, auch wenn diese Einstellung aus ist. Ganz still ist ein Alarm nur, wenn seine Grenze abgeschaltet ist. |
+| Warnungen | Vibration bei Alarm | aus | Der Sender vibriert bei Alarm, Abschaltung und den Kraftstoffstufen 10 und 5 %. |
 | Alarm auch bei Turbine aus | alle | ein | Schaltet alle Haken darunter auf einmal ein oder aus. Darüber der Hinweis «Ohne Haken: still, solange Turbine aus». |
 | Alarm auch bei Turbine aus | EGT, Kraftstoff, ECU-Akku, Empfängerakku, RSSI, Höhe, Speed, Empfängerakku 2, RSSI 2 | ein | Aus: Warnung und Alarm dieses Werts schweigen, solange «Turbine aus bei» auf aus steht. Fehlercodes und Abschaltgründe kommen immer. Siehe Kapitel 6. |
 | Schalter | Turbine aus bei | SF↑ | Schalterstellung, in der die Turbine aus ist. Abschalten in dieser Stellung gilt als gewollt, ohne Alarm, ausser die ECU meldet einen Fehlercode. |
@@ -122,23 +129,18 @@ Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget anti
 | Schalter | Schalter 1 Name / Schalter 2 Name | STABI / FAHRWERK | Höchstens 12 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich. |
 | Schalter | Gaskanal | leer | Kanal des Gases, für das Feld «Gas %», wenn kein Gas-Sensor zugewiesen ist. |
 | Schalter | Gas umkehren | aus | Für «Gas Reverse» (Vollgas = Knüppel hinten): Jet zeigt 100 % − Kanal. Nur für den Gaskanal; «Gas %» von der ECU bleibt, wie die ECU es meldet. Ab 0.7.1. |
-| Ansagen | Alarme ansagen | ein | Aus: bei Alarm nur Ton und Anzeige. |
-| Ansagen | Warnung auch ansagen | aus | Ein: auch die orange Warnung wird angesagt. |
-| Ansagen | Alarm wiederholen alle | 10 s | 3 bis 300 s. |
 | Ansagen | Kraftstoff in Stufen | ein | Ansagen bei 75, 50, 30, 10 und 5 %. |
 | Ansagen | «Turbine läuft/aus» | ein | Ansage beim Erreichen von «läuft» und beim gewollten Abschalten. |
 | Ansagen | Ansage: Kraftstoff | ein | Was auf dem Ansageschalter gesagt wird. |
 | Ansagen | Ansage: Laufzeit | ein | Was auf dem Ansageschalter gesagt wird. |
 | Ansagen | Ansage: Höhe | aus | Was auf dem Ansageschalter gesagt wird. |
-| Ansagen | Ton bei Alarm | ein | Piepton vor der Alarm-Ansage; bei einer Abschaltung nur, wenn keine Sprachdatei da ist. Ist die Ansage eines Alarms aus (oder fehlt seine Sprachdatei), kommt trotzdem immer ein Ton, auch wenn diese Einstellung aus ist. Ganz still ist ein Alarm nur, wenn seine Grenze abgeschaltet ist. |
-| Ansagen | Vibration bei Alarm | aus | Der Sender vibriert bei Alarm, Abschaltung und den Kraftstoffstufen 10 und 5 %. |
-| Felder | Tacho 1 bis 4, Feld 1 bis 6 | wie im Bild | Inhalt wählbar: leer, Drehzahl, EGT, Kraftstoff %, ECU-Akku, Status, Kraftstofffluss, Pumpe, Schub, Höhe, Speed, Empfang, Gas %, Welle, ECU-Strom, Laufzeit, Kraftstoff ml, Empfängerakku, Empfang 2, Empfängerakku 2. |
-| Felder | Tacho Drehzahl bis (0 = auto) | 0 | 0 bis 300 000, Schritt 1000. Endwert des Drehzahlbogens; 0 = höchste gemessene Drehzahl. |
+| Felder und Skalen | Tacho 1 bis 4, Feld 1 bis 6 | wie im Bild | Inhalt wählbar: leer, Drehzahl, EGT, Kraftstoff %, ECU-Akku, Status, Kraftstofffluss, Pumpe, Schub, Höhe, Speed, Empfang, Gas %, Welle, ECU-Strom, Laufzeit, Kraftstoff ml, Empfängerakku, Empfang 2, Empfängerakku 2. |
+| Felder und Skalen | Tacho Drehzahl bis (0 = auto) | 0 | 0 bis 300 000, Schritt 1000. Endwert des Drehzahlbogens; 0 = höchste gemessene Drehzahl. |
 | Anzeige | Sprache / Language | wie der Sender | Deutsch oder English für Anzeige, Menü und Ansagen. Das Menü wechselt beim nächsten Öffnen. |
 | Anzeige | Design | Wie Funke | Hell oder dunkel wie die Funke (System › Allgemein › Design), Wechsel nach höchstens etwa 1 s; oder fest «Hell» bzw. «Dunkel». Ab 0.8.0. |
 | Anzeige | Kopfleiste Pille 1–3, Feld 1–3 | Zustand · Turbinenstatus · aus; VFR · Empfangsbalken · Senderakku | Kopfleiste wählbar: Pillen aus, Zustand, Turbinenstatus, Schalter 1/2; Felder aus, VFR, RSSI, LQ, Empfängerakku, Senderakku, Empfangsbalken, Laufzeit, Uhrzeit, Modellname, Laufnummer. Seitenzähler immer ganz rechts. Ab 0.11.0. |
 
-«Turbine aus bei» und «Ansage bei» setzt Jet beim ersten Start auf SF↑ und SG↓, wenn es diese Schalter gibt. Oben im Menü stehen ausserdem: Sensoren suchen (nur leere), Version, Erkannt, Turbinenwerte neu zuordnen (ersetzt nach der Rückfrage «Turbinenwerte neu zuordnen?» alle Turbinenwerte, deren Sensor nicht auf der Turbinen-ID 0x1B liegt, zum Beispiel wenn ein anderes Gerät dieselbe Drehzahl-ID sendet), Lauf beenden, Lauf Nr. zum Löschen, Lauf löschen, Ganze Liste löschen.
+«Turbine aus bei» und «Ansage bei» setzt Jet beim ersten Start auf SF↑ und SG↓, wenn es diese Schalter gibt. Oben im Menü stehen ausserdem: Sensoren automatisch suchen mit dem Knopf «Suchen (nur leere)», Version, Erkannt, Turbinenwerte neu zuordnen (ersetzt nach der Rückfrage «Turbinenwerte neu zuordnen?» alle Turbinenwerte, deren Sensor nicht auf der Turbinen-ID 0x1B liegt, zum Beispiel wenn ein anderes Gerät dieselbe Drehzahl-ID sendet), Lauf beenden, Lauf Nr. zum Löschen, Lauf löschen, Ganze Liste löschen.
 
 ---
 [← Start](../Home.md) | [Zurück](Installation.md) | [Weiter →](Anzeige.md)

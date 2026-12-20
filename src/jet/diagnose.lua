@@ -90,9 +90,9 @@ function D.zeichne(w, L, Z)
   lcd.drawFilledRectangle(0, 0, W, H)
   local b, h = W - 16, H - 8
   local x, y = 8, 4
-  Z.rund(x, y, b, h, 12 * s, C.hblau)
-  Z.rund(x + 2, y + 2, b - 4, h - 4, 11 * s, C.bg)
-  Z.text(L, x + 16 * s, y + max(22 * s, 14), T.tcTitel, 18, C.gelb, LEFT, b * 0.6, true)
+  Z.rund(x, y, b, h, 14 * s, C.akzent)            -- Linie: Fenster wie die Rückfrage (Radius 14, Rand 2 in Akzent)
+  Z.rund(x + 2, y + 2, b - 4, h - 4, 14 * s - 2, C.bg)
+  Z.text(L, x + 16 * s, y + max(22 * s, 14), T.tcTitel, 18, C.weiss, LEFT, b * 0.6, true)
   local kh = max(36 * s, L.tipp)
   local ky = y + h - kh - max(8 * s, 4)
   local y0 = y + max(42 * s, 26)
@@ -121,8 +121,8 @@ function D.zeichne(w, L, Z)
   end
   Z.ziel(w, "aussen", 0, 0, W, H)
   local kb = min((b - 60 * s) / 2, max(220 * s, 140))
-  Z.knopf(w, L, "anlegen", W / 2 - kb - 10 * s, ky, kb, kh, T.anlegen, C.akzent, false, 15, C.weiss)
-  Z.knopf(w, L, "abbrechen", W / 2 + 10 * s, ky, kb, kh, T.schliessen, C.akzent, false, 15, C.weiss)
+  Z.knopf(w, L, "anlegen", W / 2 - kb - 10 * s, ky, kb, kh, T.anlegen, C.titel, false, 15, C.weiss)   -- Nebenknöpfe
+  Z.knopf(w, L, "abbrechen", W / 2 + 10 * s, ky, kb, kh, T.schliessen, C.titel, false, 15, C.weiss)
 end
 
 return D

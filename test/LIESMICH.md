@@ -10,21 +10,21 @@ bei einem Fehler Exit-Code 1 (bei fehlenden Dateien 2). Es werden keine Dateien 
 |---|---|---|---|
 | `suche-test.lua` | Sensorzuordnung mit nachgebildeten Ethos-Sensoren (Rangfolge, Physical IDs, Rückfall nach Namen) | `lua test/suche-test.lua src/jet` | nichts weiter |
 | `vfr-leiste-test.lua` | VFR-Quelle der Kopfleiste: gefundene Quelle bleibt im Betrieb, ein gelöschter Sensor («---») wird verworfen und neu gesucht | `lua test/vfr-leiste-test.lua` | Lua |
-| `empfang-test.lua` | Empfang: VFR vor RX VFR vor RSSI, Merker «die Suche hat RSSI eingetragen», Wechsel auf VFR nur bei «Suchen» (die Hintergrundsuche ersetzt nie eine belegte Quelle), Kopffeld VFR mit aktueller Quelle, automatische Suche bei leeren Pflichtfeldern, gelöschter Telemetriesensor (Quelle meldet «---») leert sein Feld, Telemetrieverlust nie, Schalter und Kanäle nie, Speicherformat 4 | `lua test/empfang-test.lua` | nichts weiter |
+| `empfang-test.lua` | Empfang: VFR vor RX VFR vor RSSI, Merker «die Suche hat RSSI eingetragen», Wechsel auf VFR nur bei «Suchen» (die Hintergrundsuche ersetzt nie eine belegte Quelle), Kopffeld VFR mit aktueller Quelle, automatische Suche bei leeren Pflichtfeldern, gelöschter Telemetriesensor (Quelle meldet «---») leert sein Feld, Telemetrieverlust nie, Schalter und Kanäle nie, Speicherformat 5 | `lua test/empfang-test.lua` | nichts weiter |
 | `geloescht-test.lua` | Echtes Widget mit nachgebildeten Quellen: gelöschter Sensor («---», Wert 0) gilt sofort als kein Wert (kein Alarm, keine Ansage, Höchstwert zurück, keine Falschansage nach Neuanlage), keine Wiederholungs-Ansage im Alarm-Nachlauf, VFR-Sensor ohne Einheit als «%», Werte ausserhalb 0 bis 100 als kein Wert, Kraftstoff-Sprung über eine Stufe sagt den echten Wert (95 → 62 % «62», 74 % bleibt «75»), Turbinen-Pille ohne Telemetrie grau | `lua test/geloescht-test.lua` | nichts weiter |
 | `luecken-test.lua` | Kraftstoff von der ECU mit Telemetrie-Lücken (300 s Lauf): Lücken erzeugen keine falschen Werte | `lua test/luecken-test.lua` | nichts weiter |
 | `studio-test.lua` | Lua-Studio-Datei laden und prüfen (Angriffs- und Grenzfalldateien aus `test/studio-dateien`, Beispiele in `test/studio`) | `lua test/studio-test.lua` | nichts weiter |
 | `titel-test.lua` | Regel «Einheit steht schon im Titel» | `lua test/titel-test.lua` | nichts weiter |
 | `format2-test.lua` | Pflichttests Lua-Studio-Format 2 (Tests 1–17) mit dem echten `kern.lua` | `lua test/format2-test.lua` (optional ein Ordner mit Testdateien als Argument oder Umgebungsvariable `JET_FORMAT2_TESTDATEIEN`) | Ordner `test/format2-testdateien` (liegt im Repo, mit `symbole/`) |
 | `last-test.lua` | Lasttest: jeder Aufruf des Widgets (paint, wakeup, event, read, write, configure) bleibt unter 10 000 Befehlen, alle Displaygrössen, hell/dunkel, schlimmster Fall. Dauert einige Minuten | `lua test/last-test.lua` (optional Ordner und Studio-Datei als Argumente) | Ordner `test/format2-testdateien` |
-| `update-test.lua` | Update von einer früheren Version: Einstellungen, Zähler und Läufe der alten Datei bleiben, Widget-Speicher (Reihenfolge der Quellen) wird gelesen, neu geschrieben und wieder gelesen | `lua test/update-test.lua [v0.12.1 \| v0.12.0 \| 216aa40]` (ohne Angabe: `v0.12.1`, die zuletzt veröffentlichte Version) | **vollen Git-Clone mit Tags** (der Test liest die alte `felder.lua` mit `git show <Tag>:src/jet/felder.lua`); `git` im Pfad. Ein flacher Clone oder ein ZIP des Repos genügt nicht |
+| `update-test.lua` | Update von einer früheren Version: Einstellungen, Zähler und Läufe der alten Datei bleiben, Widget-Speicher (Reihenfolge der Quellen) wird gelesen, neu geschrieben und wieder gelesen | `lua test/update-test.lua [v0.12.1 \| v0.12.0 \| 216aa40]` (ohne Angabe: `v0.12.1`; prüft zusätzlich das Speicherformat 4 des Stands vor 0.13.0 (Commit `82a7065`) und das neue Format 5) | **vollen Git-Clone mit Tags** (der Test liest die alte `felder.lua` mit `git show <Tag>:src/jet/felder.lua`); `git` im Pfad. Ein flacher Clone oder ein ZIP des Repos genügt nicht |
 
 Der Ordner `test/format2-testdateien` enthält die Studio-Dateien `p*.lua` und `symbole/` des Lua-Studio-Formats 2
 (Beschreibung dort in `LIESMICH.md`). `test/studio/symbole` enthält Test-Symbole (Lizenz siehe README).
 
 ## Simulator-Abläufe (`test/*.json`, `test/hell/*.json`)
 
-Das sind 77 Abläufe für den offiziellen Ethos-Simulator (Bilder für die Anleitung und Prüfungen im Simulator). Jeder Ablauf baut das Widget
+Das sind 84 Abläufe für den offiziellen Ethos-Simulator (Bilder für die Anleitung und Prüfungen im Simulator). Jeder Ablauf baut das Widget
 `jet` in ein leeres Modell ein (`"widget"`), setzt den Testhaken in `kern.lua` (`"ersetze"`), tippt, wartet und prüft den Zustand
 (`"zustand"`) und speichert Bilder (`"bild"`). Dazu braucht der Treiber die Schritte `widget`, `zustand`, `warte`, `schalter`,
 `drehe`, `zeige` und `max`. **Der mitgelieferte Treiber `test/simulator/sim.cjs` kennt diese Schritte nicht** (er kann nur
@@ -65,6 +65,6 @@ nur die Rahmen einspielen, keinen RSSI-Sensor anlegen; für Jet-Sensoren genügt
 
 All calls run from the repo folder. The Lua tests need only Lua 5.4 or 5.5: `lua test/<name>.lua` (see the table above for the arguments).
 `update-test.lua` needs a **full git clone with tags** (it reads the old `felder.lua` with `git show v0.12.1:src/jet/felder.lua`).
-`format2-test.lua` and `last-test.lua` use the test files in `test/format2-testdateien` and need nothing else. The 77 simulator runs
+`format2-test.lua` and `last-test.lua` use the test files in `test/format2-testdateien` and need nothing else. The 84 simulator runs
 (`test/*.json`, `test/hell/*.json`) use driver steps (`widget`, `zustand`, ...) that the bundled `test/simulator/sim.cjs` does not know;
 they run only with the author's driver, which is not in the repo, and serve as templates for `sim.cjs` (needs Node.js 18+ and the Ethos simulator).
