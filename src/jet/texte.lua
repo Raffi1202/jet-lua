@@ -11,7 +11,7 @@ local TEXT = {
   -- Titel der Tachos und Felder (lang, kurz für 480 x 320 und kompakt)
   t1 = { "DREHZAHL", "RPM" }, t2 = { "EGT", "EGT" }, t3 = { "KRAFTSTOFF", "FUEL" }, t3k = { "KRAFTST.", "FUEL" },
   t4 = { "ECU-AKKU", "ECU BATT" }, t5 = { "STATUS", "STATUS" }, t6 = { "FLUSS", "FLOW" }, t7 = { "PUMPE", "PUMP" },
-  t8 = { "SCHUB", "THRUST" }, t9 = { "HÖHE", "ALTITUDE" }, t10 = { "SPEED", "SPEED" }, t11 = { "EMPFANG", "SIGNAL" },
+  t8 = { "SCHUB", "THRUST" }, t9 = { "HÖHE", "ALTITUDE" }, t9k = { "HÖHE", "ALT." }, t10 = { "SPEED", "SPEED" }, t11 = { "EMPFANG", "SIGNAL" },
   t12 = { "GAS", "THROTTLE" }, t13 = { "WELLE", "SHAFT" }, t14 = { "ECU-STROM", "ECU CURR." }, t15 = { "LAUFZEIT", "RUN TIME" },
   t16 = { "KRAFTSTOFF ML", "FUEL ML" }, t17 = { "RX-AKKU", "RX BATT" }, t18 = { "EMPFANG 2", "SIGNAL 2" }, t19 = { "RX-AKKU 2", "RX BATT 2" },
   umin = { "U/min", "rpm" }, volt = { "VOLT", "VOLT" },

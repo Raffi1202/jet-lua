@@ -152,6 +152,7 @@ local function feldK(w, Z, L, n, gross)
       local T = w.T
       local a, z = zusatz:match("^(%S+) (%S+)$")
       if a == T.hoechst then zusatz = "↑" .. z elseif a == T.tiefst then zusatz = "↓" .. z end
+      if k.titel == T.t9 then k.titel = T.t9k end     -- EN «ALTITUDE» liess bei grosser Höhe keinen Platz
     end
     links = ""
   elseif L.kompakt and L.W < 520 and n == 5 and zusatz then

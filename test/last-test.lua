@@ -320,9 +320,9 @@ local function fall(g, dunkel, seite, art)
   if mE > maxEvt then maxEvt = mE end
   if g[1] == 800 and dunkel and seite == SEITEN[1] then
     local nC = messe(R.configure, w)
-    maxConf = nC
+    if nC > maxConf then maxConf = nC end
     local nS = messe(R.write, w)
-    maxWrite = nS
+    if nS > maxWrite then maxWrite = nS end
   end
   if art == "an" and (w.anlegen or w.anlegenListe or not (w.hinweis or w.suche == nil)) then
     print_("FEHLER  Fall an: Anlegen nicht fertig") fehler = fehler + 1

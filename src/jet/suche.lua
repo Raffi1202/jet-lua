@@ -281,12 +281,11 @@ return function(w)
         if beste then
           if setze(J, c, feld, beste) then
             merke(w, feld, key == "vfr" or key == "rx_vfr")
-            if anz > 1 then                      -- Hinweistext schon hier fertig bauen (Befehlsgrenze im configure)
-              local T, p = w.T or {}, beste.phys
+            if anz > 1 then                      -- sprachfreien Teil des Hinweises schon hier bauen (Befehlsgrenze im
+              local p = beste.phys               -- configure); den Satz setzt das Menü in der aktuellen Sprache
               local ph = (type(p) == "number" and p == p and p >= 0 and p <= 255) and string.format("%02X", math.floor(p)) or "?"
               local id = hex(beste.id)
-              w.suchHinweis[feld] = { anz, beste.roh, p, id, t = T.mPasst and string.format(T.mPasst, tostring(anz),
-                tostring(beste.roh) .. " P" .. ph .. "/" .. id) }
+              w.suchHinweis[feld] = { anz, beste.roh, p, id, g = tostring(beste.roh) .. " P" .. ph .. "/" .. id }
             end
           end
           return true

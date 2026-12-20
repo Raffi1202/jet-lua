@@ -119,8 +119,8 @@ return function(w, F, fertig, suche, aktion, K)
     if type(lab) == "table" then lab = lab[sp] or lab[1] end
     form.addStaticText(form.addLine(lab, pz), nil, info(c[f[1]]))
     local hw = sh and sh[f[1]]
-    if hw and hw.t then                          -- Text schon in der Suche gebaut (suche.lua)
-      form.addStaticText(form.addLine("", pz), nil, hw.t)
+    if hw and hw.g and T.mPasst then             -- Gewählter schon in der Suche gebaut (suche.lua), Satz in der
+      form.addStaticText(form.addLine("", pz), nil, string.format(T.mPasst, tostring(hw[1]), hw.g))   -- aktuellen Sprache
     elseif hw and T.mPasst then
       local gew = tostring(hw[2]) .. " P" .. hx(hw[3], 2) .. "/" .. tostring(hw[4])
       form.addStaticText(form.addLine("", pz), nil, string.format(T.mPasst, tostring(hw[1]), gew))
