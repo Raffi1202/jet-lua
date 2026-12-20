@@ -292,7 +292,10 @@ do
     end
   end
   local namen = {}
-  for s in (js:match('"werte"%s*:%s*(%b[])') or ""):gmatch('\n      "s"%s*:%s*"([%w_]+)"') do namen[s] = true end
+  -- Einrückung der Einträge aus dem ersten «"s"» lesen (Lua-Studio schreibt 1 Leerzeichen je Ebene, früher 2)
+  local wl = js:match('"werte"%s*:%s*(%b[])') or ""
+  local ein = wl:match('\n( *)"s"%s*:') or "      "
+  for s in wl:gmatch('\n' .. ein .. '"s"%s*:%s*"([%w_]+)"') do namen[s] = true end
   for s in pairs(ST.WERTE) do if not namen[s] then fehlt[#fehlt + 1] = "Wert " .. s end end
   for s in pairs(namen) do if not ST.WERTE[s] then fehlt[#fehlt + 1] = "Wert " .. s .. " (nur JSON)" end end
   pruefe(#fehlt == 0, "h) Werkgrenzen und Werte wie studio/beschreibung.json " .. table.concat(fehlt, " "))

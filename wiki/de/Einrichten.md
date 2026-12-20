@@ -84,7 +84,7 @@ Kingtech am VSpeak: Pumpe als Leistung «PW»
 
 **Fluss.** Sendet die ECU keinen Kraftstofffluss (z. B. Kingtech am VSpeak, der nur «verbrauchte ml» sendet), rechnet Jet die ml/min aus der Änderung der Kraftstoff-ml, geglättet und nur bei laufender Turbine. Ändert sich der ml-Wert eine Weile nicht, zeigt das Feld «—». Steht die Turbine, zeigt das Feld einen Strich.
 
-**Zweiter Empfänger.** Unter Sensoren gibt es **Empfang 2 (VFR)** und **Empfängerakku 2** (von Hand wählen, die Suche füllt sie nicht), unter Felder die Inhalte **Empfang 2** und **Empfängerakku 2**. Die Grenzwerte (Empfang 2 ab Werk 45 / 40, in % bei VFR, in dB bei RSSI; RX-Akku 2 ab Werk aus) und «Alarm auch bei Turbine aus» funktionieren wie beim ersten Empfänger; angesagt wird «Empfang» bzw. «Empfängerakku».
+**Zweiter Empfänger.** Unter Sensoren gibt es **Empfang 2 (VFR)** und **Empfängerakku 2** (von Hand wählen, die Suche füllt sie nicht), unter Felder und Skalen die Inhalte **Empfang 2** und **Empfängerakku 2**. Die Grenzwerte (Empfang 2 ab Werk 45 / 40, in % bei VFR, in dB bei RSSI; RX-Akku 2 ab Werk aus) und «Alarm auch bei Turbine aus» funktionieren wie beim ersten Empfänger; angesagt wird «Empfang» bzw. «Empfängerakku».
 
 ![Fluss und Empfang 2](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2023b%20Fluss%20und%20Empfang%202.png)
 

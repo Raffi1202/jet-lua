@@ -142,12 +142,23 @@ local function feldK(w, Z, L, n, gross)
   local e = k.feldE or k.einheit
   local wert = k.wert
   if wert and e and e ~= "" then wert = wert .. " " .. e end
-  local zusatz = k.unten
-  -- Kleine Kompaktfenster (630 x 258, 472 x 210): Wert und MAX-Zeile passen nicht nebeneinander, die MAX-Zeile
-  -- fällt weg (ausser STATUS «seit …», der passt)
-  if L.kompakt and L.W < 700 and n ~= 5 then zusatz = nil end
+  local zusatz, links = k.unten, k.links
+  -- Kleine Kompaktfenster (630 x 258, 472 x 210): Zusatzzeile kurz (nur die ersten zwei Wörter, z. B. «MAX 0,92»,
+  -- «2460 ml») und nur oben rechts neben dem Titel. links = "" hält unten links besetzt, damit Z.feld sie nicht
+  -- neben den Wert setzt (dort überdeckt sie ihn); passt sie oben nicht, fällt sie weg. STATUS «seit …» passt.
+  if L.kompakt and L.W < 700 and n ~= 5 and zusatz and not links then
+    zusatz = zusatz:match("^(%S+ %S+)") or zusatz
+    if L.W < 520 then                                  -- 472 x 210: MAX/MIN als Pfeil (sonst passt es nicht)
+      local T = w.T
+      local a, z = zusatz:match("^(%S+) (%S+)$")
+      if a == T.hoechst then zusatz = "↑" .. z elseif a == T.tiefst then zusatz = "↓" .. z end
+    end
+    links = ""
+  elseif L.kompakt and L.W < 520 and n == 5 and zusatz then
+    zusatz = zusatz:match("(%S+)$") or zusatz          -- 472 x 210: STATUS nur «4:13» (EN «since» überdeckte den Wert)
+  end
   return { titel = k.titel, wert = wert, zusatz = zusatz, zusatzFarbe = k.untenFarbe, farbe = k.wertFarbe,
-    st = k.st, akzent = k.akzent, links = k.links, gross = gross, gr = gross and 34 or nil, n = n }
+    st = k.st, akzent = k.akzent, links = links, gross = gross, gr = gross and 34 or nil, n = n }
 end
 
 -- Aufruf im wakeup (kern.lua, Bild-Takt): alle Plätze der Seite in w.kz (t1 … t4, fG = STATUS, f1 … f6)
