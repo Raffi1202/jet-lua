@@ -151,7 +151,9 @@ local function feldK(w, Z, L, n, gross)
     if L.W < 520 then                                  -- 472 x 210: MAX/MIN als Pfeil (sonst passt es nicht)
       local T = w.T
       local a, z = zusatz:match("^(%S+) (%S+)$")
-      if a == T.hoechst then zusatz = "↑" .. z elseif a == T.tiefst then zusatz = "↓" .. z end
+      if a == T.hoechst or a == T.tiefst then        -- Zahl ohne Tausender-Apostroph (wie EN), sonst passt «↑121'000» nicht
+        zusatz = (a == T.hoechst and "↑" or "↓") .. z:gsub("'", "")
+      end
       if k.titel == T.t9 then k.titel = T.t9k end     -- EN «ALTITUDE» liess bei grosser Höhe keinen Platz
     end
     links = ""
