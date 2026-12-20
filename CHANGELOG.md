@@ -63,6 +63,10 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
 - Tests: simulator kit in `test/simulator/`, Lua-Studio test files in `test/format2-testdateien/`, `test/LIESMICH.md` describes every test; new `test/empfang-test.lua`; update test runs from v0.12.1.
 - Docs: installation from the source code, reception rule, current menu names («Signal (VFR)»), FAQ for dead sources after «Delete all sensors».
 - Widget menu «Studio layout»: the first entry is now just «automatic» (or «automatic (default)» when `Standard.<lua>.lua` applies), without «(model name)». In Lua-Studio a layout gets any name and is chosen here once per model.
+- Free Studio places with a bar view (bar wide / bar small) now have the frame like the preset bars: the grey track is the frame, the fill sits 2 px inside (before, the fill was as big as the track, so there was no frame).
+- Deutsch: Frei gesetzte Studio-Felder mit Balken (Balken breit / klein) haben jetzt den Rahmen wie die Preset-Balken: die graue Spur ist der Rahmen, die Füllung sitzt 2 px innen (vorher war die Füllung so gross wie die Spur, also ohne Rahmen).
+- Saving: if writing the model file fails when Ethos saves, the Lua tries again in wakeup (like DLG).
+- Deutsch: Speichern: schlägt das Schreiben der Modelldatei beim Speichern durch Ethos fehl, versucht das Lua es im wakeup nochmals (wie DLG).
 
 ## 0.12.1 (2026-12-05)
 

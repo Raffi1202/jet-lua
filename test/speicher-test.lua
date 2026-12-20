@@ -8,7 +8,32 @@
 -- Ausgangsstände: 82a7065 (= main, FORMAT 4) und 4f8d543 (linie vor FORMAT 6, FORMAT 5; änderbar wie in update-test.lua
 -- über JET_STAND_VOR6). Braucht einen Git-Clone.
 -- Aufruf aus dem Repo-Ordner: lua test/speicher-test.lua   (Exit 0 = kein Fehler, 1 = Fehler)
-local quelle = arg[0]:gsub("test/speicher%-test%.lua$", "") .. "src/jet"
+local quelle = arg[1] or (arg[0]:gsub("test/speicher%-test%.lua$", "") .. "src/jet")   -- Argument: nur für die Gegenprobe
+
+-- Eingebaute Gegenprobe: dieselben Fälle mit absichtlich entfernter Absicherung (Text in einer Kopie ersetzt) müssen
+-- fehlschlagen, sonst prüft der Test nichts. Läuft nur im äusseren Aufruf (GEGENPROBE nicht gesetzt).
+local function gegenprobe(quellordner, faelle, melde, oeffne)
+  local lua = arg[-1] or "lua"
+  for _, g in ipairs(faelle) do
+    local d = os.tmpname()
+    os.remove(d)
+    os.execute("mkdir -p '" .. d .. "' && cp '" .. quellordner .. "'/*.lua '" .. d .. "/'")
+    local f = oeffne(d .. "/" .. g[1], "r")
+    local t = f and f:read("a") or ""
+    if f then f:close() end
+    local a, e = t:find(g[2], 1, true)
+    local ok = false
+    if a then
+      f = oeffne(d .. "/" .. g[1], "w")
+      f:write(t:sub(1, a - 1) .. g[3] .. t:sub(e + 1))
+      f:close()
+      local r1, _, code = os.execute("GEGENPROBE=1 '" .. lua .. "' '" .. arg[0] .. "' '" .. d .. "' >/dev/null 2>&1")
+      ok = not (r1 == true or r1 == 0) and code ~= 0
+    end
+    os.execute("rm -rf '" .. d .. "'")
+    melde(ok, "Gegenprobe " .. g[4] .. (a and " schlägt an" or ": Textstelle nicht gefunden"))
+  end
+end
 local fehler = 0
 local print_ = print
 print = function() end
@@ -201,6 +226,13 @@ for _, stand in ipairs({ "82a7065", VOR6 }) do
   pruefe(#SP == 25 and SP[1] == 6, was .. ": danach write im FORMAT 6 (" .. #SP .. " Werte)")
 end
 
+if not os.getenv("GEGENPROBE") then
+  gegenprobe(quelle, {
+    { "felder.lua", "    if model and model.dirty then pcall(model.dirty) end", "", "ohne model.dirty" },
+    { "felder.lua", "  local alt = w.speicherAlt\n", "  local alt = nil\n", "ohne Update-Absicherung" },
+    { "kern.lua", "  if w.dateiOffen or w.schreibS then", "  if false then", "ohne Datei in K.schreibe" },
+  }, pruefe, io_open)
+end
 os.execute("rm -rf '" .. tmp .. "'")
 print_(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)

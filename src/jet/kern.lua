@@ -2087,6 +2087,8 @@ function K.schreibe(w)
     if ok and erfolg then
       w.dateiFehler = nil
       if w.fehler == "Datei schreiben" then w.fehler = nil end
+    else
+      w.dateiOffen = true                            -- im wakeup nochmals versuchen (wie DLG)
     end
   end
   F.schreibe(w)
