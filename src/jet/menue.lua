@@ -49,7 +49,7 @@ return function(w, F, fertig, suche, aktion, K)
   local okL, ST = pcall(K.studioModul)
   local dateien = okL and ST and ST.liste() or {}
   -- «automatisch», bei geltendem Standard mit «(Standard)»; Standard.jet.lua heisst «Standard (alle Modelle)»
-  local auto = w.studioWahlArt == "standard" and string.format(T.mLayoutAuto or "automatisch (%s)", "Standard") or (T.mLayoutAutoKurz or "automatisch")
+  local auto = w.studioWahlArt == "standard" and (T.mLayoutAutoStd or "automatisch (Standard)") or (T.mLayoutAutoKurz or "automatisch")
   local wahlen, akt = { { auto, 0 } }, 0
   for i, d in ipairs(dateien) do
     local std = d[1]:match("[^/]*$") == "Standard.jet.lua"
