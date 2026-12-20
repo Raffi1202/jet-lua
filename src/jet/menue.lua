@@ -113,10 +113,15 @@ return function(w, F, fertig, suche, aktion, K)
     if type(id) == "number" then t = t .. "  P" .. hx(ph, 2) .. " / " .. hx(id, 4) end
     return t
   end
+  local sh = w.suchHinweis
   for _, f in ipairs(F.gruppen[1][2]) do
-    form.addStaticText(form.addLine(tx(f[3]), pz), nil, info(c[f[1]]))
-    local hw = w.suchHinweis and w.suchHinweis[f[1]]
-    if hw and T.mPasst then
+    local lab = f[3]                             -- Übersetzung inline (Befehlsgrenze im configure)
+    if type(lab) == "table" then lab = lab[sp] or lab[1] end
+    form.addStaticText(form.addLine(lab, pz), nil, info(c[f[1]]))
+    local hw = sh and sh[f[1]]
+    if hw and hw.t then                          -- Text schon in der Suche gebaut (suche.lua)
+      form.addStaticText(form.addLine("", pz), nil, hw.t)
+    elseif hw and T.mPasst then
       local gew = tostring(hw[2]) .. " P" .. hx(hw[3], 2) .. "/" .. tostring(hw[4])
       form.addStaticText(form.addLine("", pz), nil, string.format(T.mPasst, tostring(hw[1]), gew))
     end
@@ -139,7 +144,9 @@ return function(w, F, fertig, suche, aktion, K)
     end
     for _, f in ipairs(g[2]) do
       local feld, art = f[1], f[2]
-      local line = form.addLine(tx(f[3]), panel)
+      local lab = f[3]
+      if type(lab) == "table" then lab = lab[sp] or lab[1] end
+      local line = form.addLine(lab, panel)
       local function get() return c[feld] end
       local function set(v)
         if art == "q" and not F.istQuelle(v) then v = nil end

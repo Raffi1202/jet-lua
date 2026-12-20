@@ -26,6 +26,57 @@ local function kuerzen(Z, L, t, gr, m)
   return t
 end
 
+-- Aufruf im wakeup (kern.lua, Bild-Takt): Reihenfolge der Läufe, gewählter Lauf, Werte links und Texte der sichtbaren
+-- Listenzeilen vorbereiten; der paint zeichnet nur (Befehlsgrenze paint, 480 x 320 lag bei 9978).
+function S.vorbereiten(w, Z, L)
+  local T, W = w.T, L.W
+  local e = w.e3 or {}
+  for i = #e, 1, -1 do e[i] = nil end
+  if w.akt and w.akt[1] then e[1] = w.akt end
+  -- kurz nach dem Lesen (rund 1 s) werden die Läufe noch in Häppchen zerlegt: dann noch keine Liste zeigen
+  if not w.listeRoh then for i = #w.liste, 1, -1 do e[#e + 1] = w.liste[i] end end
+  w.e3 = e
+  local sel = nil
+  for _, r in ipairs(e) do if r[1] == w.wahl then sel = r end end
+  if sel == nil then w.wahl = nil end
+  w.sel3 = sel
+  if sel then
+    local ft = sel == w.akt and T.laufLaeuft or T.lauf
+    local function f(x, dez, e2) return x and (Z.zahl(x, dez) .. e2) or nil end
+    -- Reihenfolge der Linie: Dauer, Verbrauch, eigene Werte, Höchstwerte, Tiefstwerte, Werte am Ende
+    local D = {
+      { T.dLaufzeit, Z.zeit(sel[2]) }, { T.dVerbraucht, sel[3] and Z.tsd(f(sel[3], 0, " ml")) },
+      { T.dTurbinen, f(sel[13], 0, "") }, { T.dEnde, sel == w.akt and T.laeuft or endeText(w, sel) },
+      { T.dEgt, f(sel[4], 0, " °C") }, { T.dRpm, sel[5] and Z.tsd(f(sel[5], 0, "")) },
+      { T.dHoehe, f(sel[7], 0, " m") }, { T.dSpeed, f(sel[8], 0, " km/h") }, { T.dEcu, f(sel[9], 1, " V") },
+      { T.dKraftstoff, f(sel[6], 0, " %") },
+    }
+    for i = 1, #D do D[i][3] = i end                  -- Nummer für Kurztext und Farbe
+    for i = #D, 2, -1 do if D[i][2] == nil then table.remove(D, i) end end   -- ohne Sensor: Wert entfällt, Rest rückt nach
+    w.d3 = { sel = sel, titel = string.format(ft, string.format("%.0f", sel[1])), D = D,
+      loeschen = string.format(T.laufLoeschen, string.format("%.0f", sel[1])) }
+  else
+    w.d3 = nil
+  end
+  -- Texte der sichtbaren Listenzeilen (w.sicht und w.oben aus dem letzten paint)
+  local sicht = w.sicht or 6
+  w.oben = max(0, min(w.oben or 0, max(0, #e - sicht)))
+  local z = w.z3 or {}
+  for k = 1, 6 do
+    local r = e[k + w.oben]
+    if r == nil or k > sicht then z[k] = nil
+    else
+      local laeuft = r == w.akt
+      local nr = string.format("%.0f", r[1])
+      if laeuft then nr = nr .. " " .. (W < 600 and T.laeuftK or T.laeuft) end   -- 480 breit: «running» zu lang
+      local en = laeuft and "-" or endeText(w, r, true)
+      if W < 700 and en == T.eAbsch then en = T.eAbschK end   -- «Abschaltung» passt in kleinen Fenstern nicht
+      z[k] = { r, nr, Z.zeit(r[2]), r[3] and Z.tsd(string.format("%.0f", r[3])), en, not laeuft and r[10] == 2 }
+    end
+  end
+  w.z3 = z
+end
+
 function S.zeichne(w, L, Z)
   local C, W, H, g, s, T = Z.C, L.W, L.H, L.gp, L.s, w.T
   local komp = L.kompakt
@@ -38,31 +89,17 @@ function S.zeichne(w, L, Z)
   Z.kachel(L, g, y0, bl, h)
   Z.kachel(L, xl, y0, br, h)
 
-  local e = {}
-  if w.akt and w.akt[1] then e[1] = w.akt end
-  -- kurz nach dem Lesen (rund 1 s) werden die Läufe noch in Häppchen zerlegt: dann noch keine Liste zeigen
-  if not w.listeRoh then for i = #w.liste, 1, -1 do e[#e + 1] = w.liste[i] end end
-  local sel = nil
-  for _, r in ipairs(e) do if r[1] == w.wahl then sel = r end end
-  if sel == nil then w.wahl = nil end
+  local e = w.e3 or {}                                 -- vorbereitet im wakeup (S.vorbereiten)
+  local d3 = w.d3
+  local sel = d3 and d3.sel
+  if sel and sel[1] ~= w.wahl then sel, d3 = nil, nil end   -- Wahl seit dem letzten wakeup geändert: ein Bild ohne
 
   local tg = komp and 14 or 17                         -- Feldtitel
   local ty = y0 + (komp and 17 or 18) * s
   -- links: Werte des gewählten Laufs (Beschriftung 12 grau, Wert 22; Kompakt 10 und 17)
   if sel then
-    local ft = sel == w.akt and T.laufLaeuft or T.lauf
-    Z.text(L, g + 12 * s, ty, string.format(ft, string.format("%.0f", sel[1])), tg, C.weiss, LEFT, bl - 24 * s, true)
-    local function f(x, dez, e2) return x and (Z.zahl(x, dez) .. e2) or nil end
-    -- Reihenfolge der Linie: Dauer, Verbrauch, eigene Werte, Höchstwerte, Tiefstwerte, Werte am Ende
-    local D = {
-      { T.dLaufzeit, Z.zeit(sel[2]) }, { T.dVerbraucht, sel[3] and Z.tsd(f(sel[3], 0, " ml")) },
-      { T.dTurbinen, f(sel[13], 0, "") }, { T.dEnde, sel == w.akt and T.laeuft or endeText(w, sel) },
-      { T.dEgt, f(sel[4], 0, " °C") }, { T.dRpm, sel[5] and Z.tsd(f(sel[5], 0, "")) },
-      { T.dHoehe, f(sel[7], 0, " m") }, { T.dSpeed, f(sel[8], 0, " km/h") }, { T.dEcu, f(sel[9], 1, " V") },
-      { T.dKraftstoff, f(sel[6], 0, " %") },
-    }
-    for i = 1, #D do D[i][3] = i end                  -- Nummer für Kurztext und Farbe
-    for i = #D, 2, -1 do if D[i][2] == nil then table.remove(D, i) end end   -- ohne Sensor: Wert entfällt, Rest rückt nach
+    Z.text(L, g + 12 * s, ty, d3.titel, tg, C.weiss, LEFT, bl - 24 * s, true)
+    local D = d3.D
     local oben = (komp and 32 or 36) * s
     local zh = (h - oben - 6 * s) / 5
     local bg, wg = komp and 10 or 12, komp and 17 or 22
@@ -123,6 +160,7 @@ function S.zeichne(w, L, Z)
   end
   w.oben = max(0, min(w.oben or 0, max(0, #e - sicht)))
   local zg = komp and 14 or 17
+  local z3 = w.z3 or {}
   for k = 1, sicht do
     local r = e[k + w.oben]
     if r == nil then break end
@@ -136,14 +174,13 @@ function S.zeichne(w, L, Z)
     elseif gewaehlt then
       Z.rund(rx, yy + 1, rb, rh - 2, 6 * s, C.wahl)
     end
-    local nr = string.format("%.0f", r[1])
-    if laeuft then nr = nr .. " " .. (W < 600 and T.laeuftK or T.laeuft) end   -- 480 breit: «running» zu lang
-    local t = { nr, Z.zeit(r[2]), r[3] and Z.tsd(string.format("%.0f", r[3])), laeuft and "-" or endeText(w, r, true) }
-    local fe = (not laeuft and r[10] == 2) and C.sRot or C.weiss   -- Abschaltung in der Spalte Ende rot
-    if W < 700 and t[4] == T.eAbsch then t[4] = T.eAbschK end   -- «Abschaltung» passt in kleinen Fenstern nicht
-    for i = 1, 4 do
-      Z.wert(L, sp[i], yy + rh / 2, t[i], i == 4 and (komp and 12 or 14) or zg, i == 4 and fe or C.weiss,
-        i == 1 and LEFT or RIGHT, (i == 1 and br * 0.3) or (i == 4 and (sp[4] - sp[3] - 4 * s)) or nil, gewaehlt)
+    local t = z3[k]                                    -- Texte aus dem wakeup (S.vorbereiten)
+    if t and t[1] == r then
+      local fe = t[6] and C.sRot or C.weiss            -- Abschaltung in der Spalte Ende rot
+      for i = 1, 4 do
+        Z.wert(L, sp[i], yy + rh / 2, t[i + 1], i == 4 and (komp and 12 or 14) or zg, i == 4 and fe or C.weiss,
+          i == 1 and LEFT or RIGHT, (i == 1 and br * 0.3) or (i == 4 and (sp[4] - sp[3] - 4 * s)) or nil, gewaehlt)
+      end
     end
     Z.ziel(w, "wahl", xl, yy, br, rh, r[1])
   end
@@ -154,7 +191,7 @@ function S.zeichne(w, L, Z)
   Z.knopf(w, L, "seite1", g, ky, kb, kh, T.zurueck, C.titel, false, kg, C.weiss)
   local da = sel ~= nil
   Z.knopf(w, L, da and "loeschen" or nil, 2 * g + kb, ky, kb, kh,
-    da and string.format(T.laufLoeschen, string.format("%.0f", sel[1])) or T.laufLoeschen0,
+    da and d3.loeschen or T.laufLoeschen0,
     da and C.orange or C.rand, false, kg, da and C.weiss or C.grau)
   local liste = #e > 0
   Z.knopf(w, L, liste and "liste" or nil, 3 * g + 2 * kb, ky, kb, kh, T.listeLoeschen,
