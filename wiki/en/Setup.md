@@ -90,7 +90,7 @@ Kingtech at VSpeak: pump as power «PW»
 
 ## 8. All settings
 
-Open the menu: Model › Screens › select the screen › tap the widget. Every change applies at once and is saved.
+Open the menu: Model › Screens › select the screen › tap the widget. Every change applies at once and is saved. If a model is copied in Ethos, the sensors come along, numbers, channels and switches do not (the model file belongs to the original).
 
 | Group | Setting | Default | Range and effect |
 |---|---|---|---|

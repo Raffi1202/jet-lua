@@ -158,6 +158,11 @@ local function ausgangsdatei()             -- vor jedem Fall neu: jeder Fall sta
       end   -- Auswahlfelder («w»: Hersteller, Tachos, Felder) bleiben ab Werk: dort sind alle Plätze schon belegt
     end
   end
+  -- FORMAT 6: Kanäle und Schalter, Studio-Wahl und Merker stehen in der Datei (alle belegt: schlimmster Fall beim Lesen)
+  for n in pairs(F0.DATEI_Q or {}) do z[#z + 1] = "q_" .. n .. "=103,15,0" end
+  z[#z + 1] = "wahl="
+  z[#z + 1] = "m1=1"
+  z[#z + 1] = "m2=1"
   z[#z + 1] = "d_laeufe=" .. (F0.MAX_FLUEGE + 100)
   for i = 1, F0.MAX_FLUEGE do
     z[#z + 1] = string.format("f=%d,%d,%d,%d,%d,%d,%d,%d,%.2f,%d,%d,%d,%d", 100 + i, 400 + i, 2400 + i, 700, 121000, 17, 142, 285, 7.6, 1 + i % 3, -1 - i, 1, 1)

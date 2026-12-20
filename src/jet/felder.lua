@@ -229,8 +229,14 @@ M.folge = {
 -- das Lua wechselt selbst auf VFR, sobald es einen gibt; 0 = nicht). Die Quellen bleiben 25.
 -- FORMAT 5 (0.13.0, Linie): vier Quellen mehr für Seite 2 Elektrik (Zellen ECU-Akku, Zellen Empfängerakku,
 -- Empfang 900 MHz, Empfang 2 900 MHz). Sonst wie Format 4.
-M.FORMAT = 5
-M.FORMATE = { [1] = 22, [2] = 22, [3] = 25, [4] = 25, [5] = 29 }
+-- FORMAT 6 (0.13.0, Speicher-Aufbau Linie 20.12.2026): im Widget-Speicher nur noch fmt, die 23 Sensorfelder (Reihenfolge
+-- wie bisher ohne die Felder in M.DATEI_Q) und ende. Kanäle und Schalter, Studio-Wahl und Merker stehen in der
+-- Modelldatei (q_<feld>=<category>,<member>,<options>, Telemetrie-Sensor q_<feld>=n:<Name>; wahl=; m1=, m2=).
+-- FORMATE nennt für 1–5 die Zahl aller Quellen (alte Reihenfolge, M.quellen), für 6 die Zahl der Sensoren (M.sensoren).
+M.FORMAT = 6
+M.FORMATE = { [1] = 22, [2] = 22, [3] = 25, [4] = 25, [5] = 29, [6] = 23 }
+-- Kanal- und Schalterfelder: ab FORMAT 6 in der Modelldatei statt im Widget-Speicher
+M.DATEI_Q = { swAus = true, swAnsage = true, sw1 = true, sw2 = true, gas = true, swTank = true }
 -- Format der Datei daten/<Modell>.txt: 2 ab 0.1.1 (0.1.0 schrieb keine Nummer)
 M.DVER = 2
 
@@ -323,7 +329,7 @@ local function pruefe(f, v)
 end
 M.pruefe = pruefe
 
-local QUELLEN = nil          -- Namen der Quellen in Speicher-Reihenfolge (einmal je Laden von felder.lua)
+local QUELLEN = nil          -- Namen aller Quellen in Speicher-Reihenfolge bis FORMAT 5 (einmal je Laden von felder.lua)
 local function quellen()
   if QUELLEN == nil then
     local ix, r, n = INDEX or index(), {}, 0
@@ -336,6 +342,55 @@ local function quellen()
   return QUELLEN
 end
 M.quellen = quellen
+-- Namen der Sensorfelder im Widget-Speicher ab FORMAT 6 (alle Quellen ohne Kanäle und Schalter, Reihenfolge gleich)
+local function sensoren()
+  local r, n = {}, 0
+  for _, name in ipairs(quellen()) do
+    if not M.DATEI_Q[name] then n = n + 1 r[n] = name end
+  end
+  return r
+end
+M.sensoren = sensoren
+
+-- Kanal oder Schalter als Text für die Modelldatei: «category,member,options», ein Telemetrie-Sensor als «n:<Name>»;
+-- nicht gewählt oder nicht lesbar: "".
+local function ganz(x)
+  return type(x) == "number" and x == math.floor(x) and x > -1e9 and x < 1e9
+end
+function M.quelleText(v)
+  if not istQuelle(v) then return "" end
+  local okK, k = pcall(v.category, v)
+  if not okK then return "" end
+  if CATEGORY_TELEMETRY_SENSOR and k == CATEGORY_TELEMETRY_SENSOR then
+    local okN, n = pcall(v.name, v)
+    if okN and type(n) == "string" and n ~= "" and n ~= "---" and not n:find("[\r\n]") then return "n:" .. n end
+    return ""
+  end
+  local okM, m = pcall(v.member, v)
+  if not (ganz(k) and okM and ganz(m)) then return "" end
+  local okO, o = pcall(v.options, v)
+  return string.format("%d,%d,", k, m) .. ((okO and ganz(o)) and string.format("%d", o) or "")
+end
+-- Text aus der Modelldatei zurück in eine Quelle: nur übernehmen, wenn Ethos eine Quelle mit Namen liefert (ein
+-- Fehlgriff liefert «---» oder einen leeren Namen); sonst nil (Feld leer wie «nicht gewählt»).
+local function quelleAus(v)
+  if type(v) ~= "string" or v == "" or not (system and system.getSource) then return nil end
+  local ok, q
+  local n = v:match("^n:(.+)$")
+  if n then
+    ok, q = pcall(system.getSource, n)
+  else
+    local k, m, o = v:match("^(%-?%d+),(%-?%d+),(%-?%d*)$")
+    k, m, o = tonumber(k), tonumber(m), tonumber(o)
+    if not (k and m) then return nil end
+    ok, q = pcall(system.getSource, { category = k, member = m, options = o })
+  end
+  if not ok or not istQuelle(q) then return nil end
+  local okN, name = pcall(q.name, q)
+  if not okN or type(name) ~= "string" or name == "" or name == "---" then return nil end
+  return q
+end
+M.quelleAus = quelleAus
 
 -- Dateiname zum aktuellen Modell (Ordner und Name, nur Buchstaben, Ziffern, _ und -).
 function M.datei()
@@ -419,7 +474,7 @@ function M.lies(w)
   w.cfg = c
   w.studioWahl = ""
   w.merk = {}                                   -- Empfang: Suche hat RSSI eingetragen (FORMAT 4)
-  local gefunden = false
+  local gefunden, altFmt = false, false
   -- Quellen aus dem Widget-Speicher, in jedem bekannten Format
   if storage and storage.read then
     local function hol(name)
@@ -427,21 +482,29 @@ function M.lies(w)
       if ok then return v end
       return nil
     end
-    local q = quellen()
     local fmt = hol("fmt")
     local anz = type(fmt) == "number" and M.FORMATE[fmt] or nil
     if anz then
+      local neu = fmt >= 6                     -- FORMAT 6: nur Sensoren; Kanäle, Schalter, Wahl, Merker in der Datei
+      local q = neu and sensoren() or quellen()
       local werte = {}
       for i = 1, anz do werte[i] = hol("q" .. i) end
-      local wahl = fmt >= 2 and hol("wahl") or ""
+      local wahl = (fmt >= 2 and not neu) and hol("wahl") or ""
       local m1, m2 = nil, nil
-      if fmt >= 4 then m1, m2 = hol("m1"), hol("m2") end
+      if fmt >= 4 and not neu then m1, m2 = hol("m1"), hol("m2") end
       if hol("ende") == fmt then
         w.merk = { rssi = (m1 == 1) or nil, rssi2 = (m2 == 1) or nil }
         w.studioWahl = (type(wahl) == "string" and #wahl <= 120) and wahl or ""
         gefunden = true
         for i, name in ipairs(q) do
           if i <= anz then c[name] = istQuelle(werte[i]) and werte[i] or nil end
+        end
+        -- Update aus FORMAT 1–5: Kanäle, Schalter, Wahl und Merker gelten aus dem Widget-Speicher (die Zeilen q_, wahl,
+        -- m1, m2 der Datei können von einer späteren Fassung stammen und veraltet sein). Die Datei sofort neu schreiben,
+        -- damit sie beim nächsten Speichern des Modells (nur noch Sensoren im Widget-Speicher) nicht verloren gehen.
+        if not neu then
+          altFmt = true
+          w.dateiOffen = true
         end
         -- Update aus Format 1–3 (bis 0.12.1, Nachprüfung 11.12.): dort gab es den Merker nicht. Ein RSSI im Feld Empfang
         -- (kein VFR) gilt als von der Suche eingetragen, damit «Suchen» VFR nehmen darf. Empfang 2 füllt die Suche nie.
@@ -494,6 +557,13 @@ function M.lies(w)
       elseif k == "a" then
         w.offen = flug(v)
         if w.offen then w.offen.txt = v end
+      elseif k and k:sub(1, 2) == "q_" then          -- FORMAT 6: Kanal oder Schalter
+        local n = k:sub(3)
+        if M.DATEI_Q[n] and not altFmt then c[n] = quelleAus(v) end
+      elseif k == "wahl" then
+        if not altFmt and #v <= 120 then w.studioWahl = v end
+      elseif k == "m1" or k == "m2" then
+        if not altFmt then w.merk[k == "m1" and "rssi" or "rssi2"] = (v == "1") or nil end
       elseif k and k:sub(1, 2) == "d_" then
         local x = tonumber(v)
         if x and x == x and x > -1e7 and x < 1e7 then dauer[k:sub(3)] = x end
@@ -508,16 +578,11 @@ end
 function M.schreibe(w)
   if not (storage and storage.write) then return end
   local c = w.cfg
-  local q = quellen()
   pcall(storage.write, "fmt", M.FORMAT)
-  for i, name in ipairs(q) do
+  for i, name in ipairs(sensoren()) do          -- FORMAT 6: nur Sensoren (Kanäle, Schalter, Wahl, Merker: Datei)
     local v = c[name]
     pcall(storage.write, "q" .. i, istQuelle(v) and v or 0)
   end
-  pcall(storage.write, "wahl", type(w.studioWahl) == "string" and w.studioWahl or "")
-  local mk = w.merk or {}
-  pcall(storage.write, "m1", (mk.rssi and c.rssi ~= nil) and 1 or 0)    -- Merker nur, solange das Feld belegt ist
-  pcall(storage.write, "m2", (mk.rssi2 and c.rssi2 ~= nil) and 1 or 0)
   pcall(storage.write, "ende", M.FORMAT)
 end
 
@@ -557,6 +622,8 @@ function M.zeilen(w, teil, z)
       if art == "b" then
         n = n + 1
         z[n] = name .. (v and "=1" or "=0")
+      elseif art == "q" then
+        if M.DATEI_Q[name] then n = n + 1 z[n] = "q_" .. name .. "=" .. M.quelleText(v) end   -- FORMAT 6
       elseif art == "t" then
         local e = M.eigen(v)
         if e then n = n + 1 z[n] = name .. "=" .. e end
@@ -568,6 +635,13 @@ function M.zeilen(w, teil, z)
     end
     return z
   end
+  -- FORMAT 6: Studio-Wahl und Merker (Merker nur, solange das Feld belegt ist)
+  local wahl = w.studioWahl
+  n = n + 1
+  z[n] = "wahl=" .. ((type(wahl) == "string" and #wahl <= 120 and not wahl:find("[\r\n]")) and wahl or "")
+  local mk, c = w.merk or {}, w.cfg or {}
+  if mk.rssi and c.rssi ~= nil then n = n + 1 z[n] = "m1=1" end
+  if mk.rssi2 and c.rssi2 ~= nil then n = n + 1 z[n] = "m2=1" end
   local namen = {}
   for k, x in pairs(w.dauer or {}) do
     if type(k) == "string" and type(x) == "number" and x == x then namen[#namen + 1] = k end

@@ -3,10 +3,14 @@
 -- dasselbe ergeben wie das Lesen mit 0.11.0; neue Einstellungen (0.12.0) stehen auf Werk. Danach neu
 -- schreiben (sicheres Speichern) und wieder lesen: gleich, keine .neu bleibt liegen. Rückweg: 0.11.0 liest die neue
 -- Datei ohne Verlust. Widget-Speicher (Ethos liest nach Reihenfolge): 0.11.0 schreibt FORMAT 2 mit 22 Quellen, der
--- neue Code liest alle 22 und die Studio-Wahl; FORMAT 4 (Stand 82a7065 vor 0.13.0) liest der neue Code mit Merkern; FORMAT 5
--- (0.13.0, Linie) schreibt und liest 29 Quellen und zwei Merker (Empfang). Exit-Code 0 = gut, 1 = Fehler.
+-- neue Code liest alle 22 und die Studio-Wahl; FORMAT 4 (Stand 82a7065 vor 0.13.0) liest der neue Code mit Merkern.
+-- FORMAT 6 (0.13.0, Speicher-Aufbau Linie): im Widget-Speicher nur fmt, 23 Sensoren, ende; Kanäle und Schalter (auch
+-- Schalterstellung SF oben = member 15), Studio-Wahl und Merker in der Modelldatei. Update ohne Verlust von
+-- <Ausgangsstand>, 82a7065 (= main, FORMAT 4) und 4f8d543 (linie vor FORMAT 6, FORMAT 5): alle Werte und Quellen gleich.
+-- Rückweg (Vorversion liest FORMAT 6): kein Fehler, Zahlen bleiben, Quellen leer. Exit-Code 0 = gut, 1 = Fehler.
 -- Aufruf aus dem Repo-Ordner: lua test/update-test.lua [Ausgangsstand]
 -- Ausgangsstand: v0.12.1 (zuletzt veröffentlicht, FORMAT 3, Standard; braucht einen vollen Git-Clone mit Tags), v0.12.0 oder 216aa40 (0.11.0, FORMAT 2).
+-- Der Stand vor FORMAT 6 lässt sich mit der Umgebungsvariable JET_STAND_VOR6 ändern (Standard 4f8d543).
 local quelle = arg[0]:gsub("test/update%-test%.lua$", "") .. "src/jet/felder.lua"
 local tmp = os.tmpname()
 os.remove(tmp)
@@ -95,7 +99,7 @@ end
 pruefe(nNeu == (VON12 and 0 or 7) and aufWerk == nNeu, nNeu .. " neue Einstellungen ohne Quellen, " .. aufWerk .. " davon auf Werk")
 pruefe(VON12 or n.cfg.spritF == 0 and n.cfg.rx2W == 0 and n.cfg.rx2A == 0 and n.cfg.rssi2W == 45 and n.cfg.rssi2A == 40
   and n.cfg.rx2MA == true and n.cfg.rssi2MA == true, "Werk 0.12.x: Faktor 0 (aus), RX-Akku 2 aus, RSSI 2 45/40, Alarm auch bei aus")
-pruefe(NEU.FORMAT == 5 and NEU.FORMAT > ALT.FORMAT and NEU.FORMATE[ALT.FORMAT] == ALT.FORMATE[ALT.FORMAT] and #ALT.folge <= #NEU.folge,
+pruefe(NEU.FORMAT == 6 and NEU.FORMAT > ALT.FORMAT and NEU.FORMATE[ALT.FORMAT] == ALT.FORMATE[ALT.FORMAT] and #ALT.folge <= #NEU.folge,
   "FORMAT " .. ALT.FORMAT .. " -> " .. NEU.FORMAT .. ", altes Format lesbar, Reihenfolge nur hinten verlängert")
 for i = 1, #ALT.folge do
   if ALT.folge[i] ~= NEU.folge[i] then pruefe(false, "Reihenfolge geändert an Stelle " .. i) break end
@@ -148,73 +152,172 @@ NEU.lies(r3)
 while r3.listeRoh do NEU.flugHappen(r3, 4) end
 gleich(a, r3, "Liste = liste + listeRoh")
 
--- 4. Widget-Speicher wie Ethos: nach Reihenfolge der Aufrufe, der Schlüssel zählt nicht
+-- 4. Widget-Speicher wie Ethos: nach Reihenfolge der Aufrufe, der Schlüssel zählt nicht. Quellen wie Ethos: category,
+-- member, options, name; system.getSource findet sie über {category, member, options} oder über den Namen wieder; ein
+-- Fehlgriff liefert nie nil, sondern eine Quelle «---» (Sensor, Schalter) oder ohne Namen (Kanal).
 local SP, pos = {}, 0
 storage = {
   write = function(_, v) SP[#SP + 1] = v end,
   read = function(_) pos = pos + 1 return SP[pos] end,
 }
-local function quelle(i) return { value = function() return i end, nr = i } end
-local ws = { name = "Jet", cfg = {}, studioWahl = "studio/x.lua" }
-for i, k in ipairs(ALT.quellen()) do ws.cfg[k] = quelle(i) end
-ALT.schreibe(ws)
-local nAlt = #ALT.quellen()
-pruefe(#SP == nAlt + 3 and SP[1] == ALT.FORMAT, BASIS .. " schreibt FORMAT " .. ALT.FORMAT .. ": " .. #SP .. " Einträge")
-pos = 0
-local ns = { name = "Jet" }
-NEU.lies(ns)
-local gleichQ = 0
-for i, k in ipairs(ALT.quellen()) do if ns.cfg[k] and ns.cfg[k].nr == i then gleichQ = gleichQ + 1 end end
-pruefe(gleichQ == nAlt and ns.studioWahl == "studio/x.lua", "neu liest FORMAT " .. ALT.FORMAT .. ": " .. gleichQ .. " von " .. nAlt .. " Quellen, Studio-Wahl gleich")
-pruefe(VON12 or (ns.cfg.rssi2 == nil and ns.cfg.rx2 == nil and ns.cfg.swTank == nil), "neue Quellen leer")
--- Nachprüfung 11.12.: Update aus dem alten Format: ein RSSI im Feld Empfang bekommt den Merker («Suchen» darf VFR nehmen),
--- ein VFR nicht
-for _, fall in ipairs({ { 0xF101, true, "RSSI" }, { 0xF010, nil, "VFR" } }) do
-  SP, pos = {}, 0
-  local wa = { name = "Jet", cfg = {}, studioWahl = "" }
-  for i, k in ipairs(ALT.quellen()) do wa.cfg[k] = quelle(i) end
-  wa.cfg.rssi.appId = function() return fall[1] end
-  ALT.schreibe(wa)
-  pos = 0
-  local wn = { name = "Jet" }
-  NEU.lies(wn)
-  pruefe(wn.merk.rssi == fall[2], "Update FORMAT " .. ALT.FORMAT .. " mit " .. fall[3] .. " im Feld Empfang: Merker " .. tostring(wn.merk.rssi))
+CATEGORY_TELEMETRY_SENSOR = 101
+local K_KANAL, K_STELLUNG, K_LOGIK, K_FUNKTION = 102, 103, 104, 105
+local REG = {}
+local function mk(kat, mem, opt, name, nr)
+  local o = { nr = nr, category = function() return kat end, member = function() return mem end,
+    options = function() return opt end, name = function() return name end, value = function() return nr end }
+  REG[kat .. "," .. mem .. "," .. tostring(opt or 0)] = o
+  if REG["n:" .. name] == nil then REG["n:" .. name] = o end
+  return o
 end
--- 0.13.0 (Linie): FORMAT 4 (Stand 82a7065 vor der Linie, 25 Quellen, 2 Merker) liest der neue Code ohne Verlust
+local FEHL_S = { name = function() return "---" end, value = function() return 0 end, category = function() return 101 end }
+local FEHL_K = { name = function() return "" end, value = function() return 0 end, category = function() return K_KANAL end }
+system = { getSource = function(x)
+  if type(x) == "string" then return REG["n:" .. x] or FEHL_S end
+  return REG[tostring(x.category) .. "," .. tostring(x.member) .. "," .. tostring(x.options or 0)]
+    or (x.category == K_KANAL and FEHL_K or FEHL_S)
+end }
+-- Kanäle und Schalter: SF oben (member 15), SG unten (20), logischer Schalter, Telemetrie-Sensor (n:), Kanal 3, Funktionsschalter
+local SCHALTER = {
+  swAus = mk(K_STELLUNG, 15, 0, "SF\u{2191}", 901), swAnsage = mk(K_STELLUNG, 20, 0, "SG\u{2193}", 902),
+  sw1 = mk(K_LOGIK, 3, 0, "L4", 903), sw2 = mk(101, 0x5100, 0, "Fahrwerk", 904), gas = mk(K_KANAL, 2, nil, "CH3", 905),
+  swTank = mk(K_FUNKTION, 1, 2, "FS2", 906) }
+local function quellenSatz(F)
+  local c = {}
+  for i, k in ipairs(F.quellen()) do c[k] = SCHALTER[k] or mk(101, 0x0100 + i, 0, "S" .. i, i) end
+  return c
+end
+local function vergleicheQuellen(c, soll, F, was)
+  local gl, n = 0, 0
+  for _, k in ipairs(F.quellen()) do
+    n = n + 1
+    if c[k] ~= nil and c[k] == soll[k] then gl = gl + 1 end
+  end
+  pruefe(gl == n, was .. ": " .. gl .. " von " .. n .. " Quellen gleich (Sensoren, Kanal, Schalter, SF oben member 15)")
+end
+
+-- 4a. Für jeden Ausgangsstand: altes Widget schreibt Speicher und Datei mit allen Quellen, Studio-Wahl, Merkern (ab FORMAT 4)
+-- und veränderten Zahlen; das neue liest, schreibt FORMAT 6 und liest wieder: alles gleich. Dann Rückweg.
+-- Stand vor FORMAT 6: Commit 4f8d543 (linie, FORMAT 5); main = 82a7065 (FORMAT 4). Fest auf Commits, damit spätere
+-- Commits auf linie oder ein Zusammenführen mit main den Vergleich nicht verschieben.
+local VOR6 = os.getenv("JET_STAND_VOR6") or "4f8d543"
+local STAENDE = { BASIS, "82a7065", VOR6 }
+for _, stand in ipairs(STAENDE) do
+  local hs = assert(io.popen("git show " .. stand .. ":src/jet/felder.lua"))
+  local st = hs:read("a") hs:close()
+  local A = assert(load(st, "@felder-" .. stand .. ".lua"))()
+  local was = stand .. " (FORMAT " .. tostring(A.FORMAT) .. ")"
+  pruefe(A.FORMAT < 6 and NEU.FORMATE[A.FORMAT] == A.FORMATE[A.FORMAT], was .. ": Format vom neuen Code lesbar")
+  local src = quellenSatz(A)
+  local wa = { name = "Jet", cfg = A.standard(), dauer = { laeufe = 12 }, liste = {}, studioWahl = "SCRIPTS:/studio/x.jet.lua",
+    merk = { rssi = true, rssi2 = true } }
+  for k, v in pairs(w0.cfg) do if wa.cfg[k] ~= nil then wa.cfg[k] = v end end
+  for k, v in pairs(src) do wa.cfg[k] = v end
+  SP, pos = {}, 0
+  A.schreibe(wa)
+  pruefe(A.schreibeDatei(wa), was .. ": alte Fassung schreibt Speicher (" .. #SP .. " Einträge) und Datei")
+  pos = 0
+  local ra = { name = "Jet" }
+  A.lies(ra)
+  pos = 0
+  local n1 = { name = "Jet" }
+  NEU.lies(n1)
+  pruefe(n1.dateiOffen == true, was .. ": nach dem Lesen des alten Formats ist die Datei zum Schreiben vorgemerkt")
+  vergleicheQuellen(n1.cfg, src, A, was .. " gelesen")
+  local mOk = A.FORMAT < 4 or (n1.merk.rssi == true and n1.merk.rssi2 == true)
+  pruefe(n1.studioWahl == wa.studioWahl and mOk, was .. ": Studio-Wahl und Merker gelesen")
+  -- erstes Speichern im neuen Format (wie Ethos: write → Speicher und Datei)
+  SP, pos = {}, 0
+  NEU.schreibe(n1)
+  pruefe(NEU.schreibeDatei(n1), was .. ": neu gespeichert")
+  pruefe(#SP == 25 and SP[1] == 6 and SP[25] == 6, was .. ": FORMAT 6 im Widget-Speicher: " .. #SP .. " Einträge (fmt, 23 Sensoren, ende)")
+  local nurSensoren, nS = true, 0
+  for i = 2, #SP - 1 do
+    if SP[i] ~= 0 then
+      nS = nS + 1
+      if type(SP[i]) ~= "table" or SP[i].nr == nil or SP[i].nr > 900 then nurSensoren = false end
+    end
+  end
+  local sollS = 0
+  for _, k in ipairs(A.quellen()) do if not NEU.DATEI_Q[k] then sollS = sollS + 1 end end
+  pruefe(nurSensoren and nS == sollS, was .. ": im Widget-Speicher nur Sensoren (" .. nS .. " belegt, neue Felder leer)")
+  local dt = (io.open(NEU.datei(), "r")):read("a")
+  pruefe(dt:find("\nq_swAus=103,15,0\n", 1, true) and dt:find("\nq_swAnsage=103,20,0\n", 1, true)
+    and dt:find("\nq_sw2=n:Fahrwerk\n", 1, true) and dt:find("\nq_gas=102,2,\n", 1, true) and dt:find("\nwahl=SCRIPTS:/studio/x.jet.lua\n", 1, true),
+    was .. ": Datei mit q_swAus=103,15,0 (SF oben), q_sw2=n:Fahrwerk, q_gas=102,2, und wahl=")
+  pos = 0
+  local n2 = { name = "Jet" }
+  NEU.lies(n2)
+  while n2.listeRoh do NEU.flugHappen(n2, 4) end
+  pruefe(n2.dateiOffen == nil, was .. ": FORMAT 6 gelesen, nichts vorgemerkt")
+  vergleicheQuellen(n2.cfg, src, A, was .. " nach dem Update wieder gelesen")
+  -- spritF ist seit 0.12.1 ein Platzhalter und wird immer als 0 geschrieben (Abschnitt 3)
+  local function ohneP(c) local x = alteCfg(c) x.spritF = nil return x end
+  pruefe(wert(ohneP(n2.cfg)) == wert(ohneP(n1.cfg)) and wert(n2.dauer) == wert(ra.dauer), was .. ": Zahlen, Auswahlen, Zähler gleich")
+  local zahlenGleich = true
+  for k, v in pairs(A.standard()) do if ra.cfg[k] ~= n2.cfg[k] and k ~= "spritF" then zahlenGleich = false end end
+  pruefe(zahlenGleich, was .. ": alle Einstellungen gleich wie mit der alten Fassung gelesen")
+  pruefe(n2.studioWahl == wa.studioWahl and (A.FORMAT < 4 or (n2.merk.rssi == true and n2.merk.rssi2 == true)),
+    was .. ": Studio-Wahl und Merker nach dem Update gleich")
+  -- Rückweg: die alte Fassung liest FORMAT 6 und die neue Datei
+  local newSP = SP
+  pos = 0
+  local rk = { name = "Jet" }
+  local okR, eR = pcall(A.lies, rk)
+  while okR and rk.listeRoh do A.flugHappen(rk, 4) end
+  local leer = 0
+  for _, k in ipairs(A.quellen()) do if rk.cfg and rk.cfg[k] == nil then leer = leer + 1 end end
+  pruefe(okR and leer == #A.quellen() and wert(ohneP(rk.cfg)) == wert(ohneP(ra.cfg)) and wert(rk.dauer) == wert(ra.dauer),
+    was .. ": Rückweg ohne Fehler (" .. tostring(eR or "ok") .. "), Zahlen und Zähler gleich, " .. leer .. " Quellen leer (bekannt)")
+  pruefe(okR and rk.studioWahl == "", was .. ": Rückweg: Studio-Wahl auf automatisch (bekannt)")
+  -- Vorrang: alter Speicher (Vorversion hat zuletzt gespeichert) gilt vor den Zeilen q_ der Datei. SF oben -> SA unten.
+  local sa = mk(K_STELLUNG, 2, 0, "SA\u{2193}", 907)
+  wa.cfg.swAus = sa
+  SP, pos = {}, 0
+  A.schreibe(wa)
+  pos = 0
+  local n3 = { name = "Jet" }
+  NEU.lies(n3)
+  pruefe(n3.cfg.swAus == sa and n3.cfg.gas == src.gas, was .. ": alter Speicher gilt vor veralteten q_-Zeilen der Datei (SA unten)")
+  wa.cfg.swAus = src.swAus
+  SP, pos = newSP, 0
+end
+
+-- Nachprüfung 11.12.: Update aus dem alten Format ohne Merker: ein RSSI im Feld Empfang bekommt den Merker («Suchen» darf VFR
+-- nehmen), ein VFR nicht
+if ALT.FORMAT < 4 then
+  for _, fall in ipairs({ { 0xF101, true, "RSSI" }, { 0xF010, nil, "VFR" } }) do
+    SP, pos = {}, 0
+    local wa = { name = "Jet", cfg = quellenSatz(ALT), studioWahl = "" }
+    wa.cfg.rssi.appId = function() return fall[1] end
+    ALT.schreibe(wa)
+    pos = 0
+    local wn = { name = "Jet" }
+    NEU.lies(wn)
+    pruefe(wn.merk.rssi == fall[2], "Update FORMAT " .. ALT.FORMAT .. " mit " .. fall[3] .. " im Feld Empfang: Merker " .. tostring(wn.merk.rssi))
+  end
+end
+
+-- 4b. FORMAT 6: nicht gesetzt, Fehlgriff und unlesbare Zeilen geben ein leeres Feld, keinen Fehler
 do
-  local hz = assert(io.popen("git show 82a7065:src/jet/felder.lua"))
-  local zt = hz:read("a") hz:close()
-  local ZW = assert(load(zt, "@felder-82a7065.lua"))()
-  pruefe(ZW.FORMAT == 4, "Zwischenstand 82a7065 schreibt FORMAT " .. tostring(ZW.FORMAT))
+  local wf = { name = "Jet", cfg = NEU.standard(), dauer = {}, liste = {}, studioWahl = "" }
+  for k, v in pairs(quellenSatz(NEU)) do wf.cfg[k] = v end
+  wf.cfg.sw1 = nil
   SP, pos = {}, 0
-  local wz = { name = "Jet", cfg = {}, studioWahl = "studio/x.lua", merk = { rssi = true, rssi2 = true } }
-  for i, k in ipairs(ZW.quellen()) do wz.cfg[k] = quelle(i) end
-  ZW.schreibe(wz)
-  pruefe(#SP == 30 and SP[1] == 4, "82a7065 schreibt FORMAT 4: " .. #SP .. " Einträge")
+  NEU.schreibe(wf)
+  NEU.schreibeDatei(wf)
+  local f = io.open(NEU.datei(), "r") local dt = f:read("a") f:close()
+  pruefe(dt:find("\nq_sw1=\n", 1, true) ~= nil, "nicht gesetzt: q_sw1= (leer)")
+  dt = dt:gsub("q_swAus=[^\n]*", "q_swAus=103,77,0"):gsub("q_gas=[^\n]*", "q_gas=102,40,"):gsub("q_sw2=[^\n]*", "q_sw2=n:Weg")
+    :gsub("q_swAnsage=[^\n]*", "q_swAnsage=abc,1"):gsub("q_swTank=[^\n]*", "q_swTank=n:")
+  f = io.open(NEU.datei(), "w") f:write(dt .. "q_rpm=101,1,0\nq_unbekannt=103,1,0\n") f:close()
   pos = 0
-  local nz = { name = "Jet" }
-  NEU.lies(nz)
-  local gz = 0
-  for i, k in ipairs(ZW.quellen()) do if nz.cfg[k] and nz.cfg[k].nr == i then gz = gz + 1 end end
-  pruefe(gz == 25 and nz.studioWahl == "studio/x.lua" and nz.merk.rssi == true and nz.merk.rssi2 == true,
-    "neu liest FORMAT 4: " .. gz .. " von 25 Quellen, Studio-Wahl und beide Merker gleich")
-  pruefe(nz.cfg.zEcu == nil and nz.cfg.zRx == nil and nz.cfg.r900 == nil and nz.cfg.r900b == nil, "neue Quellen (Seite 2) leer")
+  local wl = { name = "Jet" }
+  local ok = pcall(NEU.lies, wl)
+  pruefe(ok and wl.cfg.sw1 == nil and wl.cfg.swAus == nil and wl.cfg.gas == nil and wl.cfg.sw2 == nil and wl.cfg.swAnsage == nil
+    and wl.cfg.swTank == nil, "Fehlgriff (Schalter «---», Kanal ohne Namen, Sensor weg) und kaputte Zeilen: Felder leer, kein Fehler")
+  pruefe(ok and wl.cfg.rpm ~= nil and wl.cfg.rpm.nr == 1, "q_ für ein Sensorfeld wird ignoriert (Sensor bleibt aus dem Widget-Speicher)")
 end
-SP, pos = {}, 0
-ALT.schreibe(ws)
-pos = 0
-ns = { name = "Jet" }
-NEU.lies(ns)
-ns.cfg.rssi2, ns.cfg.rx2, ns.cfg.swTank = quelle(23), quelle(24), quelle(25)
-ns.cfg.zEcu, ns.cfg.zRx, ns.cfg.r900, ns.cfg.r900b = quelle(26), quelle(27), quelle(28), quelle(29)
-SP, pos = {}, 0
-NEU.schreibe(ns)
-pruefe(#SP == 34 and SP[1] == 5, "neu schreibt FORMAT 5 (29 Quellen, Studio-Wahl, 2 Merker, Ende): " .. #SP .. " Einträge")
-local ns2 = { name = "Jet" }
-NEU.lies(ns2)
-local q3 = 0
-for i, k in ipairs(NEU.quellen()) do if ns2.cfg[k] and ns2.cfg[k].nr == i then q3 = q3 + 1 end end
-pruefe(q3 == 29 and ns2.studioWahl == "studio/x.lua" and ns2.merk ~= nil and next(ns2.merk) == nil, "FORMAT 5 Rundlauf: " .. q3 .. " von 29 Quellen, keine Merker")
 storage = nil
 -- 5. Datendatei aus 0.12.0 mit d_spritRest/d_spritUns (Pumpenrechnung, in 0.12.1 entfernt): liest ohne Fehler,
 -- alle übrigen Werte bleiben (der Kern verwirft die beiden Werte nach dem Lesen, siehe K.lies)

@@ -76,6 +76,8 @@ All FrSky radios with Ethos 26.2 or newer and a colour display:
 Jet needs about 170 KB of Lua memory, with a Studio file about 100–115 KB more; after switching to a model without
 Jet about 5 KB stay.
 
+Saved settings: If a model is copied in Ethos, the sensors come along, numbers, channels and switches do not (the model file belongs to the original).
+
 **Note:** During the first runs, watch the GSU or the ECU display; Jet's alarms do not replace them.
 
 ## Related projects

@@ -1675,6 +1675,7 @@ function K.wecke(w)
           if n > 0 or not auto then
             grenzen(w)
             hinweis(w, string.format(auto and w.T.autoSuche or w.T.neuSuche, tostring(n)), now)
+            w.dateiOffen = true                      -- Merker Empfang (w.merk) stehen in der Modelldatei (FORMAT 6)
             if model and model.dirty then pcall(model.dirty) end
           end
           if auto and (n > 0 or (w.nAuto or 0) >= 10) then w.autoOffen = false end

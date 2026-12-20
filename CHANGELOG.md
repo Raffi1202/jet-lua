@@ -22,8 +22,17 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
 - Turbine pill like the drive pill of the other Luas: OFF green outline, START orange outline, RUNNING filled in the
   accent colour, SHUTDOWN red outline. Without telemetry the text stays and the pill turns grey; SHUTDOWN stays red.
 - New optional sensor lines for page 2: «Cells ECU battery», «Cells receiver battery», «Signal 900 MHz», «Signal 2
-  900 MHz» (chosen by hand). Storage format 5 (four sources added at the end); update from 0.12.1 keeps all settings,
-  sensors, counters and runs.
+  900 MHz» (chosen by hand).
+- **Storage (same layout in all Luas):** the widget storage of Ethos holds only the format number, the telemetry sensors
+  and an end mark (storage format 6, 25 values instead of 34, limit about 51). Channels and switches (Turbine off at,
+  Announce at, Switch 1, Switch 2, Throttle channel), the «Studio layout» choice and the signal markers moved to the
+  model file `daten/<model>.txt` (`q_<field>=<category>,<member>,<options>`; a telemetry sensor chosen there by name).
+  Update from 0.12.1 and from the earlier 0.13.0 state keeps all settings, sensors, channels, switches, counters and
+  runs; the first save writes the new format.
+- **Going back to an older version:** it does not know storage format 6. Nothing crashes, numbers, runs and counters
+  stay, but all sensors, channels, switches and the Studio layout choice are empty: search the sensors again and choose
+  channels, switches and the layout again.
+- **Known drawback:** If a model is copied in Ethos, the sensors come along, numbers, channels and switches do not (the model file belongs to the original).
 - Menu: new group «Warnings» (announce alarms, announce warnings too, repeat alarm, tone, vibration; before in
   «Announcements»), «Fields» is now «Fields and scales», line «Find sensors automatically» with the button «Search
   (empty only)». No setting was removed; Lua-Studio may set the same settings as before.

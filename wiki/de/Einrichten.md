@@ -90,7 +90,7 @@ Kingtech am VSpeak: Pumpe als Leistung «PW»
 
 ## 8. Alle Einstellungen
 
-Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget antippen. Jede Änderung gilt sofort und bleibt gespeichert.
+Menü öffnen: Modell › Bildschirme › den Bildschirm wählen › Widget antippen. Jede Änderung gilt sofort und bleibt gespeichert. Wird ein Modell in Ethos kopiert, kommen die Sensoren mit, Zahlen, Kanäle und Schalter nicht (die Modelldatei gehört zum Original).
 
 | Gruppe | Einstellung | Ab Werk | Bereich und Wirkung |
 |---|---|---|---|

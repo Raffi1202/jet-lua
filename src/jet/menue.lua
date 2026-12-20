@@ -64,6 +64,7 @@ return function(w, F, fertig, suche, aktion, K)
   form.addChoiceField(form.addLine(T.mLayout or "Studio-Layout"), nil, wahlen, function() return akt end, function(v)
     akt = v
     w.studioWahl = v > 0 and dateien[v] and dateien[v][1] or ""
+    w.dateiOffen = true                          -- die Wahl steht in der Modelldatei (FORMAT 6)
     pcall(K.studioNeu, w)
   end)
   -- Erkannter bzw. gewählter Hersteller

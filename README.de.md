@@ -93,6 +93,7 @@ dieses Feld (Strich); «Suchen» drücken, dann füllt die Suche es wieder. Ein 
 - Wie Ethos die Drehzahl 0x0500 anzeigt (JetCat sendet «× 100», SportECU «× 10»). Stimmt die Zahl nicht, im Menü
   **Hersteller › Drehzahl mal** anpassen.
 - Die deutschen Statustexte sind eigene Übersetzungen der Hersteller-Kürzel.
+- Wird ein Modell in Ethos kopiert, kommen die Sensoren mit, Zahlen, Kanäle und Schalter nicht (die Modelldatei gehört zum Original).
 - Lua-Speicher rund 170 KB, mit Studio-Datei rund 100–115 KB mehr. Nach dem Wechsel auf ein Modell ohne Jet bleiben
   rund 5 KB (auch mit Studio-Datei und Symbolen). Mit vielen anderen
   Lua-Widgets auf dem Sender kann er knapp werden.

@@ -1,5 +1,5 @@
 -- Jet: Empfangs-Test (Entscheid 10.12.2026, Korrektur 3): VFR vor RSSI, Merker «die Suche hat RSSI eingetragen» (gespeichert,
--- FORMAT 4), Wechsel auf VFR nur bei «Suchen» (nie durch die Hintergrundsuche), Kopffeld VFR mit aktueller Quelle,
+-- ab FORMAT 6 in der Modelldatei), Wechsel auf VFR nur bei «Suchen» (nie durch die Hintergrundsuche), Kopffeld VFR mit aktueller Quelle,
 -- automatische Suche bei leeren Pflichtfeldern, gelöschter Telemetriesensor leert das Feld (Telemetrieverlust nie).
 -- Aufruf aus dem Repo-Ordner: lua test/empfang-test.lua   (Exit 0 = kein Fehler, 1 = Fehler)
 local ordner = "src/jet"
@@ -139,8 +139,17 @@ w = neuW() w.g, w.stCache = {}, {}
 pruef(K.loeschFaellig({ tLoesch = 10 }, 10.5) == false and K.loeschFaellig({ tLoesch = 10 }, 11) == true, "Prüfung gedrosselt: alle 1 s ein Feld")
 model = nil
 
--- 8. Speicher FORMAT 5 (seit 0.13.0, Merker wie FORMAT 4): Merker im Widget-Speicher, nach Reihenfolge der Aufrufe
+-- 8. Speicher FORMAT 6 (seit 0.13.0, Speicher-Aufbau Linie): im Widget-Speicher nur die Sensoren (nach Reihenfolge der
+-- Aufrufe), die Merker stehen in der Modelldatei (m1=, m2=). Dateien nur im temporären Ordner.
 model = { path = function() return "models/empfangstest.bin" end, name = function() return "EMPFANGSTEST" end }
+local tmp = os.tmpname()
+os.remove(tmp)
+assert(os.execute("mkdir -p '" .. tmp .. "/daten'"))
+local io_open, os_remove, os_rename = io.open, os.remove, os.rename
+local function pfad(p) return p:sub(1, 1) == "/" and p or (tmp .. "/" .. p) end
+io.open = function(p, m) return io_open(pfad(p), m) end
+os.remove = function(p) return os_remove(pfad(p)) end
+os.rename = function(a, b) return os_rename(pfad(a), pfad(b)) end
 local F = assert(alt(ordner .. "/felder.lua"))()
 local SP, pos = {}, 0
 storage = { write = function(_, v) SP[#SP + 1] = v end, read = function(_) pos = pos + 1 return SP[pos] end }
@@ -148,15 +157,18 @@ local function qs(i) return { value = function() return i end, nr = i } end
 local ws = { name = "Jet", cfg = {}, studioWahl = "", merk = { rssi = true, rssi2 = true } }
 for i, k in ipairs(F.quellen()) do ws.cfg[k] = qs(i) end
 F.schreibe(ws)
-pruef(F.FORMAT == 5 and SP[1] == 5 and #SP == #F.quellen() + 5, "FORMAT 5 (wie 4, 29 Quellen): Formatnummer, Quellen, Studio-Wahl, 2 Merker, Ende (" .. #SP .. " Einträge)")
+pruef(F.schreibeDatei(ws), "Modelldatei geschrieben")
+pruef(F.FORMAT == 6 and SP[1] == 6 and #SP == #F.sensoren() + 2 and #F.sensoren() == 23,
+  "FORMAT 6 (23 Sensoren): Formatnummer, Sensoren, Ende (" .. #SP .. " Einträge)")
 pos = 0
 local wl = { name = "Jet" }
 F.lies(wl)
-pruef(wl.merk and wl.merk.rssi == true and wl.merk.rssi2 == true, "FORMAT 5 gelesen: beide Merker gesetzt")
-pruef(wl.cfg.rssi and wl.cfg.rssi.nr == 16, "FORMAT 5 gelesen: Quellen an ihrer Stelle")
+pruef(wl.merk and wl.merk.rssi == true and wl.merk.rssi2 == true, "FORMAT 6 gelesen: beide Merker aus der Datei gesetzt")
+pruef(wl.cfg.rssi and wl.cfg.rssi.nr == 16, "FORMAT 6 gelesen: Quellen an ihrer Stelle")
 ws.merk, ws.cfg.rssi2 = { rssi = true, rssi2 = true }, nil            -- Merker ohne belegtes Feld wird nicht gespeichert
 SP, pos = {}, 0
 F.schreibe(ws)
+F.schreibeDatei(ws)
 pos = 0
 wl = { name = "Jet" }
 F.lies(wl)
@@ -171,7 +183,9 @@ pos = 0
 wl = { name = "Jet" }
 F.lies(wl)
 pruef(wl.cfg.rssi and wl.cfg.rssi.nr == 16 and wl.studioWahl == "studio/x.lua" and next(wl.merk) == nil,
-  "Update von FORMAT 3: Quellen und Studio-Wahl gelesen, keine Merker")
+  "Update von FORMAT 3: Quellen und Studio-Wahl gelesen, keine Merker (die Zeile m1 der Datei gilt bei altem Format nicht)")
 storage = nil
+io.open, os.remove, os.rename = io_open, os_remove, os_rename
+os.execute("rm -rf '" .. tmp .. "'")
 print(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)
