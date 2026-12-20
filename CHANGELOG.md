@@ -29,7 +29,7 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
   model file `daten/<model>.txt` (`q_<field>=<category>,<member>,<options>`; a telemetry sensor chosen there by name).
   Update from 0.12.1 and from the earlier 0.13.0 state keeps all settings, sensors, channels, switches, counters and
   runs. The widget storage keeps the old format with everything until the model file has been written successfully in
-  the new layout; only then does it switch to format 6.
+  the new layout; only then does it switch to format 6 and asks Ethos once to save the model.
 - **Going back to an older version:** it does not know storage format 6. Nothing crashes, numbers, runs and counters
   stay, but all sensors, channels, switches and the Studio layout choice are empty: search the sensors again and choose
   channels, switches and the layout again.

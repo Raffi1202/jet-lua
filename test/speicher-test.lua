@@ -4,6 +4,7 @@
 -- fmt, 23 Sensoren und ende (25 Werte). Ein neuer Start (create, read) liest alle Quellen und Zahlen gleich zurück.
 -- Update-Absicherung (Nachtrag 1 A): ist die Datei nicht schreibbar, bleibt der Widget-Speicher im alten Format mit allem.
 -- Vorrang (Nachtrag 1 B): alter Widget-Speicher gilt vor den q_-Zeilen der Datei.
+-- Nachtrag 2: nach dem ersten erfolgreichen Dateischreiben im neuen Aufbau genau einmal model.dirty (write- und wakeup-Weg).
 -- Ausgangsstände: 82a7065 (= main, FORMAT 4) und 4f8d543 (linie vor FORMAT 6, FORMAT 5; änderbar wie in update-test.lua
 -- über JET_STAND_VOR6). Braucht einen Git-Clone.
 -- Aufruf aus dem Repo-Ordner: lua test/speicher-test.lua   (Exit 0 = kein Fehler, 1 = Fehler)
@@ -62,7 +63,9 @@ system = stumm({ getVersion = function() return { simulation = false, board = "X
   end,
   getSources = function() return {} end, getLocale = function() return "de" end,
   getAudioVoice = function() return "de" end, registerWidget = function(t) _G.WIDGET = t end })
-model = stumm({ name = function() return "SPEICHER" end, path = function() return "models/speicher.bin" end })
+local DIRTY = 0                             -- Aufrufe von model.dirty (Ethos soll das Modell speichern)
+model = stumm({ name = function() return "SPEICHER" end, path = function() return "models/speicher.bin" end,
+  dirty = function() DIRTY = DIRTY + 1 end })
 form = setmetatable({}, { __index = function() return function() return leer end end })
 lcd = stumm({ getWindowSize = function() return 800, 480 end, darkMode = function() return true end,
   isVisible = function() return true end, RGB = math.max, getTextSize = function() return 70, 14 end,
@@ -118,8 +121,10 @@ for _, stand in ipairs({ "82a7065", VOR6 }) do
   R.read(wg)
   SPERRE = true
   SP = {}
+  DIRTY = 0
   R.write(wg)
   SPERRE = false
+  pruefe(DIRTY == 0, was .. ": Datei nicht schreibbar: kein model.dirty (" .. DIRTY .. ")")
   pruefe(#SP == nAlt and SP[1] == A.FORMAT and SP[#SP] == A.FORMAT, was .. ": Datei nicht schreibbar: Widget-Speicher bleibt Format "
     .. A.FORMAT .. " mit " .. #SP .. " Werten (vorher " .. nAlt .. ")")
   pos = 0
@@ -132,6 +137,13 @@ for _, stand in ipairs({ "82a7065", VOR6 }) do
   pos = 0
   local w = R.create()
   R.read(w)
+  SP = {}
+  DIRTY = 0
+  R.write(w)
+  local d1 = DIRTY
+  R.write(w)
+  pruefe(d1 == 1 and DIRTY == 1, was .. ": write: nach dem ersten Dateischreiben im neuen Aufbau genau einmal model.dirty ("
+    .. d1 .. ", nach zweitem write " .. DIRTY .. ")")
   SP = {}
   R.write(w)
   pruefe(#SP == 25 and SP[1] == 6 and SP[25] == 6, was .. ": Widget-Speicher " .. nAlt .. " -> " .. #SP .. " Werte (FORMAT 6)")
@@ -166,6 +178,27 @@ for _, stand in ipairs({ "82a7065", VOR6 }) do
   R.read(wb)
   pruefe(dt:find("\nq_swAus=103,15,0\n", 1, true) and wb.cfg.swAus == sa and wb.cfg.gas == src.gas,
     was .. ": Datei SF oben, alter Speicher SA unten: es gilt SA unten (alter Speicher vor q_-Zeilen)")
+  -- wakeup-Weg (Nachtrag 2): altes Format gelesen, die Datei schreibt der wakeup; danach genau einmal model.dirty
+  SP = {}
+  A.schreibe(wa)
+  os_remove(tmp .. "/jet/" .. NEU.datei())
+  assert(A.schreibeDatei(wa))
+  pos = 0
+  local wk = R.create()
+  R.read(wk)
+  DIRTY = 0
+  local schritte = 0
+  while wk.speicherAlt and schritte < 200 do T = T + 0.3 R.wakeup(wk) schritte = schritte + 1 end
+  local dk = DIRTY
+  for _ = 1, 50 do T = T + 0.3 R.wakeup(wk) end
+  f = io_open(tmp .. "/jet/" .. NEU.datei(), "r")
+  local dk2 = f and f:read("a") or ""
+  if f then f:close() end
+  pruefe(wk.speicherAlt == nil and dk == 1 and DIRTY == 1 and dk2:find("\nq_swAus=103,15,0\n", 1, true) ~= nil,
+    was .. ": wakeup schreibt die Datei (" .. schritte .. " Aufrufe), genau einmal model.dirty (" .. dk .. ", danach " .. DIRTY .. ")")
+  SP = {}
+  R.write(wk)
+  pruefe(#SP == 25 and SP[1] == 6, was .. ": danach write im FORMAT 6 (" .. #SP .. " Werte)")
 end
 
 os.execute("rm -rf '" .. tmp .. "'")

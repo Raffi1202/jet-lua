@@ -715,7 +715,10 @@ function M.schreibeDatei(w)
   M.zeilen(w, 3, z)
   M.zeilen(w, 4, z)
   local ok = M.schreibeText(table.concat(z, "\n") .. "\n")
-  if ok then w.speicherAlt = nil end            -- Datei im neuen Aufbau steht: ab jetzt FORMAT 6 im Widget-Speicher
+  if ok and w.speicherAlt then                  -- Datei im neuen Aufbau steht: ab jetzt FORMAT 6 im Widget-Speicher
+    w.speicherAlt = nil
+    if model and model.dirty then pcall(model.dirty) end   -- Ethos soll den Widget-Speicher im neuen Format sichern
+  end
   return ok
 end
 

@@ -1529,7 +1529,10 @@ local function schreibeDatei(w, now)
   end
   w.schreibS, w.schreibZ = nil, nil
   if ok and erfolg then
-    w.speicherAlt = nil                            -- Datei im neuen Aufbau steht: Widget-Speicher ab jetzt FORMAT 6
+    if w.speicherAlt then                          -- Datei im neuen Aufbau steht: Widget-Speicher ab jetzt FORMAT 6
+      w.speicherAlt = nil
+      if model and model.dirty then pcall(model.dirty) end   -- Ethos soll den Widget-Speicher im neuen Format sichern
+    end
     w.dateiFehler = nil
     if w.fehler == "Datei schreiben" then w.fehler = nil end
   else
