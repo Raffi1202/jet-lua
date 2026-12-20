@@ -75,7 +75,7 @@ Swipe left once. At the top are the batteries: ECU battery, receiver battery and
 
 ### Runs (page 3)
 
-Swipe left twice or tap «n runs». The runs are on the right with No, Duration, fuel used (ml) and End, newest at the top, the current one with a border in the accent colour and «running». The column «End» shows «SF off», «Shutdown» (red) or «-». After a run the finished run is selected. Tap a run: on the left you see Duration, Used, Turbines, End (after a shutdown in red with the ECU's text), Max. EGT, Max. RPM, Max. altitude, Max. speed, Min. ECU batt and Fuel at end. Values without a sensor are left out, the others move up. The title is «RUN n», for the current run «RUN n · RUNNING».
+Swipe left twice or tap «n runs». The runs are on the right with No, Duration, fuel used (ml) and End, newest at the top, the current one with a border in the accent colour and «running». The column «End» shows «SF off», «Shutdown» (red) or «-». After a run the finished run is selected. Tap a run: on the left you see Duration, Used, Turbines, End (after a shutdown in red with the ECU's text), Max. EGT, Max. RPM, Max. altitude, Max. speed, Min. ECU batt and Fuel at end. Values without a sensor are left out, the others move up. The title is «RUN n», for the current run «RUN n - RUNNING».
 
 ![Runs](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2025c%20Englisch%20Laeufe.png)
 

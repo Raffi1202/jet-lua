@@ -71,6 +71,8 @@ function S.zeichne(w, L, Z)
     local sb = bl / 2 - 18 * s
     local kurz = nil
     if eine then kurz = {} for t in (T.dKurz or ""):gmatch("[^|]+") do kurz[#kurz + 1] = t end end
+    local klein = W < 600 and not eine                 -- 480 breit, zweizeilig: Kurztexte, langes Ende gekürzt
+    if klein then kurz = T.dKurzL end                  -- Kurztexte als fertige Liste (texte.lua)
     local pad = max(0, (zh - hb - hw - 2) / 2)
     for i, d in ipairs(D) do
       local cx = g + 12 * s + ((i - 1) % 2) * (bl / 2)
@@ -83,8 +85,14 @@ function S.zeichne(w, L, Z)
         if Z.breite(L, t, bg) > m then t = kuerzen(Z, L, kurz[d[3]] or t, bg, m) end
         Z.text(L, cx, cy + zh / 2, t, bg, C.titel, LEFT, m)
       else                                              -- Beschriftung und Wert als Paar in der Zeile, 2 px Abstand
-        Z.text(L, cx, cy + pad + hb / 2, d[1], bg, C.titel, LEFT, sb)
-        Z.wert(L, cx, cy + pad + hb + 2 + hw / 2, d[2], wg, farbe, LEFT, sb, true)
+        local wert = d[2]
+        if klein and d[3] == 4 and wert then           -- Grund der Abschaltung: einmal je Text gekürzt
+          local c = w.endeK
+          if not c or c[1] ~= wert then c = { wert, Z.kurz(wert, 13) } w.endeK = c end   -- ohne Messen (paint)
+          wert = c[2]
+        end
+        Z.text(L, cx, cy + pad + hb / 2, klein and kurz[d[3]] or d[1], bg, C.titel, LEFT, sb)
+        Z.wert(L, cx, cy + pad + hb + 2 + hw / 2, wert, wg, farbe, LEFT, sb, true)
       end
     end
   else
@@ -129,7 +137,7 @@ function S.zeichne(w, L, Z)
       Z.rund(rx, yy + 1, rb, rh - 2, 6 * s, C.wahl)
     end
     local nr = string.format("%.0f", r[1])
-    if laeuft then nr = nr .. " " .. T.laeuft end
+    if laeuft then nr = nr .. " " .. (W < 600 and T.laeuftK or T.laeuft) end   -- 480 breit: «running» zu lang
     local t = { nr, Z.zeit(r[2]), r[3] and Z.tsd(string.format("%.0f", r[3])), laeuft and "-" or endeText(w, r, true) }
     local fe = (not laeuft and r[10] == 2) and C.sRot or C.weiss   -- Abschaltung in der Spalte Ende rot
     if W < 700 and t[4] == T.eAbsch then t[4] = T.eAbschK end   -- «Abschaltung» passt in kleinen Fenstern nicht

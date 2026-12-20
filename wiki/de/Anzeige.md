@@ -75,7 +75,7 @@ Wische einmal nach links. Oben stehen die Akkus: ECU-Akku, Empfängerakku und Em
 
 ### Läufe (Seite 3)
 
-Wische zweimal nach links oder tippe auf «n Läufe». Rechts stehen die Läufe mit Nr, Dauer, Verbrauch (ml) und Ende, der neuste oben, der laufende mit Rahmen in der Akzentfarbe und «läuft». Die Spalte «Ende» zeigt «SF aus», «Abschaltung» (rot) oder «-». Nach einem Lauf ist der beendete Lauf gewählt. Tippe einen Lauf an: Links erscheinen Dauer, Verbrauch, Turbinen, Ende (bei einer Abschaltung rot mit dem Text der ECU), Max. EGT, Max. Drehzahl, Max. Höhe, Max. Speed, Min. ECU-Akku und Kraftstoff am Ende. Werte ohne Sensor fallen weg, die übrigen rücken nach. Der Titel heisst «LAUF n», beim laufenden Lauf «LAUF n · LÄUFT».
+Wische zweimal nach links oder tippe auf «n Läufe». Rechts stehen die Läufe mit Nr, Dauer, Verbrauch (ml) und Ende, der neuste oben, der laufende mit Rahmen in der Akzentfarbe und «läuft». Die Spalte «Ende» zeigt «SF aus», «Abschaltung» (rot) oder «-». Nach einem Lauf ist der beendete Lauf gewählt. Tippe einen Lauf an: Links erscheinen Dauer, Verbrauch, Turbinen, Ende (bei einer Abschaltung rot mit dem Text der ECU), Max. EGT, Max. Drehzahl, Max. Höhe, Max. Speed, Min. ECU-Akku und Kraftstoff am Ende. Werte ohne Sensor fallen weg, die übrigen rücken nach. Der Titel heisst «LAUF n», beim laufenden Lauf «LAUF n - LÄUFT».
 
 ![Läufe](../../docs/bilder-simulator/Jet%20-%20Sim%20800x480%2025%20Flugliste.png)
 

@@ -47,8 +47,8 @@ local TEXT = {
   tcG0 = { "verwendet", "used" }, tcG1 = { "ungenutzt", "unused" }, tcG2 = { "unglaubhaft", "implausible" },
   tcG3 = { "andere ID", "other ID" }, tcAlter = { "%s s", "%s s" },
   -- Seite 3 (Läufe)
-  lauf = { "LAUF %s", "RUN %s" }, laufLaeuft = { "LAUF %s · LÄUFT", "RUN %s · RUNNING" }, laufListe = { "LÄUFE", "RUNS" }, fertig = { "%s fertig", "%s done" },
-  laeuft = { "läuft", "running" },
+  lauf = { "LAUF %s", "RUN %s" }, laufLaeuft = { "LAUF %s - LÄUFT", "RUN %s - RUNNING" }, laufListe = { "LÄUFE", "RUNS" }, fertig = { "%s fertig", "%s done" },
+  laeuft = { "läuft", "running" }, laeuftK = { "läuft", "run" },
   nr = { "Nr", "No" }, dauer = { "Dauer", "Duration" }, ende = { "Ende", "End" }, kVerbrauch = { "ml", "ml" },
   -- Werte des Laufs (Linie: «Dauer», «Verbrauch», «Max. …», «Min. …», «… am Ende»)
   dLaufzeit = { "Dauer", "Duration" }, dVerbraucht = { "Verbrauch", "Used" }, dEgt = { "Max. EGT", "Max. EGT" },
@@ -57,6 +57,9 @@ local TEXT = {
   dTurbinen = { "Turbinen", "Turbines" },
   -- Kurztexte derselben 10 Werte für sehr kleine Fenster (Seite 3, einzeilig), Reihenfolge wie dort
   dKurz = { "Dauer|Verbr.|Turb.|Ende|EGT|Drehz.|Höhe|Speed|ECU|Kraftst.", "Time|Used|Turb.|End|EGT|RPM|Alt|Speed|ECU|Fuel" },
+  -- dieselben Kurztexte schon als Liste (Seite 3, 480 breit: kein Zerlegen im paint, Befehlsgrenze)
+  dKurzL = { { "Dauer", "Verbr.", "Turb.", "Ende", "EGT", "Drehz.", "Höhe", "Speed", "ECU", "Kraftst." },
+    { "Time", "Used", "Turb.", "End", "EGT", "RPM", "Alt", "Speed", "ECU", "Fuel" } },
   eSf = { "SF aus", "SF off" }, eNormal = { "normal", "normal" }, eAbsch = { "Abschaltung", "Shutdown" }, eAbschK = { "Abschalt.", "Shutdown" },
   keineLaeufe = { "Noch keine Läufe", "No runs yet" }, laedt = { "Läufe werden geladen …", "Loading runs …" }, antippen = { "Lauf in der Liste antippen", "Tap a run in the list" },
   zurueck = { "< ZURÜCK", "< BACK" }, laufLoeschen = { "LAUF %s LÖSCHEN", "DELETE RUN %s" },

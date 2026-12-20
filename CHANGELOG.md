@@ -16,7 +16,7 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
   900 MHz); only what has a sensor. Also in the compact view.
 - Runs page: values of the selected run on the left (Duration, Used, Turbines, End, Max. EGT, Max. RPM, Max.
   altitude, Max. speed, Min. ECU batt, Fuel at end; values without a sensor are left out), list on the right with
-  the current run in an accent border; title «RUN n · RUNNING» while it runs. After a run the finished run is selected.
+  the current run in an accent border; title «RUN n - RUNNING» while it runs. After a run the finished run is selected.
 - Page counter «1/4» can be tapped (next page). Rotary encoder: 1 → 2 → 3, on page 3 it selects the run (before the
   first run back to page 2, after the last to page 4 if there is one).
 - Turbine pill like the drive pill of the other Luas: OFF green outline, START orange outline, RUNNING filled in the
@@ -28,6 +28,10 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
   «Announcements»), «Fields» is now «Fields and scales», line «Find sensors automatically» with the button «Search
   (empty only)». No setting was removed; Lua-Studio may set the same settings as before.
 - Studio view: values of the Studio places are calculated in the wakeup (8 places per call), paint only draws.
+- Small windows: in the compact view below 700 px the MAX line of the small tiles is left out, on page 2 the battery
+  value is smaller next to the title, on the Runs page short labels at 480 px width («Abschalt.» / short shutdown
+  reason, «6 run»), short buttons in the status window. Title of the current run «LAUF n - LÄUFT» (the radio font has
+  no middle dot).
 - **Fuel steps:** if the fuel value jumps past a step (more than 5 % below it, e.g. 85 → 62 %), Jet says the real value («Fuel 62 %») instead of the step («75 %»); with steady consumption it still says the step.
 - **Turbine pill without telemetry:** while «NO DATA» is shown, the turbine pill (status bar and header bar) is grey; its text keeps the last state (was e.g. «RUNNING» in green); «SHUTDOWN» stays red.
 - Telemetry check: tap the STATUS field › **SHOW SENSORS**. The window lists every value Jet shows with its source and every frame that arrives from the ECU (used, other ID, unused, implausible). See wiki «Show and create sensors».

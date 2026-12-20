@@ -24,7 +24,7 @@ Der Ordner `test/format2-testdateien` enthält die Studio-Dateien `p*.lua` und `
 
 ## Simulator-Abläufe (`test/*.json`, `test/hell/*.json`)
 
-Das sind 84 Abläufe für den offiziellen Ethos-Simulator (Bilder für die Anleitung und Prüfungen im Simulator). Jeder Ablauf baut das Widget
+Das sind 88 Abläufe für den offiziellen Ethos-Simulator (Bilder für die Anleitung und Prüfungen im Simulator). Jeder Ablauf baut das Widget
 `jet` in ein leeres Modell ein (`"widget"`), setzt den Testhaken in `kern.lua` (`"ersetze"`), tippt, wartet und prüft den Zustand
 (`"zustand"`) und speichert Bilder (`"bild"`). Dazu braucht der Treiber die Schritte `widget`, `zustand`, `warte`, `schalter`,
 `drehe`, `zeige` und `max`. **Der mitgelieferte Treiber `test/simulator/sim.cjs` kennt diese Schritte nicht** (er kann nur
@@ -65,6 +65,6 @@ nur die Rahmen einspielen, keinen RSSI-Sensor anlegen; für Jet-Sensoren genügt
 
 All calls run from the repo folder. The Lua tests need only Lua 5.4 or 5.5: `lua test/<name>.lua` (see the table above for the arguments).
 `update-test.lua` needs a **full git clone with tags** (it reads the old `felder.lua` with `git show v0.12.1:src/jet/felder.lua`).
-`format2-test.lua` and `last-test.lua` use the test files in `test/format2-testdateien` and need nothing else. The 84 simulator runs
+`format2-test.lua` and `last-test.lua` use the test files in `test/format2-testdateien` and need nothing else. The 88 simulator runs
 (`test/*.json`, `test/hell/*.json`) use driver steps (`widget`, `zustand`, ...) that the bundled `test/simulator/sim.cjs` does not know;
 they run only with the author's driver, which is not in the repo, and serve as templates for `sim.cjs` (needs Node.js 18+ and the Ethos simulator).
