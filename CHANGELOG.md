@@ -52,6 +52,7 @@ here. The top section appears as release note in the FrSky Suite. From 0.4.0 on 
 - Menu «Check assignment»: note that the result of «Search» appears after the menu is closed.
 - Tests: simulator kit in `test/simulator/`, Lua-Studio test files in `test/format2-testdateien/`, `test/LIESMICH.md` describes every test; new `test/empfang-test.lua`; update test runs from v0.12.1.
 - Docs: installation from the source code, reception rule, current menu names («Signal (VFR)»), FAQ for dead sources after «Delete all sensors».
+- Widget menu «Studio layout»: the first entry is now just «automatic» (or «automatic (default)» when `Standard.<lua>.lua` applies), without «(model name)». In Lua-Studio a layout gets any name and is chosen here once per model.
 
 ## 0.12.1 (2026-12-05)
 
